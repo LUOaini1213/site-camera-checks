@@ -153,3 +153,11 @@ people would agree.
   author has confirmed are scored as checked by hand. Results must say "labels drafted by AI and checked by the author",
   not "labelled by hand".
 - The pass marks, the frames and the scoring rules stay as they are.
+- **What the author checks (second change, still before any score on these frames).** The author does not go through all
+  100 frames. The author looks at one sheet with every head that the drafts call "no helmet" (30 heads, made by
+  `tools/check_sheet.py`) and names the wrong ones. These cases decide the main figure and are the easiest to get wrong.
+  All other labels rest on the AI draft and the second AI pass alone. Results must say: "labels drafted by AI and checked
+  by a second AI pass; the author checked the 30 no-helmet cases". A "no helmet" that both AI passes missed would not be
+  found this way, so recall may look too high.
+- The 30 heads belong to far fewer people: the same few workers appear in many frames. The figures say how the program
+  does on these scenes, not on workers in general.
