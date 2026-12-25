@@ -1,0 +1,66 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    1013.0,
+    0.0,
+    1086.0,
+    240.0
+   ],
+   "person": null,
+   "who": 32
+  },
+  {
+   "id": 2,
+   "cls": "vest",
+   "box": [
+    1021.0,
+    5.0,
+    1086.0,
+    107.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    634.0,
+    175.0,
+    771.0,
+    458.0
+   ],
+   "person": null,
+   "who": 31
+  },
+  {
+   "id": 4,
+   "cls": "no_helmet",
+   "box": [
+    682.0,
+    175.0,
+    718.0,
+    227.0
+   ],
+   "person": 3
+  },
+  {
+   "id": 5,
+   "cls": "vest",
+   "box": [
+    650.0,
+    205.0,
+    742.0,
+    332.0
+   ],
+   "person": 3
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "malta1_0048",
+ "saved_utc": "2026-12-25T13:37:19Z"
+}

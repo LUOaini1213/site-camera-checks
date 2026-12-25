@@ -1,0 +1,20 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "ignore",
+   "box": [
+    1586.0,
+    703.0,
+    1642.0,
+    820.0
+   ],
+   "person": null
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "m35a_0481",
+ "saved_utc": "2026-12-25T13:46:44Z"
+}

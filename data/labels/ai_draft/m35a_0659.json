@@ -1,0 +1,42 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    553.0,
+    432.0,
+    850.0,
+    985.0
+   ],
+   "person": null
+  },
+  {
+   "id": 2,
+   "cls": "no_helmet",
+   "box": [
+    619.0,
+    432.0,
+    691.0,
+    490.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "vest",
+   "box": [
+    578.0,
+    482.0,
+    728.0,
+    684.0
+   ],
+   "person": 1
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "m35a_0659",
+ "saved_utc": "2026-12-25T13:35:42Z"
+}

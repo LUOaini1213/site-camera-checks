@@ -383,3 +383,8 @@ scored. The rules, the limit rule and the pass marks above are unchanged.
   Those weights were thrown away. The full training starts again from the weights of version 1.
 - **Numbers with 16 bits.** On the built-in graphics OpenVINO uses 16-bit numbers by default. The picture network then gives
   wrong results without any error message. It is now run with 32 bits, and the export stops if the numbers differ from PyTorch.
+
+**Notes from the labelling, before scoring.** One photo of test C was left out because the person could not be told to be an adult; 59 remain.
+In A, one worker wears a yellow baseball cap that looks like a hard hat from the side. One frame from behind shows the opening above
+the strap. Because a judgement must rest on one frame alone, the side views are "cannot tell" and are not counted. In B, one frame
+showed two scenes at once and was replaced by the first reserve.
