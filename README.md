@@ -19,7 +19,7 @@ them wear a helmet.
 | Second version, with 100 labelled frames of the site | done: 40 more epochs, last epoch used |
 | 200 test frames from real site video | labels drafted by an AI assistant and checked by a second AI pass; the author looked only at the "no helmet" heads (30 and 11) |
 | Accuracy on real site video | first version: **pass mark missed**. Second version: too few cases for a verdict; close to never alerting |
-| Third version, a second look at every head | built and trained; the figures so far are from its own development. **The three tests are drawn but not scored** |
+| Third version, a second look at every head | built and tested, see below |
 | Alert counts on the full films | measured with the first version |
 | Speed of the detector | **pending**, needs an idle computer |
 <!-- /auto -->
@@ -154,38 +154,23 @@ and the majority of the last 3 seconds decides. The method, the training picture
 first ([`docs/design.md`](docs/design.md), "Third version").
 
 <!-- auto:third -->
-**Development only, not a test.** One film at a time was left out, the classifier was trained on everything else, and it judged the heads that the second version of the detector finds in the left-out film. The three tests are not scored yet.
+74 frames from Malta (test A), 100 from Haringey film 35 (test B) and 59 photos of people with a cloth head covering (test C). The labels were drafted by AI assistants that had seen no model output and checked by a second AI pass. The author looked at heads without a hard hat: 51 in A (0 wrong), 25 in B (0 wrong), 59 in C (0 wrong).
 
-Heads without a hard hat that were found:
-
-| Film | Without a hard hat | First version | Second version | Colour rule | Second step |
+| Method | A: heads without a hard hat found | B: helmet wearers wrongly called | B: heads without a hard hat found | Calls on things that are not people | Balance of A and B |
 |---|---|---|---|---|---|
-| 09 | 22 | 8 | 22\* | 20 | 21 |
-| 11 | 8 | 0 | 0 | 4 | 7 |
-| 12 | 2 | 1 | 1 | 1 | 1 |
-| 16 | 8 | 4 | 8\* | 5 | 7 |
-| 19 | 1 | 0 | 0 | 1 | 1 |
-| 20 | 0 | 0 | 0\* | 0 | 0 |
-| all | 41 | 13 | 31\* | 31 | 37 |
+| Second step (third version) | 239 of 413 (58%) | 5 of 211 (2%) | 20 of 25 (80%) | 20 | 78% |
+| Rival: detector trained again on the same pictures | 187 of 413 (45%) | 2 of 211 (1%) | 3 of 25 (12%) | 6 | 72% |
+| Second version | 183 of 413 (44%) | 2 of 211 (1%) | 5 of 25 (20%) | 13 | 72% |
+| Colour rule (simple method) | 266 of 413 (64%) | 65 of 211 (31%) | 24 of 25 (96%) | 45 | 67% |
+| Always alert (simple method) | 337 of 413 (82%) | 194 of 211 (92%) | 24 of 25 (96%) | 74 | 45% |
+| Never alert (simple method) | 0 of 413 (0%) | 0 of 211 (0%) | 0 of 25 (0%) | 0 | 50% |
 
-Helmet wearers wrongly called "no hard hat":
-
-| Film | Helmet wearers | First version | Second version | Colour rule | Second step |
-|---|---|---|---|---|---|
-| 09 | 63 | 7 | 0\* | 15 | 3 |
-| 11 | 73 | 3 | 0 | 8 | 0 |
-| 12 | 46 | 1 | 0 | 2 | 0 |
-| 16 | 53 | 2 | 0\* | 14 | 5 |
-| 19 | 74 | 6 | 0 | 18 | 3 |
-| 20 | 124 | 10 | 0\* | 18 | 8 |
-| all | 433 | 29 | 0\* | 75 | 19 |
-
-\* The second version of the detector was trained on the frames of films 09, 16 and 20, so its figures there, and in its total, say nothing.
-
-* The limit is 0.20: the lowest one that calls at most 5% of the helmet wearers wrongly. It was chosen on these same scores. With the limit for each film chosen on the other five films, 37 of 41 are found and 23 of 433 helmet wearers wrongly called.
-* The 41 cases belong to few people, and the same workers appear in several films. This table is likely to look better than a new site would.
-* Trained on 433 heads with and 41 without a hard hat from the films, 1154 and 442 from Construction-PPE, and 916 and 1145 from Open Images.
-* On the 200 public validation pictures it finds 135 of 140 heads without a helmet and wrongly calls 11 of 264 helmets.
+* A, at least 60% found: 239 of 413 (58%), 95% range 51% to 65%, **missed**. The cases are at least 50 people; 28 of 50 were called in more than half of their frames.
+* A, at least 15 points more than the rival: **missed**. With the rival's limit moved until it calls as many helmet wearers wrongly in B as the second step, it finds 241 of 413 (58%) in A.
+* B, at most 5% of helmet wearers wrongly called: 5 of 211 (2%), 95% range 1% to 4%, pass.
+* B, precision and recall for "no hard hat" at least 50%: pass.
+* C, at least 70% called "no hard hat": 57 of 58 (98%), pass. The finder by itself sees 34 of these heads, and the second step calls 34 of them. The second version calls 11, the rival 30.
+* Better than every other method on the balance of A and B: pass.
 <!-- /auto -->
 
 Time per head for the second step:
@@ -352,7 +337,7 @@ Code: [AGPL-3.0](LICENSE), because it uses the Ultralytics library, which has th
 
 <!-- auto:zh -->
 1. 这个程序看工地摄像头的视频流，发现有人几秒钟都没戴安全帽或没穿反光衣，就记一条，附时间和打了码的截图，由人来确认。
-2. 断线重连、跟踪、报警规则、网页、导出记录都已做好并测过。模型训练了两版：第一版只用公开图片，第二版加了同一工地的 100 张画面。第三版让检测模型只负责找头，另一个小模型判断是不是安全帽；三组新测试的画面已抽好，还没打分。
+2. 断线重连、跟踪、报警规则、网页、导出记录都已做好并测过。模型训练了两版：第一版只用公开图片，第二版加了同一工地的 100 张画面。第三版让检测模型只负责找头，另一个小模型判断是不是安全帽；三组新测试的结果见上文。
 3. 两次测试各 100 张，标注由 AI 起草、另一遍 AI 复查，作者只看了所有“没戴安全帽”的头（30 个和 11 个）。
 4. 第一次测试“没戴帽”准确率 29%、找出率 40%，没达标。第二次测试误报从 14 次降到 0 次，但第二版 100 张里只说过 3 次“没戴帽”，11 例里两版都只找到 1 例，还不能用来找没戴帽的人。
 5. 训练图来自 Construction-PPE（CC BY 4.0，部分是生成的图），第三版另加 Open Images 的照片（CC BY 2.0）；视频来自 Wikimedia Commons（作者 Acabashi 和 Frank Vincentz，CC BY-SA）。

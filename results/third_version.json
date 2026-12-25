@@ -1,0 +1,201 @@
+{
+ "models_sha256": {
+  "ppe2.onnx": "6fed77ca4b0aa5a60a9df3d3180b52cef9c9adf083c2daefac033b2644c82a52",
+  "ppe3.onnx": "9e3d18ca7b88080ac89601e419c686bba5ff51300c021835e3cdacb6138bbc70",
+  "headcheck.json": "38c15659299130729bc363e3e6325b9466d263bafdbbe1fd462db68512483189",
+  "dinov2_small.onnx": "813273679259a8d63932fe3e86357fd66f45d816eb711ca21947d698b36af0ec"
+ },
+ "limit_of_the_second_step": 0.2,
+ "labelling": {
+  "drafted_by": "AI assistants that had seen no model output",
+  "checked_by": "a second AI pass",
+  "frames": {
+   "A": 74,
+   "B": 100,
+   "C": 59
+  },
+  "author": {
+   "A": {
+    "author_looked_at": 51,
+    "author_named_wrong": 0
+   },
+   "B": {
+    "author_looked_at": 25,
+    "author_named_wrong": 0
+   },
+   "C": {
+    "author_looked_at": 59,
+    "author_named_wrong": 0
+   }
+  }
+ },
+ "A": {
+  "second_step": {
+   "cases": 413,
+   "found": 239,
+   "people_without": 50,
+   "helmet_wearers": 50,
+   "wearers_called": 4,
+   "called_elsewhere": 17,
+   "cases_whose_person_was_found": 337
+  },
+  "detector_version_3": {
+   "cases": 413,
+   "found": 187,
+   "people_without": 50,
+   "helmet_wearers": 50,
+   "wearers_called": 2,
+   "called_elsewhere": 6,
+   "cases_whose_person_was_found": 335
+  },
+  "detector_version_2": {
+   "cases": 413,
+   "found": 183,
+   "people_without": 50,
+   "helmet_wearers": 50,
+   "wearers_called": 1,
+   "called_elsewhere": 11,
+   "cases_whose_person_was_found": 337
+  },
+  "colour_rule": {
+   "cases": 413,
+   "found": 266,
+   "people_without": 50,
+   "helmet_wearers": 50,
+   "wearers_called": 6,
+   "called_elsewhere": 34,
+   "cases_whose_person_was_found": 337
+  },
+  "always_alert": {
+   "cases": 413,
+   "found": 337,
+   "people_without": 50,
+   "helmet_wearers": 50,
+   "wearers_called": 40,
+   "called_elsewhere": 44,
+   "cases_whose_person_was_found": 337
+  },
+  "never_alert": {
+   "cases": 413,
+   "found": 0,
+   "people_without": 50,
+   "helmet_wearers": 50,
+   "wearers_called": 0,
+   "called_elsewhere": 0,
+   "cases_whose_person_was_found": 337
+  }
+ },
+ "B": {
+  "second_step": {
+   "cases": 25,
+   "found": 20,
+   "people_without": 0,
+   "helmet_wearers": 211,
+   "wearers_called": 5,
+   "called_elsewhere": 3,
+   "cases_whose_person_was_found": 24
+  },
+  "detector_version_3": {
+   "cases": 25,
+   "found": 3,
+   "people_without": 0,
+   "helmet_wearers": 211,
+   "wearers_called": 2,
+   "called_elsewhere": 0,
+   "cases_whose_person_was_found": 24
+  },
+  "detector_version_2": {
+   "cases": 25,
+   "found": 5,
+   "people_without": 0,
+   "helmet_wearers": 211,
+   "wearers_called": 2,
+   "called_elsewhere": 2,
+   "cases_whose_person_was_found": 24
+  },
+  "colour_rule": {
+   "cases": 25,
+   "found": 24,
+   "people_without": 0,
+   "helmet_wearers": 211,
+   "wearers_called": 65,
+   "called_elsewhere": 11,
+   "cases_whose_person_was_found": 24
+  },
+  "always_alert": {
+   "cases": 25,
+   "found": 24,
+   "people_without": 0,
+   "helmet_wearers": 211,
+   "wearers_called": 194,
+   "called_elsewhere": 30,
+   "cases_whose_person_was_found": 24
+  },
+  "never_alert": {
+   "cases": 25,
+   "found": 0,
+   "people_without": 0,
+   "helmet_wearers": 211,
+   "wearers_called": 0,
+   "called_elsewhere": 0,
+   "cases_whose_person_was_found": 24
+  }
+ },
+ "C": {
+  "photos": 58,
+  "second_step_on_labelled_heads": 57,
+  "heads_the_finder_sees": 34,
+  "second_step_on_heads_of_the_finder": 34,
+  "detector_version_2": 11,
+  "detector_version_3": 30
+ },
+ "A_found_range95_drawing_people": [
+  0.506,
+  0.651
+ ],
+ "A_people_called_in_more_than_half_of_their_frames": [
+  28,
+  50
+ ],
+ "B_wearers_called_range95_drawing_30_s": [
+  0.006,
+  0.044
+ ],
+ "version_3_with_its_limit_moved": {
+  "limit": 0.01,
+  "A": {
+   "cases": 413,
+   "found": 241,
+   "people_without": 50,
+   "helmet_wearers": 50,
+   "wearers_called": 4,
+   "called_elsewhere": 9,
+   "cases_whose_person_was_found": 335
+  },
+  "B": {
+   "cases": 25,
+   "found": 6,
+   "people_without": 0,
+   "helmet_wearers": 211,
+   "wearers_called": 3,
+   "called_elsewhere": 0,
+   "cases_whose_person_was_found": 24
+  }
+ },
+ "marks": {
+  "A_finds_60_percent": false,
+  "A_15_points_more_than_version_3": false,
+  "B_at_most_5_percent_of_wearers": true,
+  "B_precision_and_recall_50_percent": true,
+  "C_calls_70_percent": true,
+  "beats_every_other_method": true,
+  "balance": {
+   "second_step": 0.7775,
+   "detector_version_3": 0.7216,
+   "detector_version_2": 0.7168,
+   "colour_rule": 0.668,
+   "always_alert": 0.4483,
+   "never_alert": 0.5
+  }
+ }
+}
