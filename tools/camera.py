@@ -40,19 +40,18 @@ def server_program() -> str:
 
 
 def stream_copy(film: str) -> Path:
-    """H.264 copy of the film (what cameras send), one key frame per second. Made once."""
+    """H.264 copy of the film at up to 8 Mbit/s with one key frame per second, as a site camera would send it.
+    Made once; takes a few minutes."""
     out = VAR / "stream" / f"moira_{film}.mp4"
     if out.exists():
         return out
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".part.mp4")
-    for codec in (["h264_nvenc", "-preset", "p4", "-b:v", "8M"], ["libx264", "-preset", "veryfast", "-crf", "20"]):
-        r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(RAW / "video" / f"moira_{film}.webm"), "-an",
-                            "-c:v", *codec, "-pix_fmt", "yuv420p", "-g", "30", "-bf", "0", str(tmp)])
-        if r.returncode == 0:
-            tmp.replace(out)
-            return out
-    raise SystemExit("could not make the H.264 copy")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(RAW / "video" / f"moira_{film}.webm"), "-an",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-maxrate", "8M", "-bufsize", "8M",
+                    "-pix_fmt", "yuv420p", "-g", "30", "-bf", "0", str(tmp)], check=True)
+    tmp.replace(out)
+    return out
 
 
 class Camera:
@@ -77,6 +76,13 @@ class Camera:
         time.sleep(1)
         self.start_sender()
 
+    def tend(self) -> bool:
+        """Start the sender again if it ended by itself, as a real camera would. True if that was needed."""
+        if self.sender and self.sender.poll() is not None:
+            self.start_sender()
+            return True
+        return False
+
     @staticmethod
     def kill(p) -> None:
         if p and p.poll() is None:
@@ -100,8 +106,7 @@ def main() -> None:
             time.sleep(1)
             if cam.server.poll() is not None:
                 raise SystemExit("the RTSP server ended; is port 8554 in use?")
-            if cam.sender.poll() is not None:
-                cam.start_sender()
+            cam.tend()
     except KeyboardInterrupt:
         pass
     finally:

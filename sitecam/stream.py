@@ -9,12 +9,29 @@ from dataclasses import asdict, dataclass
 from .config import PROCESS_FPS
 
 OPEN_TIMEOUT_MS = READ_TIMEOUT_MS = 5000
+STALL_S = 3.0                    # one read that takes this long means the stream broke, whatever it returned
+LOST_AFTER_S = 2.0               # the page says "camera lost" when the last picture is older than this
 WAITS = (0.5, 1.0, 2.0, 4.0)     # seconds between attempts; the last value repeats
 
 
+def prefer_tcp() -> None:
+    """Make OpenCV ask for the stream over TCP; over UDP lost packets smear the picture.
+
+    OpenCV reads this setting from an environment variable. On Windows its FFmpeg library has its own copy
+    of the environment, so setting os.environ alone does nothing; it has to be told as well.
+    """
+    name, value = "OPENCV_FFMPEG_CAPTURE_OPTIONS", "rtsp_transport;tcp"
+    if name in os.environ:
+        return
+    os.environ[name] = value
+    if os.name == "nt":
+        import ctypes
+        ctypes.cdll.msvcrt._putenv(f"{name}={value}".encode())
+
+
 def open_rtsp(url: str):
-    """OpenCV capture over TCP that gives up after 5 s without data instead of hanging. None if it fails."""
-    os.environ.setdefault("OPENCV_FFMPEG_CAPTURE_OPTIONS", "rtsp_transport;tcp")
+    """OpenCV capture that gives up after 5 s without data instead of hanging. None if it fails."""
+    prefer_tcp()
     import cv2
     cap = cv2.VideoCapture()
     ok = cap.open(url, cv2.CAP_FFMPEG, [cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, OPEN_TIMEOUT_MS,
@@ -45,8 +62,14 @@ class StreamReader:
         self._slot = None                  # (time, frame, session)
         self.outages: list[Outage] = []
         self.session = 0                   # goes up by one after every reconnect
-        self.connected = False
+        self._last_ok: float | None = None
         self._thread: threading.Thread | None = None
+
+    @property
+    def connected(self) -> bool:
+        """True while pictures arrive. Judged by the age of the last one, because a frozen stream can
+        keep the connection open without sending anything."""
+        return self._last_ok is not None and self._clock() - self._last_ok < LOST_AFTER_S
 
     # -- background side ---------------------------------------------------------------------------
     def _connect(self, outage: Outage | None):
@@ -64,18 +87,20 @@ class StreamReader:
     def run(self) -> None:
         cap, outage, last = self._connect(None), None, self._clock()
         while cap is not None and not self._stop.is_set():
+            asked = self._clock()
             ok, frame = cap.read()
             now = self._clock()
-            if ok:
+            # after a timeout OpenCV may hand out one old buffered picture and report success
+            if ok and now - asked < STALL_S:
                 if outage:
                     outage.back, outage = now, None
                     self.session += 1
-                last, self.connected = now, True
+                last = self._last_ok = now
                 with self._new:
                     self._slot = (now, frame, self.session)
                     self._new.notify_all()
                 continue
-            self.connected = False
+            self._last_ok = None
             cap.release()
             if outage is None:             # a reopened stream may fail again before its first frame
                 outage = Outage(last_frame=last, noticed=now)
@@ -85,6 +110,7 @@ class StreamReader:
             cap = self._connect(outage)
         if cap is not None:
             cap.release()
+        self._last_ok = None
 
     # -- foreground side ---------------------------------------------------------------------------
     def start(self) -> "StreamReader":

@@ -2,13 +2,14 @@
 
     python -m tools.label
 
-Opens http://127.0.0.1:8765 in the browser. Every change is saved at once to data/labels/hand/, so the page
+Opens http://127.0.0.1:8901 in the browser (or the next free port). Every change is saved at once to data/labels/hand/, so the page
 can be closed at any time and continued later. No model output is loaded or shown.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import socket
 import threading
 import webbrowser
 from pathlib import Path
@@ -62,9 +63,21 @@ def create_app(store: LabelStore, frames_dir: Path) -> FastAPI:
     return app
 
 
+def free_port(first: int) -> int:
+    """The first port from `first` on that nobody else on this computer uses."""
+    for port in range(first, first + 50):
+        with socket.socket() as s:
+            try:
+                s.bind(("127.0.0.1", port))
+                return port
+            except OSError:
+                continue
+    raise SystemExit("no free port found")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--port", type=int, default=8901)
     ap.add_argument("--out", type=Path, default=LABELS / "hand", help="folder for the label files")
     ap.add_argument("--no-browser", action="store_true")
     a = ap.parse_args()
@@ -73,11 +86,12 @@ def main() -> None:
     if missing:
         raise SystemExit(f"{len(missing)} pictures are missing. Run first: python -m tools.pick_frames --extract")
     import uvicorn
-    url = f"http://127.0.0.1:{a.port}"
+    port = free_port(a.port)
+    url = f"http://127.0.0.1:{port}"
     print(f"Labelling page: {url}   (labels go to {a.out}; stop with Ctrl+C)")
     if not a.no_browser:
         threading.Timer(1.5, webbrowser.open, [url]).start()
-    uvicorn.run(create_app(LabelStore(a.out, rows), FRAMES), host="127.0.0.1", port=a.port, log_level="warning")
+    uvicorn.run(create_app(LabelStore(a.out, rows), FRAMES), host="127.0.0.1", port=port, log_level="warning")
 
 
 if __name__ == "__main__":

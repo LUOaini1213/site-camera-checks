@@ -5,9 +5,11 @@ from sitecam.stream import WAITS, StreamReader
 
 
 class FakeWorld:
-    """script: for each open() either None (refused) or the number of pictures before the stream breaks."""
+    """script: for each open() either None (refused) or the number of pictures before the stream breaks.
+    slow: numbers of the pictures that take 5 seconds although the read reports success."""
 
-    def __init__(self, script):
+    def __init__(self, script, slow=()):
+        self.slow = slow
         self.script, self.now, self.slept, self.released, self.n = list(script), 0.0, [], 0, 0
         self.reader = None
 
@@ -37,14 +39,16 @@ class FakeCapture:
             return False, None
         self.n -= 1
         self.w.n += 1
+        if self.w.n in self.w.slow:
+            self.w.now += 5
         return True, self.w.n
 
     def release(self):
         self.w.released += 1
 
 
-def play(script):
-    w = FakeWorld(script)
+def play(script, slow=()):
+    w = FakeWorld(script, slow)
     r = w.reader = StreamReader("rtsp://x", opener=w.open, clock=w.clock, sleep=w.sleep)
     r.run()
     return w, r
@@ -75,6 +79,25 @@ def test_stream_that_opens_but_gives_no_picture_is_one_drop():
 def test_every_capture_is_released_and_state_shows_the_loss():
     w, r = play([1, 1, 1])
     assert w.released == 3 and r.connected is False and r.session == 2
+
+
+def test_a_read_that_hangs_and_then_reports_success_is_a_drop():
+    # OpenCV does this when the picture freezes: 5 s of nothing, then an old picture and "success"
+    w, r = play([10, 2], slow=[3])
+    o = r.outages[0]
+    assert (o.last_frame, o.noticed) == (1.5, 6.75) and o.back == 8.0 and r.session == 1
+    assert w.released == 2
+
+
+def test_connected_follows_the_age_of_the_last_picture():
+    now = [0.0]
+    r = StreamReader("rtsp://x", clock=lambda: now[0])
+    assert not r.connected
+    r._last_ok = 0.0
+    now[0] = 1.9
+    assert r.connected
+    now[0] = 2.0
+    assert not r.connected
 
 
 def test_camera_not_there_at_the_start_is_not_a_drop():

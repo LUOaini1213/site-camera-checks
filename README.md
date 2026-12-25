@@ -39,7 +39,11 @@ Every number below is written by a program from the files in `results/`. A test 
 ### Three forced stream drops
 
 <!-- auto:drops -->
-**Pending.**<!-- /auto -->
+| What was broken | Switched off for | Recovered | Seconds until a new picture | Attempts | Within 15 s |
+|---|---|---|---|---|---|
+| camera stops sending | 5.0 s | yes | 3.6 | 5 | pass |
+| camera and server go away | 5.5 s | yes | 1.6 | 2 | pass |
+| picture freezes | 8.0 s | yes | 1.0 | 1 | pass |<!-- /auto -->
 
 "Seconds until a new picture" counts from the moment the stream was switched on again. No detector is involved.
 One run on one computer, with sender, server and reader on the same machine.

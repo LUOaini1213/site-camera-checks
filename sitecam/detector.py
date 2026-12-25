@@ -8,6 +8,7 @@ import numpy as np
 
 from .boxes import nms_per_class
 from .config import LOW_CONF, NMS_IOU, SITE_INPUT
+from .paths import VAR
 
 
 @dataclass
@@ -73,8 +74,9 @@ class Detector:
             self._run = lambda x: s.run(None, {name: x})[0]
         elif runtime.startswith("openvino-"):
             import openvino as ov
-            m = ov.Core().compile_model(str(model_path), runtime.split("-", 1)[1],
-                                        {"PERFORMANCE_HINT": "LATENCY"})
+            core = ov.Core()
+            core.set_property({"CACHE_DIR": str(VAR / "openvino_cache")})   # building for the GPU is slow once
+            m = core.compile_model(str(model_path), runtime.split("-", 1)[1], {"PERFORMANCE_HINT": "LATENCY"})
             self._run = lambda x: m(x)[0]
         else:
             raise ValueError(f"unknown runtime {runtime}")

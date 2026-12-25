@@ -128,3 +128,16 @@ people would agree.
 - Night, rain, fixed wide-angle cameras, more than one camera at a time.
 - Gloves, boots and goggles on the video: too small to judge.
 - Who the person is. No face recognition, no names.
+
+## Changes since the first version
+
+25 December 2026, still before any accuracy number:
+
+- **Frozen picture.** The first version of the reader failed the third stream test. When the connection stays open but
+  nothing arrives, OpenCV gives up after 5 seconds, hands out one old picture and reports success. The reader believed
+  it and did not notice the break. Now any read that takes 3 seconds or longer counts as a break, and the page shows
+  "camera lost" when the last picture is older than 2 seconds.
+- **Stream over TCP.** Setting OpenCV's environment variable from Python has no effect on Windows. The reader now also
+  sets it in the C library that OpenCV uses.
+- **Colour rule, score noise.** Two details were not written down above: a helmet on a person under 80 px is left out
+  only if that person was found above the score limit, and the colour rule leaves out green because of the trees.

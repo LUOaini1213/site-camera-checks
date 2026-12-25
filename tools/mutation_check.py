@@ -48,6 +48,8 @@ MUTATIONS = [
     ("sitecam/stream.py", "            cap.release()\n            if outage is None:", "            if outage is None:", "broken connections are left open", "stream"),
     ("sitecam/stream.py", "WAITS[min(n, len(WAITS)) - 1]", "WAITS[0]", "pause between attempts does not grow", "stream"),
     ("sitecam/stream.py", "                if outage:\n                    outage.back, outage = now, None", "                if outage:\n                    outage.back, outage = last, None", "drops look shorter than they were", "stream"),
+    ("sitecam/stream.py", "if ok and now - asked < STALL_S:", "if ok:", "a frozen stream that reports success is believed", "stream"),
+    ("tools/pick_frames.py", "if far_enough(picked, f, s):", "if True:", "test frames may be neighbours", "tools"),
     ("sitecam/pipeline.py", "            self.tracker.reset()\n            self.rule.reset()", "            pass", "old people carried over a break", "pipeline"),
     ("sitecam/pipeline.py", "to_jpeg(crop_around(safe, a", "to_jpeg(crop_around(frame, a", "picture saved without blur", "pipeline"),
     ("sitecam/pipeline.py", "if height(t[1]) >= smallest", "if True", "people too small to judge raise alerts", "pipeline"),

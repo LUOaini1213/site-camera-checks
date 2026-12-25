@@ -1,11 +1,12 @@
 import json
+import socket
 
 import pytest
 from fastapi.testclient import TestClient
 
 from sitecam.label_store import LabelError, LabelStore, check
 from tools.build_rules import outputs
-from tools.label import create_app
+from tools.label import create_app, free_port
 from sitecam.paths import ROOT
 
 FRAMES = [{"name": n, "film": "16", "second": 0, "reserve": r, "drawn_from": "any"}
@@ -79,3 +80,11 @@ def test_rules_files_match_their_source():
     for name, text in outputs().items():
         assert (ROOT / name).read_text(encoding="utf-8") == text, f"run python -m tools.build_rules ({name})"
     assert len(json.loads(outputs()["web/rules.json"])) == 9
+
+
+def test_a_port_in_use_is_skipped():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        s.listen()
+        taken = s.getsockname()[1]
+        assert taken < free_port(taken) <= taken + 50

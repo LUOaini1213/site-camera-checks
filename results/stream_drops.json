@@ -1,0 +1,43 @@
+{
+ "film": "16",
+ "processor_busy_before_percent": 99.9,
+ "opencv": "4.11.0",
+ "read_timeout_s": 5.0,
+ "waits_s": [
+  0.5,
+  1.0,
+  2.0,
+  4.0
+ ],
+ "pass_mark_s": 15.0,
+ "passed": true,
+ "drops": {
+  "camera stops sending": {
+   "recovered": true,
+   "seconds_off": 5.0,
+   "seconds_to_recover": 3.6,
+   "seconds_without_picture": 8.6,
+   "attempts": 5,
+   "sender_restarts": 0,
+   "breaks_counted": 1
+  },
+  "camera and server go away": {
+   "recovered": true,
+   "seconds_off": 5.5,
+   "seconds_to_recover": 1.6,
+   "seconds_without_picture": 7.1,
+   "attempts": 2,
+   "sender_restarts": 0,
+   "breaks_counted": 1
+  },
+  "picture freezes": {
+   "recovered": true,
+   "seconds_off": 8.0,
+   "seconds_to_recover": 1.0,
+   "seconds_without_picture": 9.0,
+   "attempts": 1,
+   "sender_restarts": 0,
+   "breaks_counted": 1
+  }
+ }
+}

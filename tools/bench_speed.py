@@ -3,7 +3,8 @@
     python -m tools.bench_speed
 
 Same ONNX file, same 40 pictures, two ways of running it: ONNX Runtime on the processor and OpenVINO on
-the built-in graphics. Each runs for about 20 seconds after a warm-up. Writes results/speed.json.
+the built-in graphics. Each runs for about 20 seconds after a warm-up. Writes results/speed.json. Stops if other
+programs keep the processor more than 25% busy, because the figures would then be too low.
 """
 from __future__ import annotations
 
@@ -12,12 +13,16 @@ import platform
 import time
 
 import numpy as np
+import psutil
 
 from sitecam.config import SITE_INPUT
 from sitecam.detector import Detector
 from sitecam.paths import MODELS, RAW, VAR
 from sitecam.pipeline import video_frames
 from tools.common import refuse_probe, sha, write_result
+
+
+MAX_BUSY = 25.0      # percent
 
 
 def summary(ms: list[float]) -> dict:
@@ -32,8 +37,11 @@ def main() -> None:
     ap.add_argument("--seconds", type=float, default=20)
     ap.add_argument("--plumbing", action="store_true")
     a = ap.parse_args()
+    busy = psutil.cpu_percent(5)
     if not a.plumbing:
         refuse_probe(a.model)
+        if busy > MAX_BUSY:
+            raise SystemExit(f"the processor is {busy:.0f}% busy with other programs; try again when the computer is idle")
     import onnxruntime
     import openvino as ov
     core = ov.Core()
@@ -48,7 +56,7 @@ def main() -> None:
     out = {"model_sha256": sha(a.model), "input": list(SITE_INPUT), "system": platform.platform(),
            "processor": core.get_property("CPU", "FULL_DEVICE_NAME"),
            "built_in_graphics": core.get_property(igpu, "FULL_DEVICE_NAME"),
-           "onnxruntime": onnxruntime.__version__, "openvino": ov.__version__, "runs": {}}
+           "busy_before_percent": busy, "onnxruntime": onnxruntime.__version__, "openvino": ov.__version__, "runs": {}}
     for name, runtime in (("onnxruntime on the processor", "onnxruntime-cpu"),
                           ("openvino on the built-in graphics", f"openvino-{igpu}")):
         detect, ms = Detector(a.model, runtime), []

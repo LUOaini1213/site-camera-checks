@@ -19,7 +19,7 @@
   #bar { flex:1; min-width:120px; height:8px; background:#0f1115; border-radius:4px; overflow:hidden; }
   #bar i { display:block; height:100%; background:var(--helmet); width:0; }
   #stage { position:relative; overflow:hidden; }
-  canvas { position:absolute; inset:0; cursor:crosshair; touch-action:none; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; touch-action:none; }
   #toast { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); background:#000c; border:1px solid #666;
            padding:9px 16px; border-radius:8px; max-width:80%; text-align:center; font-size:15px; }
   #toast:empty { display:none; }
@@ -49,7 +49,7 @@
   <h2 id="hPeople"></h2><div id="people"></div>
   <h2 id="hKeys"></h2><dl id="keys"></dl>
 </aside>
-<dialog id="dlg"><h2 id="hRules" style="margin-top:0"></h2><div id="rules"></div><p style="text-align:right"><button id="close"></button></p></dialog>
+<dialog id="dlg" tabindex="-1"><h2 id="hRules" style="margin-top:0"></h2><div id="rules"></div><p style="text-align:right"><button id="close"></button></p></dialog>
 <script>
 "use strict";
 const W = 1920, H = 1080, MIN_PX = 80;
@@ -130,7 +130,10 @@ function draw() {
     g.setLineDash([]); g.font = `${12 * px}px sans-serif`; g.fillStyle = c;
     const n = b.cls === "person" ? people().indexOf(b) + 1 + " " : "", warn = PART[b.cls] && b.person == null ? " ?" : "";
     const tag = n + t[b.cls] + warn + (b.cls === "person" ? ` ${Math.round(y2 - y1)}px` + (isSmall(b) ? " " + t.small : "") : "");
-    if (on || b.cls === "person" || warn) g.fillText(tag, x1, y1 - 4 * px);
+    if (on || b.cls === "person" || warn) {
+      const w = g.measureText(tag).width, y = Math.max(y1 - 16 * px, 0);
+      g.fillStyle = "#000b"; g.fillRect(x1, y, w + 8 * px, 16 * px); g.fillStyle = c; g.fillText(tag, x1 + 4 * px, y + 12 * px);
+    }
     if (on) for (const [x, y] of corners(b.box)) { g.fillStyle = "#fff"; g.fillRect(x - 4 * px, y - 4 * px, 8 * px, 8 * px); }
   }
   if (unusable) { g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = "#000a"; g.fillRect(0, 0, cv.clientWidth, cv.clientHeight); g.fillStyle = "#fff"; g.font = "26px sans-serif"; g.fillText(t.unusable, 30, 50); }
@@ -150,6 +153,7 @@ function side() {
   });
   for (const b of document.querySelectorAll(".cls")) b.setAttribute("aria-pressed", b.dataset.c === cls);
 }
+const showRules = () => { $("dlg").showModal(); $("dlg").scrollTop = 0; $("dlg").focus(); };
 const show = () => { draw(); side(); };
 const toast = m => { $("toast").textContent = m; };
 
@@ -181,7 +185,8 @@ cv.addEventListener("pointermove", e => {
   if (drag.mode === "size") { drag.moved = true; drag.b.box = norm(drag.fixed, q); return draw(); }
   drag.b = q; draw(); const b = norm(drag.a, q), px = 1 / view.s;
   g.strokeStyle = cls === "person" && b[3] - b[1] < MIN_PX ? "#9aa0a6" : COL[cls]; g.lineWidth = 2 * px; g.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
-  g.fillStyle = g.strokeStyle; g.font = `${13 * px}px sans-serif`; g.fillText(`${t[cls]} ${Math.round(b[3] - b[1])}px`, b[0], b[1] - 5 * px);
+  const tag = `${t[cls]} ${Math.round(b[3] - b[1])}px`; g.font = `${13 * px}px sans-serif`;
+  g.fillStyle = "#000b"; g.fillRect(b[0], b[1] - 18 * px, g.measureText(tag).width + 8 * px, 17 * px); g.fillStyle = g.strokeStyle; g.fillText(tag, b[0] + 4 * px, b[1] - 5 * px);
 });
 cv.addEventListener("pointerup", e => {
   const d = drag; drag = null; if (!d || d.mode === "pan") return;
@@ -216,7 +221,7 @@ addEventListener("keydown", e => {
   else if (k === "arrowleft") go(at - 1);
   else if (k === "u") change(() => { unusable = !unusable; });
   else if (k === "f") { focus = null; fit(); show(); }
-  else if (k === "h") $("dlg").showModal();
+  else if (k === "h") showRules();
   else if (k === "escape") { sel = focus = null; toast(""); asked = ""; show(); }
   else used = false;
   if (used) e.preventDefault();
@@ -263,7 +268,7 @@ function words() {
   show();
 }
 $("next").onclick = e => { e.target.blur(); next(); }; $("prev").onclick = e => { e.target.blur(); go(at - 1); };
-$("help").onclick = () => $("dlg").showModal(); $("close").onclick = () => $("dlg").close();
+$("help").onclick = () => showRules(); $("close").onclick = () => $("dlg").close();
 $("lang").onclick = () => { localStorage.lang = lang = lang === "zh" ? "en" : "zh"; words(); };
 addEventListener("resize", () => { fit(); draw(); });
 addEventListener("pagehide", () => { if (frames.length && (boxes.length || seconds)) fetch("/api/labels/" + frames[at].name,
@@ -271,7 +276,7 @@ addEventListener("pagehide", () => { if (frames.length && (boxes.length || secon
 (async () => {
   window.RULES = await api("/rules.json"); frames = await api("/api/frames"); words();
   const i = frames.findIndex(f => f.state !== "done" && f.state !== "unusable");
-  if (i < 0) { await open(0); toast(t.all); } else { await open(i); if (!frames.some(f => f.state === "done")) $("dlg").showModal(); }
+  if (i < 0) { await open(0); toast(t.all); } else { await open(i); if (!frames.some(f => f.state === "done")) showRules(); }
 })();
 </script>
 </body>
