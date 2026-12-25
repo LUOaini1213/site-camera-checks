@@ -130,6 +130,13 @@ def test_every_drawn_picture_has_a_credit_line():
     drawn = json.loads((DATA / "openimages_drawn.json").read_text(encoding="utf-8"))["pictures"]
     rows = list(csv.DictReader((DATA / "openimages_credits.csv").open(encoding="utf-8")))
     assert {r["picture"] for r in rows} == set(drawn) and all(r["author"] and r["licence"] == oi.LICENCE for r in rows)
+    count = json.loads((DATA / "rival_pictures.json").read_text(encoding="utf-8"))["open_images_pictures"]
+    assert sum(r["used"] == "training" for r in rows) == count
+
+
+def test_the_credit_list_says_what_was_used():
+    rows = oi.usage([{"picture": p} for p in "abc"], {"a", "b"}, {"a"})
+    assert [r["used"] for r in rows] == ["training", "no, no usable head", "no, not there any more"]
 
 
 # ---- Commons

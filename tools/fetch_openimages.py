@@ -4,6 +4,7 @@
     python -m tools.fetch_openimages labels       # reads the 2.7 GB label file without saving it, draws the pictures
     python -m tools.fetch_openimages credits      # reads the 2.7 GB author file without saving it, keeps the drawn rows
     python -m tools.fetch_openimages pictures     # downloads the drawn pictures (about 0.4 GB)
+    python -m tools.fetch_openimages used         # after the heads were looked at: writes into the credit list what was used
 
 The pictures go to data/raw/openimages/ (git-ignored). The credit list with author, licence and page of every picture is
 data/openimages_credits.csv. A picture without a readable credit line or under another licence than CC BY 2.0 is left out.
@@ -191,9 +192,25 @@ def fetch_pictures() -> None:
           f"size limit; {have / 1e6:.0f} MB in {FOLDER.name}")
 
 
+def usage(rows: list[dict], there: set[str], kept: set[str]) -> list[dict]:
+    """The credit list with a last column: was this picture used for training?"""
+    return [r | {"used": "training" if r["picture"] in kept else "no, no usable head" if r["picture"] in there else "no, not there any more"} for r in rows]
+
+
+def mark_used() -> None:
+    from tools.found_heads import reviewed
+    rows = list(csv.DictReader(CREDITS.open(encoding="utf-8")))
+    rows = usage(rows, {p.stem for p in FOLDER.glob("*.jpg")}, {h["picture"] for h in reviewed()})
+    with CREDITS.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, [*FIELDS, "used"], lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    print({u: sum(r["used"] == u for r in rows) for u in sorted({r["used"] for r in rows})})
+
+
 def main() -> None:
     step = sys.argv[1] if len(sys.argv) > 1 else ""
-    steps = {"labels": fetch_labels, "credits": fetch_credits, "pictures": fetch_pictures}
+    steps = {"labels": fetch_labels, "credits": fetch_credits, "pictures": fetch_pictures, "used": mark_used}
     if step not in steps:
         for u in (CLASS_FILE, LABEL_FILE, AUTHOR_FILE):
             with urllib.request.urlopen(urllib.request.Request(u, headers=AGENT, method="HEAD"), timeout=30) as r:

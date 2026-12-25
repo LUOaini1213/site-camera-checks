@@ -13,6 +13,10 @@ openvino==2025.4.1
 fastapi==0.141.1
 uvicorn==0.52.1
 psutil==5.9.0
+# second look at heads: exporting the picture network and training the classifier
+transformers==5.15.1
+scikit-learn==1.3.0
+pillow==12.3.0
 # tests
 pytest==7.4.0
 httpx==0.28.1
