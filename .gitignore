@@ -11,3 +11,7 @@ data/.ultralytics/
 runs/
 models/
 var/
+# written by the stream server and the graphics driver when started from here
+*.key
+*.crt
+kernel.errors.txt

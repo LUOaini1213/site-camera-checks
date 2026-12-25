@@ -64,7 +64,8 @@ class Camera:
     def start_server(self) -> None:
         cfg = VAR / "mediamtx.yml"
         cfg.write_text(CONFIG, encoding="utf-8")
-        self.server = subprocess.Popen([server_program(), str(cfg)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.server = subprocess.Popen([server_program(), str(cfg)], cwd=VAR,      # it writes a key pair into the folder it starts in
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def start_sender(self) -> None:
         self.sender = subprocess.Popen(
