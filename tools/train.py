@@ -63,7 +63,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", default="ppe_y11n_640")
     ap.add_argument("--epochs", type=int, default=100)
-    ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--batch", type=int, default=8)     # 16 does not fit in 4 GB
     ap.add_argument("--imgsz", type=int, default=640)
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--stop-after", type=int, default=0, help="end after this many epochs (to test resuming)")

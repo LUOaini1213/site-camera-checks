@@ -62,6 +62,9 @@ MUTATIONS = [
     ("sitecam/baseline.py", "(hue < 35) | (hue > 90)", "(hue >= 0)", "green leaves pass as helmets", "tools"),
 ]
 
+# compares README.md with results/, which this program is about to change; it says nothing about the code
+README_TEST = "test_readme_numbers_come_from_results"
+
 
 def tests_pass(file: str | None, text: str, pattern: str) -> bool:
     """Copy the package, put `text` into `file` (None: change nothing) and run the matching tests on the copy."""
@@ -76,7 +79,7 @@ def tests_pass(file: str | None, text: str, pattern: str) -> bool:
         if file:
             (t / file).write_text(text, encoding="utf-8")
         env = dict(os.environ, SITECAM_SRC=tmp, PYTHONDONTWRITEBYTECODE="1", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
-        r = subprocess.run([sys.executable, "-m", "pytest", "-x", "-p", "no:cacheprovider",
+        r = subprocess.run([sys.executable, "-m", "pytest", "-x", "-p", "no:cacheprovider", "-k", f"not {README_TEST}",
                             *map(str, (ROOT / "tests").glob(pattern))], env=env, cwd=ROOT, capture_output=True, text=True)
         if r.returncode not in (0, 1):
             raise SystemExit(f"tests did not run: {r.stdout[-800:]}{r.stderr[-800:]}")

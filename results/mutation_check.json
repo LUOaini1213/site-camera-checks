@@ -1,0 +1,201 @@
+{
+ "planted": 39,
+ "caught": 39,
+ "mistakes": [
+  {
+   "file": "sitecam/rules.py",
+   "mistake": "alert one frame late",
+   "caught": true
+  },
+  {
+   "file": "sitecam/rules.py",
+   "mistake": "seeing the helmet does not end the run",
+   "caught": true
+  },
+  {
+   "file": "sitecam/rules.py",
+   "mistake": "long gaps are bridged",
+   "caught": true
+  },
+  {
+   "file": "sitecam/rules.py",
+   "mistake": "same person alerts again and again",
+   "caught": true
+  },
+  {
+   "file": "sitecam/rules.py",
+   "mistake": "one sight of the helmet is enough to alert again",
+   "caught": true
+  },
+  {
+   "file": "sitecam/rules.py",
+   "mistake": "helmet and vest share one clock",
+   "caught": true
+  },
+  {
+   "file": "sitecam/associate.py",
+   "mistake": "helmet and no helmet swapped",
+   "caught": true
+  },
+  {
+   "file": "sitecam/associate.py",
+   "mistake": "last box wins instead of the strongest",
+   "caught": true
+  },
+  {
+   "file": "sitecam/associate.py",
+   "mistake": "first person wins instead of the nearest",
+   "caught": true
+  },
+  {
+   "file": "sitecam/associate.py",
+   "mistake": "bent-over people not handled",
+   "caught": true
+  },
+  {
+   "file": "sitecam/scoring.py",
+   "mistake": "people with an unclear head are scored",
+   "caught": true
+  },
+  {
+   "file": "sitecam/scoring.py",
+   "mistake": "people never found are not counted as missed",
+   "caught": true
+  },
+  {
+   "file": "sitecam/scoring.py",
+   "mistake": "flags on things that are not people are forgotten",
+   "caught": true
+  },
+  {
+   "file": "sitecam/scoring.py",
+   "mistake": "percentages from too few cases",
+   "caught": true
+  },
+  {
+   "file": "sitecam/scoring.py",
+   "mistake": "neighbouring frames treated as independent",
+   "caught": true
+  },
+  {
+   "file": "sitecam/scoring.py",
+   "mistake": "weak person boxes excuse mistakes",
+   "caught": true
+  },
+  {
+   "file": "sitecam/metrics.py",
+   "mistake": "one label counts several times",
+   "caught": true
+  },
+  {
+   "file": "sitecam/metrics.py",
+   "mistake": "average precision without the envelope",
+   "caught": true
+  },
+  {
+   "file": "sitecam/metrics.py",
+   "mistake": "recall never reached is not zero",
+   "caught": true
+  },
+  {
+   "file": "sitecam/metrics.py",
+   "mistake": "lowest limit instead of best F1",
+   "caught": true
+  },
+  {
+   "file": "sitecam/boxes.py",
+   "mistake": "duplicates are kept",
+   "caught": true
+  },
+  {
+   "file": "sitecam/detector.py",
+   "mistake": "padding forgotten",
+   "caught": true
+  },
+  {
+   "file": "sitecam/detector.py",
+   "mistake": "score limits ignored",
+   "caught": true
+  },
+  {
+   "file": "sitecam/stream.py",
+   "mistake": "reconnect goes unnoticed by the tracker",
+   "caught": true
+  },
+  {
+   "file": "sitecam/stream.py",
+   "mistake": "broken connections are left open",
+   "caught": true
+  },
+  {
+   "file": "sitecam/stream.py",
+   "mistake": "pause between attempts does not grow",
+   "caught": true
+  },
+  {
+   "file": "sitecam/stream.py",
+   "mistake": "drops look shorter than they were",
+   "caught": true
+  },
+  {
+   "file": "sitecam/stream.py",
+   "mistake": "a frozen stream that reports success is believed",
+   "caught": true
+  },
+  {
+   "file": "tools/pick_frames.py",
+   "mistake": "test frames may be neighbours",
+   "caught": true
+  },
+  {
+   "file": "sitecam/pipeline.py",
+   "mistake": "old people carried over a break",
+   "caught": true
+  },
+  {
+   "file": "sitecam/pipeline.py",
+   "mistake": "picture saved without blur",
+   "caught": true
+  },
+  {
+   "file": "sitecam/pipeline.py",
+   "mistake": "people too small to judge raise alerts",
+   "caught": true
+  },
+  {
+   "file": "sitecam/blur.py",
+   "mistake": "blur covers the helmet instead of the face",
+   "caught": true
+  },
+  {
+   "file": "sitecam/events.py",
+   "mistake": "formula in a note reaches the spreadsheet",
+   "caught": true
+  },
+  {
+   "file": "sitecam/events.py",
+   "mistake": "taking a decision back leaves its time",
+   "caught": true
+  },
+  {
+   "file": "sitecam/api.py",
+   "mistake": "foreign pages may post decisions",
+   "caught": true
+  },
+  {
+   "file": "sitecam/label_store.py",
+   "mistake": "one person with helmet and no helmet",
+   "caught": true
+  },
+  {
+   "file": "sitecam/label_store.py",
+   "mistake": "unfinished frames are scored",
+   "caught": true
+  },
+  {
+   "file": "sitecam/baseline.py",
+   "mistake": "green leaves pass as helmets",
+   "caught": true
+  }
+ ]
+}

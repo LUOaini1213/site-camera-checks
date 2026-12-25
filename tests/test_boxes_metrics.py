@@ -54,6 +54,8 @@ def test_average_precision_by_hand():
     # recall points 0..0.50 (51 of them) get 1, the other 50 get 2/3 -> (51 + 50*2/3)/101
     m = Matched(np.array([.9, .8, .7]), np.array([True, False, True]), 2)
     assert average_precision(m) == pytest.approx((51 + 50 * 2 / 3) / 101)
+    # order wrong, right, right: precision 0, 1/2, 2/3, so the best at or after every recall point is 2/3
+    assert average_precision(Matched(np.array([.9, .8, .7]), np.array([False, True, True]), 2)) == pytest.approx(2 / 3)
     # only half the labels are ever found: 51 points at 1, 50 points at 0
     assert average_precision(Matched(np.array([.9]), np.array([True]), 2)) == pytest.approx(51 / 101)
     assert average_precision(Matched(np.array([.9]), np.array([False]), 1)) == 0

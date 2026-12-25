@@ -58,6 +58,13 @@ def test_each_unusable_frame_brings_one_reserve(store):
     assert [p["state"] for p in store.progress()] == ["unusable", "done", "unusable", "done"]
 
 
+def test_a_frame_counts_only_when_it_was_finished(store):
+    store.save("a", {"boxes": [PERSON], "done": False})
+    assert store.finished() == [] and store.progress()[0]["state"] == "draft"
+    store.save("a", {"boxes": [PERSON], "done": True})
+    assert [f["name"] for f, _ in store.finished()] == ["a"]
+
+
 def test_label_server(store, tmp_path):
     (tmp_path / "a.jpg").write_bytes(b"pic")
     web = TestClient(create_app(store, tmp_path))

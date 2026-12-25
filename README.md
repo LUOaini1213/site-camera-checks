@@ -82,7 +82,7 @@ Two trial epochs with batch size 8 took 51.6 s and 27.2 s and used at most 2.2 G
 ### Do the tests notice mistakes?
 
 <!-- auto:tests -->
-**Pending.**
+39 of 39 deliberate mistakes planted in the code were caught by the tests (`results/mutation_check.json`).
 <!-- /auto -->
 
 ## Data
