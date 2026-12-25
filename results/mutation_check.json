@@ -1,6 +1,6 @@
 {
- "planted": 70,
- "caught": 70,
+ "planted": 73,
+ "caught": 73,
  "mistakes": [
   {
    "file": "sitecam/rules.py",
@@ -335,6 +335,21 @@
   {
    "file": "tools/fetch_openimages.py",
    "mistake": "any licence is accepted",
+   "caught": true
+  },
+  {
+   "file": "tools/update_readme.py",
+   "mistake": "missed marks are shown as met",
+   "caught": true
+  },
+  {
+   "file": "tools/update_readme.py",
+   "mistake": "texts judged by eye are shown for other counts",
+   "caught": true
+  },
+  {
+   "file": "tools/common.py",
+   "mistake": "e-mail addresses reach the credit list",
    "caught": true
   },
   {

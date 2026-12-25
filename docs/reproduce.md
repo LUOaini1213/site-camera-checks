@@ -1,7 +1,7 @@
 # Reproduce everything
 
-Install as in the [README](../README.md). Run all commands from the folder of the repository. Every step can be stopped and started again.
-Downloads happen only where a line says so.
+Install as in the [README](../README.md). Run all commands from the folder of the repository. Long downloads and trainings go on where
+they stopped. Downloads happen only where a line says so.
 
 <!-- auto:to_fetch -->
 `tools.fetch_data` downloads about 4.0 GB. The trained weights are not in this repository; training the first version took 76 minutes on a 4 GB graphics card.
@@ -35,7 +35,7 @@ python -m tools.unclear_heads          # calls about people whose head cannot be
 ## Third version and its three tests
 
 ```bash
-python -m tools.fetch_openimages           # says what each step transfers; then add: labels, credits, pictures
+python -m tools.fetch_openimages           # says what each step downloads; then add: labels, credits, pictures
 python -m tools.fetch_commons              # the same for the photos of test C; then add: list, previews, chosen
 python -m tools.draw_frames_3 a            # frames of test A
 python -m tools.draw_frames_3 b            # frames of test B
