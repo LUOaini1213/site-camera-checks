@@ -27,6 +27,7 @@ from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 
 from sitecam.paths import DATA, RAW
+from tools.common import no_address
 from tools.fetch_data import AGENT
 
 BASE = "https://storage.googleapis.com/openimages"
@@ -129,7 +130,7 @@ def credit_rows(pieces: Iterator[bytes], drawn: dict[str, str]) -> list[dict]:
                 continue
             row = next(csv.reader([line.decode("utf-8").rstrip("\r")]))
             if len(row) == 12 and row[4] == LICENCE and row[6].strip() and row[3].startswith("https://"):
-                out.append(dict(zip(FIELDS, (p, drawn[p], row[6], row[5], row[7], row[3], row[4], row[10]))))
+                out.append(dict(zip(FIELDS, (p, drawn[p], no_address(row[6]), row[5], no_address(row[7]), row[3], row[4], row[10]))))
     return sorted(out, key=lambda r: r["picture"])
 
 

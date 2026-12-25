@@ -24,7 +24,7 @@ import numpy as np
 
 from sitecam.config import FRAME_H, FRAME_W
 from sitecam.paths import DATA, FRAMES, RAW
-from tools.common import sha
+from tools.common import no_address, sha
 from tools.fetch_data import AGENT
 
 API = "https://commons.wikimedia.org/w/api.php"
@@ -71,7 +71,7 @@ def candidate(page: dict, group: str) -> dict | None:
     licence, author = meta.get("LicenseShortName", ""), meta.get("Artist", "")
     if i.get("mime") != "image/jpeg" or min(i["width"], i["height"]) < MIN_SIDE or not FREE.match(licence) or not author:
         return None
-    return {"title": page["title"], "group": group, "author": author[:200], "uploader": i["user"], "licence": licence,
+    return {"title": page["title"], "group": group, "author": no_address(author[:200]), "uploader": i["user"], "licence": licence,
             "licence_url": meta.get("LicenseUrl", ""), "page": i["descriptionurl"], "width": i["width"], "height": i["height"], "preview": i["thumburl"]}
 
 
@@ -104,9 +104,14 @@ def pick(found: dict[str, list[dict]], seed: int = SEED) -> list[dict]:
     return [r | {"number": n} for n, r in enumerate(out, 1)]
 
 
+def without(rows: list[dict], refused: set[int]) -> list[dict]:
+    """The candidates that are left. The titles of the others name people and their religion, and nobody needs them here."""
+    return [r for r in rows if r["number"] not in refused]
+
+
 def choose(rows: list[dict], refused: set[int]) -> list[dict]:
     """The first photos of every group that were not refused; what a group lacks is filled up from the others in order."""
-    left = [r for r in rows if r["number"] not in refused]
+    left = without(rows, refused)
     got = [r for g, (n, *_rest) in GROUPS.items() for r in [r for r in left if r["group"] == g][:n]]
     need = sum(n for n, *_rest in GROUPS.values()) - len(got)
     return sorted(got + [r for r in left if r not in got][:max(need, 0)], key=lambda r: r["number"])
@@ -120,6 +125,13 @@ def as_frame(img: np.ndarray) -> np.ndarray:
     y, x = (FRAME_H - img.shape[0]) // 2, (FRAME_W - img.shape[1]) // 2
     out[y:y + img.shape[0], x:x + img.shape[1]] = img
     return out
+
+
+def save_list(rows: list[dict]) -> None:
+    """Drop refused candidates from the list; their numbers and the reasons stay in the review."""
+    d = json.loads(LIST.read_text(encoding="utf-8"))
+    note = "Refused candidates are not listed; see commons_review.json for their numbers. Titles are the words of the uploaders."
+    LIST.write_text(json.dumps(d | {"note": note, "candidates": rows}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def load() -> list[dict]:
@@ -171,6 +183,7 @@ def fetch_chosen() -> None:
                      "sha256": sha(FRAMES / f"{name}.jpg"), "photo_sha256": sha(p)} |
                     {k: r[k] for k in ("title", "author", "uploader", "licence", "licence_url", "page")})
     OUT.write_text(json.dumps({"test": "C", "seed": SEED, "frames": rows}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    save_list(without(load(), refused))
     print(len(rows), "photos,", sum((FOLDER / "chosen" / f"{r['name'][2:]}.jpg").stat().st_size for r in rows) // 10**6, "MB,",
           len({r["uploader"] for r in rows}), "uploaders")
 

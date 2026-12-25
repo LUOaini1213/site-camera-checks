@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import cv2
@@ -17,6 +18,14 @@ def imread(path) -> np.ndarray:
     if img is None:
         raise FileNotFoundError(path)
     return img
+
+
+MAIL = re.compile(r"[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}")
+
+
+def no_address(text: str) -> str:
+    """Some photographers put an e-mail address into their name or title. A credit list must not spread it."""
+    return MAIL.sub("[e-mail address removed]", text)
 
 
 def sha(path: Path) -> str:

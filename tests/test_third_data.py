@@ -6,7 +6,7 @@ import pytest
 
 from sitecam.paths import DATA
 from tools import fetch_commons, fetch_openimages as oi
-from tools.common import manifest
+from tools.common import MAIL, manifest, no_address
 from tools.draw_frames_3 import FPS, draw_a, draw_b, in_fade, usable_seconds
 
 
@@ -99,6 +99,20 @@ def test_a_picture_without_credit_or_with_another_licence_is_left_out():
     assert [(r["picture"], r["author"], r["title"], r["label"]) for r in rows] == [(ids[0], "Ann", "A, title", "turban")]
 
 
+def test_addresses_in_names_and_titles_are_masked():
+    pic = f"{7:016x}"
+    line = f'{pic},train,u,https://flickr.example/1,{oi.LICENCE},https://flickr.example/p,Ann ann.lee+x@mail.example.org,"write to a_b@x.co, please",1,x,t,0.0\n'
+    row = oi.credit_rows(iter([line.encode()]), {pic: "turban"})[0]
+    assert row["author"] == "Ann [e-mail address removed]" and row["title"] == "write to [e-mail address removed], please"
+    assert fetch_commons.candidate(page(meta={"Artist": "Bo (bo@x.example)"}), "turban")["author"] == "Bo ([e-mail address removed])"
+    assert no_address("on Flickr as @bo, 3 @ 5 euros") == "on Flickr as @bo, 3 @ 5 euros"
+
+
+def test_no_address_is_in_the_data_files():
+    for f in [*DATA.glob("*.csv"), *DATA.glob("*.json"), *(DATA / "labels").glob("*.json")]:
+        assert not MAIL.search(f.read_text(encoding="utf-8")), f.name
+
+
 def test_a_broken_download_goes_on_at_the_same_byte():
     import http.server
     import threading
@@ -170,6 +184,13 @@ def test_refused_photos_are_replaced_by_the_next_ones():
     # only 9 turbans left: the other groups fill up
     got = fetch_commons.choose(rows, set(range(1, 21)))
     assert len(got) == 60 and sum(r["group"] == "turban" for r in got) == 9
+
+
+def test_refused_photos_are_not_listed_and_the_choice_stays_the_same():
+    left = json.loads((DATA / "commons_candidates.json").read_text(encoding="utf-8"))["candidates"]
+    refused = {int(n) for n in json.loads((DATA / "commons_review.json").read_text(encoding="utf-8"))["refused"]}
+    assert not refused & {r["number"] for r in left}
+    assert [r["number"] for r in fetch_commons.choose(left, refused)] == [r["second"] for r in manifest("3c")]
 
 
 def test_a_photo_becomes_a_full_size_frame():
