@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# downloaded or derived from downloads: kept out of git, rebuilt by tools/fetch_data.py
+data/raw/
+data/ppe/
+data/frames/
+data/.ultralytics/
+# training runs, exported models, event store
+runs/
+models/
+var/

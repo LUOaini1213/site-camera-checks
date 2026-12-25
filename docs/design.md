@@ -1,0 +1,130 @@
+# Design
+
+Written on 25 December 2026, before the safety-gear model was trained and before any accuracy number
+existed. Later changes are listed at the end with the date and the reason; the pass marks are not moved.
+
+## Who it is for and what it answers
+
+A site safety officer already has cameras and a daily inspection round. Nobody watches the pictures.
+The question is: **can a small model on an ordinary PC point out people without a helmet or a high-visibility
+vest, rarely enough and correctly enough that a person can check each case?**
+
+The program never decides anything. It proposes a case with a time and a picture; a person presses
+"confirmed" or "false alarm", and the list goes into the inspection record as a CSV file.
+
+## Parts
+
+1. **Detector**: YOLO11n (a small object-detection network) fine-tuned on the Construction-PPE pictures
+   (PPE: personal protective equipment, such as helmets and vests).
+2. **Stream**: a video file is played as an RTSP stream (Real Time Streaming Protocol, what site cameras speak).
+   The reader takes 5 frames per second and reconnects by itself.
+3. **Tracking**: ByteTrack gives each person a number.
+4. **Rule**: a person is reported once after the item has been missing for 3 seconds in a row.
+5. **Record**: events with face-blurred pictures in SQLite, a web page to confirm or reject, CSV export.
+
+## Decisions made in advance
+
+| Decision | Value | Why |
+|---|---|---|
+| Smallest person judged | 80 px tall in a 1920x1080 picture | A helmet is about 1/8 of body height, so about 10 px. Assumption. |
+| Detector input on site video | 1280 x 736 | At 640 px wide the smallest helmet would be 3 px. |
+| "Several seconds" | 3.0 s in a row at 5 frames per second | One sight of the item ends the run. A gap without evidence longer than 1.0 s ends it too. |
+| Same person again | only after 10 s of being seen with the item | |
+| Nothing found near the head | "unknown", never "missing" | Fewer false alerts, but real cases will be missed. |
+| Score limit per class | the one with the best F1 on the 200 validation pictures | Fixed before the labelled video frames are scored. The video frames are never used to choose anything. |
+
+## How the result is judged
+
+"Pass" means good enough to try with a person checking every case. It does not mean safe to rely on.
+The limits are my own judgement (assumption), not a standard.
+
+| # | Measured on | Pass mark |
+|---|---|---|
+| 1 | 200 validation pictures of the dataset | Every one of the 12 classes is reported. AP50 (average precision at 50% box overlap) at least 0.60 for helmet, vest and Person, and at least 0.40 for no_helmet and no_vest. |
+| 2 | 100 hand-labelled frames of real site video | "No helmet" per person: precision at least 0.50 and recall at least 0.50. "Helmet" boxes: precision at least 0.80 and recall at least 0.60. |
+| 3 | the full test videos | Tracking gives at most 10% of the alerts that a frame-by-frame rule gives. |
+| 4 | three forced stream drops of different kinds | All three recover without help, each within 15 s after the stream is back. |
+| 5 | speed on the processor and on the built-in graphics | At least 5 frames per second, including reading the output, at 1280 x 736. |
+| 6 | saved pictures | Faces blurred before anything is written to disk. |
+
+- **Too few cases.** If fewer than 20 people without a helmet are labelled, mark 2 gets no verdict for "no helmet".
+  The counts are given instead of percentages. This is likely: most people in these videos wear one.
+- **What counts as failure.** If a mark is missed, the README says so next to the number. No re-labelling and no new
+  choice of frames after the model has been scored.
+- **Precision** is the share of reported cases that are right. **Recall** is the share of real cases that are found.
+
+### Simple methods it must be compared with
+
+- For tracking: (a) every frame counts; (b) no tracking, at most one alert per camera every 10 seconds.
+- For "no helmet": a colour rule without any learning. It looks at the head part of the person box and calls it
+  a helmet if enough pixels are white, yellow, orange, red or blue. Its limit is set on the training pictures.
+- If a simple method does as well, the README says so.
+
+### Scoring rules for the hand-labelled frames
+
+- *Per person*: a predicted person is matched to a labelled person at 50% box overlap or more. The helmet state the
+  system gives is compared with the labelled one. A labelled person whose head cannot be judged is left out.
+  A person the detector does not find counts as a miss if labelled "no helmet". A "no helmet" on something that is not
+  a person counts as a false alert.
+- *Per box*: precision, recall and AP50 for the five classes. Boxes must overlap by 50% for person and vest, and by
+  30% for helmet and bare head. Those are often 10 to 30 px wide, where two pixels of hand movement already cost a
+  third of the overlap.
+- Predictions on people under 80 px, and inside areas the labeller marked "ignore", are not scored either way.
+- 95% ranges come from resampling blocks of 30 seconds of video, because neighbouring frames show the same people.
+
+## Which videos
+
+Wikimedia Commons has a series of a building site at Moira Close, London, by the user Acabashi (CC BY-SA 4.0).
+The files are edited films shot with a hand-held zoom camera from a window nearby, **not fixed site cameras**. They cut,
+zoom and fade between scenes. That is a limit of this project: a cut ends every track.
+
+`tools/survey_person_height.py` took one frame every 5 seconds from eight films and measured the height of people with
+the stock YOLO11n (trained on COCO everyday pictures, no safety gear). Rule: **the three films with the highest share of
+sampled frames that show a person at least 120 px tall, not more than one per filming day.** The table is
+`results/video_choice.csv`.
+
+| Film | Filmed | Frames sampled | with a person | with a person 120 px or taller | Share | Median height | Used |
+|---|---|---|---|---|---|---|---|
+| 16 | 12 May 2025 | 72 | 60 | 55 | 76% | 280 px | yes |
+| 09 | 15 Apr 2025 | 130 | 102 | 99 | 76% | 235 px | yes |
+| 20 | 16 May 2025 | 246 | 158 | 152 | 62% | 315 px | yes |
+| 21 | 16 May 2025 | 67 | 36 | 36 | 54% | 332 px |  |
+| 12 | 6 May 2025 | 184 | 103 | 94 | 51% | 248 px |  |
+| 19 | 14 May 2025 | 152 | 78 | 65 | 43% | 264 px |  |
+| 11 | 24 Apr 2025 | 154 | 65 | 62 | 40% | 352 px |  |
+| 13 | 9 May 2025 | 79 | 24 | 20 | 25% | 173 px |  |
+
+Film 12, the first idea for this project, came fourth: people are often too small or not in the picture.
+
+I looked at contact sheets of the films (one small picture every 35 to 40 seconds) before writing this. I had seen that
+film 09 shows a concrete pour with some people in dark hats instead of helmets.
+
+## Which 100 frames
+
+Chosen by `tools/pick_frames.py` with a fixed random seed. The safety-gear model is not used and did not exist yet.
+
+1. One picture per second of each chosen film is a candidate.
+2. **80 frames**: seconds in which the stock person detector finds somebody at least 120 px tall (score at least 0.35).
+   The same number per film, as near as possible, at least 3 seconds apart.
+3. **20 frames**: drawn from *all* seconds of the three films, without looking at any detector.
+4. 15 reserves, drawn like the 80. One is used only when the labeller marks a frame as unusable (title card, or two
+   scenes blended in a fade).
+5. All are shown in random order, so stopping early still leaves a fair sample.
+
+**Bias.** The 80 frames leave out seconds in which the stock detector sees nobody. It has the same architecture and the
+same starting weights as the safety-gear model, so both tend to miss the same people. Recall on the 80 is therefore
+likely too high. The 20 unfiltered frames are there to show how much, and are reported separately. They are few, so
+they can only show a large difference.
+
+## Labelling
+
+One person labels all frames with `python -m tools.label`, following the rules in `docs/labelling_rules.md`, before
+seeing any model output on these frames. The page shows no predictions. It records the seconds spent per frame.
+Until that is done every place for these numbers says "pending". One labeller means there is no measure of how much two
+people would agree.
+
+## Not covered
+
+- Night, rain, fixed wide-angle cameras, more than one camera at a time.
+- Gloves, boots and goggles on the video: too small to judge.
+- Who the person is. No face recognition, no names.

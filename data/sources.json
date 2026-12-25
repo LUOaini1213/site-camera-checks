@@ -1,0 +1,20 @@
+{
+  "retrieved": "2026-12-25",
+  "training_images": {
+    "file": "construction-ppe.zip",
+    "url": "https://github.com/ultralytics/assets/releases/download/v0.0.0/construction-ppe.zip",
+    "page": "https://docs.ultralytics.com/datasets/detect/construction-ppe/",
+    "bytes": 647666037,
+    "sha256": "e5817aa9c73f33e525d76ca6bc6af4e4eac9dcea9bcfef1cfd1a71c09fbc1232",
+    "licence": "CC BY 4.0",
+    "author": "Ultralytics team"
+  },
+  "start_weights": {
+    "file": "yolo11n.pt",
+    "url": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt",
+    "bytes": 5613764,
+    "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+    "licence": "AGPL-3.0",
+    "author": "Ultralytics"
+  }
+}
