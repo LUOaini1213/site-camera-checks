@@ -7,6 +7,8 @@
 
 The pictures go to data/raw/openimages/ (git-ignored). The credit list with author, licence and page of every picture is
 data/openimages_credits.csv. A picture without a readable credit line or under another licence than CC BY 2.0 is left out.
+The public copy of the dataset holds only the pictures with labelled boxes. The others come from the address on Flickr that the
+author file names (640 pixels wide or high). A picture that its author has taken down since is not there any more and is left out.
 """
 from __future__ import annotations
 
@@ -37,7 +39,7 @@ WANTED = {HARD_HAT: 500, "turban": 400, "bandana": 150, "baseball cap": 150, "kn
 CHILD = ("child", "toddler", "baby", "boy", "girl", "kindergarten", "child model", "child actor", "flower girl", "school uniform", "boy scouts of america")
 LICENCE = "https://creativecommons.org/licenses/by/2.0/"
 FOLDER, DRAWN, CREDITS = RAW / "openimages", DATA / "openimages_drawn.json", DATA / "openimages_credits.csv"
-FIELDS = ["picture", "label", "author", "author_page", "title", "page", "licence"]
+FIELDS = ["picture", "label", "author", "author_page", "title", "page", "licence", "small_copy"]
 MAX_BYTES = 450_000_000
 
 
@@ -50,12 +52,15 @@ def stream(url: str, tries: int = 20, size: int = 1 << 22) -> Iterator[bytes]:
             with urllib.request.urlopen(req, timeout=60) as r:
                 if done and r.status != 206:
                     raise SystemExit("the server cannot continue a broken download")
-                left = int(r.headers["Content-Length"])
+                left = int(r.headers["Content-Length"] or 0)             # some small files come without their size
                 while b := r.read(size):
                     done, left, failed = done + len(b), left - len(b), 0
                     yield b
-            if left == 0:
+            if left <= 0:
                 return
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 404, 410):
+                raise SystemExit(f"not there: {url}") from e
         except (OSError, http.client.HTTPException):
             pass
         failed += 1
@@ -123,7 +128,7 @@ def credit_rows(pieces: Iterator[bytes], drawn: dict[str, str]) -> list[dict]:
                 continue
             row = next(csv.reader([line.decode("utf-8").rstrip("\r")]))
             if len(row) == 12 and row[4] == LICENCE and row[6].strip() and row[3].startswith("https://"):
-                out.append(dict(zip(FIELDS, (p, drawn[p], row[6], row[5], row[7], row[3], row[4]))))
+                out.append(dict(zip(FIELDS, (p, drawn[p], row[6], row[5], row[7], row[3], row[4], row[10]))))
     return sorted(out, key=lambda r: r["picture"])
 
 
@@ -161,24 +166,28 @@ def progress(pieces: Iterator[bytes]) -> Iterator[bytes]:
 def fetch_pictures() -> None:
     FOLDER.mkdir(parents=True, exist_ok=True)
     rows = list(csv.DictReader(CREDITS.open(encoding="utf-8")))
-    todo = [r["picture"] for r in rows if not (FOLDER / f"{r['picture']}.jpg").exists()]
+    todo = [r for r in rows if not (FOLDER / f"{r['picture']}.jpg").exists()]
     have = sum(p.stat().st_size for p in FOLDER.glob("*.jpg"))
 
-    def one(p: str) -> int:
+    def one(row: dict) -> int:
         nonlocal have
+        p, data = row["picture"], b""
         if have > MAX_BYTES:
             return 0
-        try:
-            data = b"".join(stream(PICTURE.format(p), tries=3))
-        except SystemExit:
+        for url in (PICTURE.format(p), row["small_copy"]):
+            try:
+                data = data or b"".join(stream(url, tries=2)) if url.startswith("https://") else data
+            except SystemExit:
+                pass
+        if data[:2] != b"\xff\xd8":                  # not a JPEG: gone, or a "not available" picture
             return -1
         (FOLDER / f"{p}.part").write_bytes(data)
         (FOLDER / f"{p}.part").replace(FOLDER / f"{p}.jpg")
         have += len(data)
         return 1
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(20) as pool:
         got = list(pool.map(one, todo))
-    print(f"{sum(g == 1 for g in got)} fetched, {sum(g == -1 for g in got)} failed, {sum(g == 0 for g in got)} not fetched because of the "
+    print(f"{sum(g == 1 for g in got)} fetched, {sum(g == -1 for g in got)} not there any more, {sum(g == 0 for g in got)} not fetched because of the "
           f"size limit; {have / 1e6:.0f} MB in {FOLDER.name}")
 
 

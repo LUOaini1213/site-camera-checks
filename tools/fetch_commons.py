@@ -3,7 +3,7 @@
     python -m tools.fetch_commons              # says what would be fetched and downloads nothing
     python -m tools.fetch_commons list         # names, authors and licences of the candidates (a few API questions)
     python -m tools.fetch_commons previews     # small previews of the candidates for the sheets (about 10 MB)
-    python -m tools.fetch_commons chosen       # the chosen photos, 1280 px wide (about 30 MB), and the frame list of test C
+    python -m tools.fetch_commons chosen       # the chosen photos, up to 1280 px wide (about 15 MB), and the frame list of test C
 
 `list` puts the candidates in a random order (fixed seed). A person or an AI assistant then goes through the sheets in that order and
 writes the numbers that do not fit into data/commons_review.json. The first ones left are the test, at most one per uploader.
@@ -37,7 +37,7 @@ GROUPS = {"turban": (25, 60, ["Men wearing turbans"]),
                                       "Construction workers in Nigeria"])}
 FREE = re.compile(r"^(CC0|Public domain|CC BY(-SA)? [1-4]\.[05])", re.I)
 FOLDER, LIST, REVIEW, OUT = RAW / "commons", DATA / "commons_candidates.json", DATA / "commons_review.json", DATA / "frames_manifest_3c.json"
-WIDE, SMALL, MIN_SIDE = 1280, 330, 600
+WIDE, SMALL, MIN_SIDE = (1280, 960, 500), 330, 600      # widths that Commons keeps ready; asking for others is refused
 
 
 def ask(**question) -> dict:
@@ -152,13 +152,18 @@ def fetch_chosen() -> None:
     review = json.loads(REVIEW.read_text(encoding="utf-8"))
     refused = {int(n) for n in review["refused"]}
     (FOLDER / "chosen").mkdir(parents=True, exist_ok=True)
-    rows = []
-    for r in choose(load(), refused):
+    chosen, rows, url = choose(load(), refused), [], {}
+    todo = [r for r in chosen if not (FOLDER / "chosen" / f"{r['number']:03d}.jpg").exists()]
+    for width in WIDE:
+        group = [r for r in todo if next(w for w in WIDE if w < r["width"]) == width]
+        for k in range(0, len(group), 40):
+            pages = ask(titles="|".join(r["title"] for r in group[k:k + 40]), prop="imageinfo", iiprop="url", iiurlwidth=width)["query"]["pages"]
+            url |= {p["title"]: p["imageinfo"][0]["thumburl"] for p in pages}
+    for r in chosen:
         p = FOLDER / "chosen" / f"{r['number']:03d}.jpg"
         if not p.exists():
-            info = ask(titles=r["title"], prop="imageinfo", iiprop="url", iiurlwidth=min(WIDE, r["width"]))["query"]["pages"][0]["imageinfo"][0]
-            p.write_bytes(get(info["thumburl"]))
-            time.sleep(1)
+            p.write_bytes(get(url[r["title"]]))
+            time.sleep(2)
         img = cv2.imdecode(np.fromfile(str(p), np.uint8), cv2.IMREAD_COLOR)
         name = f"c_{r['number']:03d}"
         cv2.imencode(".jpg", as_frame(img), [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tofile(str(FRAMES / f"{name}.jpg"))
