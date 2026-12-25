@@ -473,3 +473,12 @@ Japan (2021) and a concrete slab in Korea (2024). No model has been run on them.
 
 The 60 photos of cloth head coverings are repeated as a check that nothing got worse. They have been scored before, so they are not a
 new test. If a mark is missed, it is reported as missed, and the cause is looked for on development material.
+
+### Change before anything was drawn or labelled (26 December 2026)
+
+Three of the six films, the school in Indonesia, the school in Moldova and the slab in Korea, can only be downloaded from their
+site after a login. They were not fetched. Three films on Wikimedia Commons take their place, again chosen from still previews only:
+army engineers building a road and foundations in the Philippines (2025, public domain), masons repairing the citadel of Bam in Iran
+(2015, CC BY-SA 3.0) and the concreting of a bridge in the Netherlands (2018, CC BY 3.0). The barn, the site in China and the
+station in Japan stay. The rules for frames, labels, numbers of people and pass marks are unchanged. All six files match the
+checksums that Commons gives.
