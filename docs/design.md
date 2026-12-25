@@ -388,3 +388,24 @@ scored. The rules, the limit rule and the pass marks above are unchanged.
 In A, one worker wears a yellow baseball cap that looks like a hard hat from the side. One frame from behind shows the opening above
 the strap. Because a judgement must rest on one frame alone, the side views are "cannot tell" and are not counted. In B, one frame
 showed two scenes at once and was replaced by the first reserve.
+
+### Notes after scoring
+
+Written on 25 December 2026, after the tests were scored once and an AI assistant that had not worked on this version repeated the
+scoring with its own program. No label, limit, model or count was changed.
+
+- **Number 49.** The author named no head wrong and could not judge number 49, without saying on which sheet. So number 49 of A (one
+  person, two frames) and number 49 of C are both "cannot tell". Keeping them would change no mark: A would be 240 of 415 and C
+  58 of 59.
+- **Test C has 58 photos, not 60.** One was left out because the person may not be an adult, one because of the author's check.
+- **The worker in the yellow cap** (number 47 in the labels of A). The 14 side views that are "cannot tell" were decided before scoring.
+  The second step called none of them. Counted as cases, the result would be 239 of 427 (56%), which also misses the mark. Similar side views of
+  another worker in such a cap (number 9) were labelled "no hard hat". That is inconsistent, but it does not flatter the result.
+- **The rival's limit.** Its lowest limit in the search is 0.01. There it calls 3 helmet wearers in B, fewer than the 5 of the second step. So the
+  two could not be compared at the same number of wrong calls. At that limit it finds as many heads in A as the second step.
+- **The film with one man.** In B 23 of the 25 heads without a hard hat belong to one surveyor. The marks for B asked for 20 cases, but not
+  for a number of people. A later test should ask for both, as A does.
+- **The vote over 3 seconds** has not been tested, neither here nor elsewhere. The tests score single frames.
+- **One frame, two ways of pairing.** When two found boxes fit one labelled person, the stored program gives the person to the box with the
+  higher score. With the best overall pairing one more head in A counts as found (240 of 413). No mark changes.
+- **The list of refused photos** for test C was shortened: only their numbers and the reasons are kept.

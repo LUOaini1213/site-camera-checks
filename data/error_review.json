@@ -42,5 +42,45 @@
    "false_calls_of_the_first_version_on_black_hard_hats": 6,
    "those_black_hard_hats": "by clothing one worker in film 19; a worker dressed the same way is in at least 11 training frames from film 20"
   }
+ },
+ "third_version": {
+  "looked_at_by": "an AI assistant that had not worked on the third version, 25 December 2026, after scoring; it ran the stored models with its own program and looked at the pictures",
+  "A": {
+   "missed_person_not_found": 76,
+   "missed_head_not_found": 72,
+   "missed_judged_a_hard_hat": 26,
+   "judged_a_hard_hat_on_light_baseball_caps": 16,
+   "people_with_those_caps": 4,
+   "people_among_the_helmet_wearers": 2,
+   "people_among_the_wrongly_called_helmet_wearers": 1,
+   "people_labelled": 612,
+   "people_with_unclear_head": 149,
+   "called_with_unclear_head": 12,
+   "calls_that_fit_no_labelled_person": "real people who were too small, partly hidden or boxed differently (16 of the 17 were looked at)"
+  },
+  "B": {
+   "people_among_the_cases": 2,
+   "cases_of_the_first_person": 23,
+   "found_of_the_first_person": 18,
+   "cases_of_the_second_person": 2,
+   "found_of_the_second_person": 2,
+   "first_person": "a surveyor; a man in the same checked shirt is in one training frame (m19_0626), filmed six days earlier",
+   "people_labelled": 296,
+   "people_with_unclear_head": 60,
+   "called_with_unclear_head": 1,
+   "calls_that_fit_no_labelled_person": "a tripod and, in two frames, birds"
+  },
+  "number_49": {
+   "frames_in_A": 2,
+   "found_in_A_if_kept": 240,
+   "cases_in_A_if_kept": 415,
+   "called_in_C_if_kept": 58,
+   "photos_in_C_if_kept": 59
+  },
+  "worker_in_a_yellow_cap": {
+   "side_views_that_cannot_be_told": 14,
+   "called_by_the_second_step": 0,
+   "cases_in_A_if_counted": 427
+  }
  }
 }
