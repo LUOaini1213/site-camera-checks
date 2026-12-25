@@ -27,6 +27,14 @@ MAX_GAP_S = 1.0          # longer without evidence than this ends the run
 REARM_S = 10.0           # seen wearing it for this long before the same person can alert again
 TIMER_S = 10.0           # the simple method: at most one alert per camera in this many seconds
 
+# Second look at every head (docs/design.md, "Third version")
+CUT_SIDE = 1.8           # side of the square that is cut out, in head sizes
+CUT_ABOVE = 0.25         # how far the square starts above the top of the head box, in head sizes
+CUT_PX = 224             # the square is scaled to this
+MIN_HEAD_PX = 12         # smaller heads in a 1920x1080 picture are not judged
+JUDGE_EVERY_S = 1.0      # one judgement per person in this time
+MIN_VOTES = 3            # judgements needed in the last HOLD_S seconds before a majority counts
+
 # Scoring of the labelled video frames
 IOU_BIG, IOU_SMALL = 0.5, 0.3     # person and vest / helmet and bare head
 MIN_CASES = 20                    # fewer labelled cases than this: counts only, no percentage claim

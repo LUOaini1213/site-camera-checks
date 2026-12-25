@@ -32,7 +32,8 @@ def ignore_areas(label: dict) -> list[list[float]]:
 
 
 def person_table(label: dict, people: Detections, states: list[dict[str, str]], part: str) -> dict[str, int]:
-    """Right, wrong and missed "missing <part>" calls in one frame.
+    """Right, wrong and missed "missing <part>" calls in one frame; wearers_called is the part of the wrong calls that is
+    about a labelled person who wears the item (the rest is about things that are not people).
 
     people: predicted person boxes (already above the score limit); states: what the system says about each.
     """
@@ -40,7 +41,7 @@ def person_table(label: dict, people: Detections, states: list[dict[str, str]], 
     big = [i for i, b in enumerate(people.boxes) if height(b) >= MIN_PERSON_PX]
     ious = iou_matrix(people.boxes, [g["box"] for g in gt])
     said, taken = {}, set()
-    out = {"right": 0, "wrong": 0, "missed": 0, "people": 0, "missing": 0}
+    out = {"right": 0, "wrong": 0, "missed": 0, "people": 0, "missing": 0, "wearers_called": 0}
     for i in sorted(big, key=lambda i: -people.scores[i]):
         free = [j for j in range(len(gt)) if j not in taken and ious[i, j] >= IOU_BIG]
         if free:
@@ -57,6 +58,7 @@ def person_table(label: dict, people: Detections, states: list[dict[str, str]], 
         out["missing"] += g[part] == MISSING
         out["right"] += flagged and g[part] == MISSING
         out["wrong"] += flagged and g[part] == OK
+        out["wearers_called"] += flagged and g[part] == OK
         out["missed"] += not flagged and g[part] == MISSING
     return out
 

@@ -1,4 +1,8 @@
-"""Frame in, events out: detector -> ByteTrack -> state of each person -> rule -> stored event."""
+"""Frame in, events out: detector -> ByteTrack -> state of each person -> rule -> stored event.
+
+With a second look at heads (sitecam/headcheck.py) the detector only says where a head is. One head per person is judged once
+per second, and the majority of the last seconds decides instead of an unbroken run.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -6,12 +10,12 @@ from dataclasses import dataclass, field
 import cv2
 import numpy as np
 
-from .associate import MISSING, PARTS, judge
+from .associate import MISSING, PARTS, Part, judge
 from .blur import blur_areas, crop_around, face_areas
 from .boxes import height
 from .config import FRAME_H, HELMET, MIN_PERSON_PX, NO_HELMET, NO_VEST, PERSON, VEST
 from .events import EventStore
-from .rules import HoldRule, TimerRule
+from .rules import HoldRule, TimerRule, VoteRule
 
 
 @dataclass
@@ -32,10 +36,10 @@ def to_jpeg(img: np.ndarray) -> bytes:
 
 class Pipeline:
     def __init__(self, detector, tracker, thresholds: dict[int, float], source: str, run: str,
-                 store: EventStore | None = None, parts=("helmet", "vest")):
+                 store: EventStore | None = None, parts=("helmet", "vest"), headcheck=None):
         self.detect, self.tracker, self.thresholds = detector, tracker, thresholds
         self.source, self.run, self.store, self.parts = source, run, store, parts
-        self.rule = HoldRule()
+        self.rule, self.votes, self.headcheck = HoldRule(), VoteRule(), headcheck
         self.timers = {p: TimerRule() for p in parts}
         self.counts = Counts()
         self.session: int | None = None
@@ -45,6 +49,7 @@ class Pipeline:
         if self.session is not None and session != self.session:
             self.tracker.reset()
             self.rule.reset()
+            self.votes.reset()
         self.session = session
         self.counts.frames += 1
         weak = self.detect(frame)
@@ -54,13 +59,16 @@ class Pipeline:
         tracks = [t for t in tracks if height(t[1]) >= smallest]
         sure = weak.of(HELMET, NO_HELMET, VEST, NO_VEST).above(self.thresholds)
         states = judge([b for _, b, _ in tracks], sure.boxes, sure.cls, sure.scores)
+        if self.headcheck:
+            self.second_look(ts, frame, [t for t, *_ in tracks], states)
         alerts = []
         for part in self.parts:
             n = sum(s[part].status == MISSING for s in states)
             self.counts.every_frame[part] += n
             self.counts.timer[part] += self.timers[part].update(ts, n > 0)
             for (track, box, _), s in zip(tracks, states):
-                a = self.rule.update(ts, track, part, s[part].status)
+                rule = self.votes if self.headcheck and part == "helmet" else self.rule
+                a = rule.update(ts, track, part, s[part].status)
                 if a:
                     self.counts.tracked[part] += 1
                     alerts.append({"track": track, "missing": part, "since": a.start, "ts": ts, "frames": a.frames,
@@ -73,6 +81,13 @@ class Pipeline:
                     person=a["track"], frames_seen_missing=a["frames"], score=a["score"],
                     jpeg=to_jpeg(crop_around(safe, a["box"])), run=self.run)
         return alerts
+
+    def second_look(self, ts: float, frame: np.ndarray, tracks: list[str], states: list[dict[str, Part]]) -> None:
+        """Judge the heads of the people whose turn it is; everybody else is "unknown" in this frame."""
+        due = [i for i, t in enumerate(tracks) if self.votes.due(ts, t, "helmet")]
+        judged = dict(zip(due, self.headcheck.judge(frame, [states[i]["helmet"] for i in due])))
+        for i, s in enumerate(states):
+            s["helmet"] = judged.get(i, Part())
 
 
 def video_frames(path, fps: float):

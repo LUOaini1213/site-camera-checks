@@ -1,6 +1,7 @@
 """When does a missing helmet or vest become an alert?
 
 HoldRule  the rule the system uses: one alert per tracked person after several seconds in a row
+VoteRule  the same for the second look at heads: the majority of a few judgements
 TimerRule the simple method it is compared with: no tracking, at most one alert per camera per period
 """
 from __future__ import annotations
@@ -8,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .associate import MISSING, OK
-from .config import HOLD_S, MAX_GAP_S, REARM_S, TIMER_S
+from .config import HOLD_S, JUDGE_EVERY_S, MAX_GAP_S, MIN_VOTES, REARM_S, TIMER_S
 
 EPS = 1e-6
 
@@ -65,6 +66,45 @@ class HoldRule:
     def reset(self) -> None:
         """Forget everybody (used after the stream was interrupted: track numbers start again)."""
         self.runs.clear()
+
+
+class VoteRule:
+    """For the second look at heads: a few judgements per person, and the majority of the last seconds decides.
+
+    - the first judgement of this person is at least hold_s old;
+    - the judgements of the last hold_s seconds number at least min_votes, and more than half of them say "missing";
+    - "unknown" is no judgement;
+    - the same person can only alert again after rearm_s without such a majority.
+    """
+
+    def __init__(self, every_s=JUDGE_EVERY_S, hold_s=HOLD_S, min_votes=MIN_VOTES, rearm_s=REARM_S):
+        self.every_s, self.hold_s, self.min_votes, self.rearm_s = every_s, hold_s, min_votes, rearm_s
+        self.votes: dict[tuple[str, str], list[tuple[float, str]]] = {}
+        self.first: dict[tuple[str, str], float] = {}
+        self.majority_at: dict[tuple[str, str], float] = {}      # last time there was a majority, after an alert
+
+    def due(self, ts: float, track: str, kind: str) -> bool:
+        """Is it time for the next judgement of this person?"""
+        v = self.votes.get((track, kind))
+        return not v or ts - v[-1][0] >= self.every_s - EPS
+
+    def update(self, ts: float, track: str, kind: str, status: str) -> Alert | None:
+        if status not in (MISSING, OK):
+            return None
+        key = (track, kind)
+        self.first.setdefault(key, ts)
+        v = [x for x in self.votes.get(key, []) if ts - x[0] <= self.hold_s + EPS] + [(ts, status)]
+        self.votes[key] = v
+        missing = [t for t, s in v if s == MISSING]
+        if ts - self.first[key] < self.hold_s - EPS or len(v) < self.min_votes or 2 * len(missing) <= len(v):
+            return None
+        last, self.majority_at[key] = self.majority_at.get(key), ts
+        if last is not None and ts - last < self.rearm_s - EPS:
+            return None
+        return Alert(track, kind, missing[0], ts, len(missing))
+
+    def reset(self) -> None:
+        self.votes.clear(), self.first.clear(), self.majority_at.clear()
 
 
 class TimerRule:

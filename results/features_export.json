@@ -1,0 +1,13 @@
+{
+ "network": "facebook/dinov2-small",
+ "revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+ "licence": "Apache-2.0",
+ "file_sha256": "813273679259a8d63932fe3e86357fd66f45d816eb711ca21947d698b36af0ec",
+ "megabytes": 88.4,
+ "numbers_per_head": 768,
+ "largest_difference_from_pytorch": {
+  "onnxruntime-cpu": 1.8673017621040344e-07,
+  "openvino-CPU": 2.384185791015625e-07,
+  "openvino-GPU.0": 2.0675361156463623e-07
+ }
+}
