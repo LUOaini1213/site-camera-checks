@@ -128,8 +128,9 @@ def test_sources_are_complete():
     src = json.loads((DATA / "sources.json").read_text(encoding="utf-8"))
     for _dest, s in items(src):
         assert s["url"].startswith("https://") and len(s["sha256"]) == 64 and s["bytes"] > 0 and s["licence"]
-    assert all(v["author"] == "Acabashi" and v["page"].startswith("https://commons.wikimedia.org/wiki/File:")
+    assert all(v["author"] and v["page"].startswith("https://commons.wikimedia.org/wiki/File:") and v["licence"].startswith("CC BY-SA")
                for v in src["videos"])
+    assert {v["test"] for v in src["videos"] if v.get("round") == 3} == {"A", "B"}
 
 
 def test_near_repeats_are_found():

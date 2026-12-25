@@ -6,6 +6,8 @@ __pycache__/
 data/raw/
 data/ppe/
 data/ppe2/
+data/ppe3/
+data/heads/
 data/frames/
 data/.ultralytics/
 # copies of the drafts made for the labelling page; the scored labels are in data/labels/ai_draft

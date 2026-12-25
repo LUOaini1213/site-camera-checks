@@ -179,22 +179,27 @@ First version: 100 epochs with batch size 8 took 76 minutes and used at most 2.3
   combines human-collected and generated pictures. It does not say which are which, so validation numbers partly
   describe artificial pictures. One validation picture shows the same scene as a training picture with another person in it
   (`results/split_check.json`); it is kept, because the split is the authors'.
-- **Videos:** six films of a building site in London by Acabashi on Wikimedia Commons, CC BY-SA 4.0:
+- **Videos** from Wikimedia Commons: eight films of a building site in London by Acabashi (CC BY-SA 4.0) and two of building work in
+  Mdina, Malta, by Frank Vincentz (CC BY-SA 3.0):
 
 <!-- auto:videos -->
-| Film | Filmed | Length | Used for | Sampled frames with a person 120 px or taller |
-|---|---|---|---|---|
-| [09](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_09.webm) | 15 Apr 2025 | 11 min | first test, then training | 76% |
-| [16](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_16.webm) | 12 May 2025 | 6 min | first test, then training | 76% |
-| [20](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_20.webm) | 16 May 2025 | 20 min | first test, then training | 62% |
-| [11](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_11.webm) | 24 Apr 2025 | 13 min | second test | 40% |
-| [12](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_12.webm) | 6 May 2025 | 15 min | second test | 51% |
-| [19](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_19.webm) | 14 May 2025 | 13 min | second test | 43% |
+| Film | By | Filmed | Length | Used for | Sampled frames with a person 120 px or taller |
+|---|---|---|---|---|---|
+| [09](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_09.webm) | Acabashi | 15 Apr 2025 | 11 min | first test, then training | 76% |
+| [16](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_16.webm) | Acabashi | 12 May 2025 | 6 min | first test, then training | 76% |
+| [20](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_20.webm) | Acabashi | 16 May 2025 | 20 min | first test, then training | 62% |
+| [11](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_11.webm) | Acabashi | 24 Apr 2025 | 13 min | second test, then training of the third version | 40% |
+| [12](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_12.webm) | Acabashi | 6 May 2025 | 15 min | second test, then training of the third version | 51% |
+| [19](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_19.webm) | Acabashi | 14 May 2025 | 13 min | second test, then training of the third version | 43% |
+| [malta1](https://commons.wikimedia.org/wiki/File:Malta_-_Mdina_-_Lorenzo_Calleja_ditch_-_Il-Foss_tal-Imdina_%28construction%29_01_%281%29_ies.webm) | Frank Vincentz | not stated | 2 min | test A of the third version | not measured |
+| [malta2](https://commons.wikimedia.org/wiki/File:Malta_-_Mdina_-_Lorenzo_Calleja_ditch_-_Il-Foss_tal-Imdina_%28construction%29_02_%281%29_ies.webm) | Frank Vincentz | not stated | 2 min | test A of the third version | not measured |
+| [35a](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_35_-_part_one.webm) | Acabashi | 20 May 2025 | 14 min | test B of the third version | not measured |
+| [35b](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_35_-_part_two.webm) | Acabashi | 20 May 2025 | 12 min | test B of the third version | not measured |
 <!-- /auto -->
 
 The other two films that were measured are in `results/video_choice.csv`. Films 09, 16 and 20 were the first test and were
-then used to train the second version. Films 11, 12 and 19 were used only for the second test. No film was used to choose a
-score limit. Pictures and films are not in this repository; `tools/fetch_data.py` downloads them and checks their SHA-256.
+then used to train the second version. Films 11, 12 and 19 were the second test and now train the third version. No film was used
+to choose a score limit of the first two versions. Pictures and films are not in this repository; `tools/fetch_data.py` downloads them and checks their SHA-256.
 Full credits: [ATTRIBUTION.md](ATTRIBUTION.md).
 
 ## Run it
@@ -216,7 +221,7 @@ python -m tools.run_all                # export, results of the first version, R
 ```
 
 <!-- auto:to_fetch -->
-`tools.fetch_data` downloads about 3.5 GB. The trained weights are not in this repository; training the first version took 76 minutes on a 4 GB graphics card.
+`tools.fetch_data` downloads about 4.0 GB. The trained weights are not in this repository; training the first version took 76 minutes on a 4 GB graphics card.
 <!-- /auto -->
 
 `run_all` covers the first version only. The second version and the second test:
@@ -250,7 +255,7 @@ python -m sitecam.run                  # or: only the events already recorded, n
   In Great Britain, turban-wearing Sikhs are [exempt from the duty to wear head protection at work](https://www.hse.gov.uk/contact/faqs/sikhs-head-protection.htm).
   The program cannot tell who is exempt and must not guess. This is one more reason why a person decides on every alert.
 - The "no helmet" cases come from a handful of people who appear in many frames, so they say little about people in general.
-- Six films, one site, daylight, one country. A fixed wide-angle camera would show people much smaller.
+- All results so far come from six films of one site, in daylight, in one country. A fixed wide-angle camera would show people much smaller.
 - The films cut and fade between scenes. Each cut ends every track, which a real fixed camera would not do.
 - People under 80 px in a 1080p picture are not judged. Gloves, boots and goggles are not judged on video.
 <!-- auto:left_out -->

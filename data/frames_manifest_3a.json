@@ -1,0 +1,602 @@
+{
+ "test": "A",
+ "seed": null,
+ "seconds_in_fades": {
+  "malta1": 0,
+  "malta2": 9
+ },
+ "frames": [
+  {
+   "name": "malta1_0000",
+   "film": "malta1",
+   "second": 0,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "fdc2008d71f283db7adf179b4775de6ac5a7d5f9d886c2455c32448e33e83a7b"
+  },
+  {
+   "name": "malta1_0003",
+   "film": "malta1",
+   "second": 3,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "24433156f48354c1ec38e3b09bc4b0fe7a8f4dd61d7238cbc1d0622a716d41ce"
+  },
+  {
+   "name": "malta1_0006",
+   "film": "malta1",
+   "second": 6,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "a41804c692b60875c6feb279d43efa223d5def97521fe917dbde36591c9fc321"
+  },
+  {
+   "name": "malta1_0009",
+   "film": "malta1",
+   "second": 9,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "109ba967846effb04099ee5dc5c104502d7a1d72b62a969659371ed69834f360"
+  },
+  {
+   "name": "malta1_0012",
+   "film": "malta1",
+   "second": 12,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "14188b7ae29ef9148f227bc3b29726dc3ac96c7933e41c955e86656f5b2ea4f6"
+  },
+  {
+   "name": "malta1_0015",
+   "film": "malta1",
+   "second": 15,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "4559fd5a4d9604e310c3e98167185ae1e8b9e1a288c43f33e8afadb9b330876d"
+  },
+  {
+   "name": "malta1_0018",
+   "film": "malta1",
+   "second": 18,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "8683356d2b21742fad7d1774fcb1af8bf256ba46dcf2a55b45ce30ec4c66aac9"
+  },
+  {
+   "name": "malta1_0021",
+   "film": "malta1",
+   "second": 21,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "69f922124845d2ea532d6de5a6fa292d151c26070462502afc02464b4e537f55"
+  },
+  {
+   "name": "malta1_0024",
+   "film": "malta1",
+   "second": 24,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "9680f7631e08af42996e95cf9b6736e3f88f3349e10ccd652b3ba0fefb6bc7d2"
+  },
+  {
+   "name": "malta1_0027",
+   "film": "malta1",
+   "second": 27,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "9d6c4f572d23d7aa886df5d523f9ccb6c21715efafef9ca360ec40eadeea8700"
+  },
+  {
+   "name": "malta1_0030",
+   "film": "malta1",
+   "second": 30,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "08691d6da71a03623cfa1a98778857f0b7a519dba8e47c255a08b5b7d8ad84ba"
+  },
+  {
+   "name": "malta1_0033",
+   "film": "malta1",
+   "second": 33,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "d543f167fdc895420eb9bc0b8a145125842fbc308778b7c2c3ced6d745236afd"
+  },
+  {
+   "name": "malta1_0036",
+   "film": "malta1",
+   "second": 36,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "521927481fa156b1c64f51004d50bb3861068681066dc16261f3803eeaa16596"
+  },
+  {
+   "name": "malta1_0039",
+   "film": "malta1",
+   "second": 39,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "5a962a2a74f113137161e698c5c6e5d69f1725e74d143d3c5a091e9afbc4348c"
+  },
+  {
+   "name": "malta1_0042",
+   "film": "malta1",
+   "second": 42,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "ab0f62c5c21cfe8b0b2c846d1378f2efb6895d741c2c9cb770cfb8fdac0ee231"
+  },
+  {
+   "name": "malta1_0045",
+   "film": "malta1",
+   "second": 45,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "a40489c574cef52afaab258483a3d20d092e55fe7109b994f9492b0adf9ef2d1"
+  },
+  {
+   "name": "malta1_0048",
+   "film": "malta1",
+   "second": 48,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "c1c42e54df6a4d4b67dbca0cae5aaf50f3222419961bd55a13e9d8dc16cad923"
+  },
+  {
+   "name": "malta1_0051",
+   "film": "malta1",
+   "second": 51,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "c0ddc949f9ce61db51e03a15afabd2cbf4546f3e8e4e47e4495641565b1bd690"
+  },
+  {
+   "name": "malta1_0054",
+   "film": "malta1",
+   "second": 54,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "7f85376a16d559f0adbf7bdb5bd93c3e39489b85f7f20cf164c05fc2c96de762"
+  },
+  {
+   "name": "malta1_0057",
+   "film": "malta1",
+   "second": 57,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "829d32ff3cde9d3eb1eaa8ac9252d7a2c262f4a27714e2902c540ff04c2cc50d"
+  },
+  {
+   "name": "malta1_0060",
+   "film": "malta1",
+   "second": 60,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "0fe7bb971a2da1b553f13a5c850d03a2d7a239ac4bb967231639efcc11d66ce9"
+  },
+  {
+   "name": "malta1_0063",
+   "film": "malta1",
+   "second": 63,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "79328742d188d0eec2bcf35f1dece569a13106640981dbaebea32a335a45a349"
+  },
+  {
+   "name": "malta1_0066",
+   "film": "malta1",
+   "second": 66,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "bc5aacb5c2fc589c77d0e91795fb493c3416562221b7ddb8443a017d6ccc3894"
+  },
+  {
+   "name": "malta1_0069",
+   "film": "malta1",
+   "second": 69,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "f57234df6df5de82b504468eebcd9185e82d0a79342399cd90e347558eb96d59"
+  },
+  {
+   "name": "malta1_0072",
+   "film": "malta1",
+   "second": 72,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "6324cc270d0389bbd0ae1a28631d95f576e1b3606474d80b2919159c93de6641"
+  },
+  {
+   "name": "malta1_0075",
+   "film": "malta1",
+   "second": 75,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "38f0e8193358a7af3a28d7be75a3985296e6243bc2dcf7697ca20ebd0a951140"
+  },
+  {
+   "name": "malta1_0078",
+   "film": "malta1",
+   "second": 78,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "23b1c7afb5366612bb6243c4bb17249d42efb1948876a637676b05af89945e63"
+  },
+  {
+   "name": "malta1_0081",
+   "film": "malta1",
+   "second": 81,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "c822520708bafbbc3745a275ab5718d20a681f15462ad89dd2ef38ba0a75c021"
+  },
+  {
+   "name": "malta1_0084",
+   "film": "malta1",
+   "second": 84,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "a1996b0c6b902678d7e71b804dcae9b94a5be731140b65afc3a440434d9625dc"
+  },
+  {
+   "name": "malta1_0087",
+   "film": "malta1",
+   "second": 87,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "b7d9bd7833ee415e1ec33eae992b581074000d39c1fccd77b529874a063c4d47"
+  },
+  {
+   "name": "malta1_0090",
+   "film": "malta1",
+   "second": 90,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "572d5273077c3388459b229722403b728766445fd0af93aab33db62f563d1732"
+  },
+  {
+   "name": "malta1_0093",
+   "film": "malta1",
+   "second": 93,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "d85c5a143c0feb4a1e99f91a4d1ddd4c21bf7f83a5952d26bb229efd7de660d6"
+  },
+  {
+   "name": "malta1_0096",
+   "film": "malta1",
+   "second": 96,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "f490aef375833a73b8073f3eccc57bcc5394cc9ebca3cc4213f2f9b77da054d7"
+  },
+  {
+   "name": "malta1_0099",
+   "film": "malta1",
+   "second": 99,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "d1f99ac12184217d706ba053c1e87edea723cd138302c96ba0810a896c96b7a7"
+  },
+  {
+   "name": "malta1_0102",
+   "film": "malta1",
+   "second": 102,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "fcaba610ba0bfde314b9be2c2b360905e0fb857f0f567400da30a836866319dc"
+  },
+  {
+   "name": "malta2_0000",
+   "film": "malta2",
+   "second": 0,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "ab05cecfa6012d3a60c36d64237d63b61f9e3eaf7b243a4fea2acd2c3c136d97"
+  },
+  {
+   "name": "malta2_0003",
+   "film": "malta2",
+   "second": 3,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "335ff47c173ca9fee0655c3ed2969c7096af89642e4ff271dbb1b2c9af32bd50"
+  },
+  {
+   "name": "malta2_0006",
+   "film": "malta2",
+   "second": 6,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "1061becb8bdcc4fe53cc8a43753458a6645dfb95ea3df513ae0d0af9004f7405"
+  },
+  {
+   "name": "malta2_0009",
+   "film": "malta2",
+   "second": 9,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "e733a71c726d0e95ab831d36009fd8bfd03501cc44b83ff250c4e446b8b49fd3"
+  },
+  {
+   "name": "malta2_0012",
+   "film": "malta2",
+   "second": 12,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "78c31b5c83d2ad133c202e41392f11153e7da8f1f2d8fa254dd8d0f515804f1e"
+  },
+  {
+   "name": "malta2_0015",
+   "film": "malta2",
+   "second": 15,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "492f3b572ad575d5a92bbcd6bec4b5d47704e72cd4109f810af9937a144741e5"
+  },
+  {
+   "name": "malta2_0018",
+   "film": "malta2",
+   "second": 18,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "d8efda3f6b41c74f11fdaf1e6561099380199c25d527df3dd95feff989b0dcd7"
+  },
+  {
+   "name": "malta2_0024",
+   "film": "malta2",
+   "second": 24,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "736c308379895d14f598be4460ee031bb495be423aa56f0ab101cfe11c79c5ea"
+  },
+  {
+   "name": "malta2_0027",
+   "film": "malta2",
+   "second": 27,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "d8a7f8f178516b37a72c4d48bc656f9b4b08e55580ab47921f90e3103957d97d"
+  },
+  {
+   "name": "malta2_0030",
+   "film": "malta2",
+   "second": 30,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "717d3b5801afd7b7adda01352f2605739e7904742c3bfbcb1abcbddf2cb3d3d8"
+  },
+  {
+   "name": "malta2_0033",
+   "film": "malta2",
+   "second": 33,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "28ac935e1406c8fc2b08b8eb1b39b94ca5e6f6b0bb95ce4c0913fd286feffe6d"
+  },
+  {
+   "name": "malta2_0036",
+   "film": "malta2",
+   "second": 36,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "5fa26a57949c8afc899011b272c1a42394c9d57983bc8f2fc1a73fb9d6597bc9"
+  },
+  {
+   "name": "malta2_0039",
+   "film": "malta2",
+   "second": 39,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "988159c4391a2ac699da8e58a2ed709944baf068ac259dc56e38785eb666bb6f"
+  },
+  {
+   "name": "malta2_0042",
+   "film": "malta2",
+   "second": 42,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "cb0bdeff2bc47b7e38c22980a3c2236ce00923fe9bcee9078de542463946d375"
+  },
+  {
+   "name": "malta2_0045",
+   "film": "malta2",
+   "second": 45,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "5ed26109351a0d69478e4c49d7a1b5176d481fb636a57a7e158e9f5d8fe6bfdc"
+  },
+  {
+   "name": "malta2_0051",
+   "film": "malta2",
+   "second": 51,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "35c2da57773b75cc4e5ab7fa8f9873a00523f0efd27eee2affdd7b099480fb76"
+  },
+  {
+   "name": "malta2_0054",
+   "film": "malta2",
+   "second": 54,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "68ebe9a4fb8c03348a976841fc5e7e1be3d17e6fed3a547dafa58be86d403b00"
+  },
+  {
+   "name": "malta2_0057",
+   "film": "malta2",
+   "second": 57,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "41654bb835541327004f74684ec9456d80b7d29cc89c56e779093a4badd6256f"
+  },
+  {
+   "name": "malta2_0060",
+   "film": "malta2",
+   "second": 60,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "a822a2ae85f04282bb368e312945a770c88ccf16c5f647d0679b6559c4669c12"
+  },
+  {
+   "name": "malta2_0063",
+   "film": "malta2",
+   "second": 63,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "39c987c16470490e6a70455f42c1d145a1c5a395a26f8cea2ea2d7d324bbb147"
+  },
+  {
+   "name": "malta2_0066",
+   "film": "malta2",
+   "second": 66,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "f4f706b522529ca65c0d4225fc405345b5a579c20ea07f454b301de13b5177a8"
+  },
+  {
+   "name": "malta2_0069",
+   "film": "malta2",
+   "second": 69,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "62a8e1c8a7af0dcc3274f4946fd42efb1f470104dd5a2840ff8ed68e27243ed0"
+  },
+  {
+   "name": "malta2_0072",
+   "film": "malta2",
+   "second": 72,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "01054c7b995463a734677f4787f4309a6cc20582b836727033347bdf88d0d700"
+  },
+  {
+   "name": "malta2_0075",
+   "film": "malta2",
+   "second": 75,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "e8781ebffd97bff0975450d709f6971b47fa37fff6200e5605f691b777a7173c"
+  },
+  {
+   "name": "malta2_0078",
+   "film": "malta2",
+   "second": 78,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "9238b8b684419d8dfe027491825caf9fe95a01752815d837fc101ad822587308"
+  },
+  {
+   "name": "malta2_0081",
+   "film": "malta2",
+   "second": 81,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "712c0dcd67d80e1c34ef73a66882867b9f71d5a2ad57d93dc104a771d8d4a337"
+  },
+  {
+   "name": "malta2_0084",
+   "film": "malta2",
+   "second": 84,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "15e31ac7ea7d55bd70ba1274c9d506ae538c81cabf64a776334102f1aab023e4"
+  },
+  {
+   "name": "malta2_0087",
+   "film": "malta2",
+   "second": 87,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "439dc85e0a3699861558e65c46bf91b536838f5b37dc484b53b63baca377e974"
+  },
+  {
+   "name": "malta2_0090",
+   "film": "malta2",
+   "second": 90,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "5f8a7adb97803f5a35ed5781aa22be91348c533844dc845d2f4e5471b7b1adbc"
+  },
+  {
+   "name": "malta2_0096",
+   "film": "malta2",
+   "second": 96,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "e4fc2ffba36e771d92a7cdff7cd0245a8d3d825fa07f20fca892c5391782e490"
+  },
+  {
+   "name": "malta2_0099",
+   "film": "malta2",
+   "second": 99,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "d86d20144921c300ef70ff2b161f90af52a9eef5baa8073b8f4876e972d573f9"
+  },
+  {
+   "name": "malta2_0102",
+   "film": "malta2",
+   "second": 102,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "14b42b51dc53b7790c33dcd41e0e2e533cbef5660edd5d3612627aaa119bbec0"
+  },
+  {
+   "name": "malta2_0105",
+   "film": "malta2",
+   "second": 105,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "816d049847de41f681019c952ae0ee17ce9357c37abd6ed136fcb6e2208db0fb"
+  },
+  {
+   "name": "malta2_0108",
+   "film": "malta2",
+   "second": 108,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "e26fbd31d111ee5ff5f606b8b648a9618dd0d2f362d08a406ab4c41c532edae2"
+  },
+  {
+   "name": "malta2_0111",
+   "film": "malta2",
+   "second": 111,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "703fc471a47c09288930f9e91b5dfaf169f560b8c16adb517482fd79933ee915"
+  },
+  {
+   "name": "malta2_0114",
+   "film": "malta2",
+   "second": 114,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "c95db30bec8a6a3c360c70add3039dc00c7e6b8ab5107a1e76647b56b03e8963"
+  },
+  {
+   "name": "malta2_0117",
+   "film": "malta2",
+   "second": 117,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "a233a895c1b8363e94cf21b971608d82c9f87a5b00b77f45ef7b1b9b294e9d86"
+  },
+  {
+   "name": "malta2_0120",
+   "film": "malta2",
+   "second": 120,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "7ca1df95712d05960f18bf882da1ac0b35768e7d18411700d5257729b0f5af77"
+  },
+  {
+   "name": "malta2_0123",
+   "film": "malta2",
+   "second": 123,
+   "drawn_from": "every 3 seconds",
+   "reserve": false,
+   "sha256": "9004cdc698832e0b15efbfa1f52118c2e59b96665e6990f3e7246817d87e0f3f"
+  }
+ ]
+}
