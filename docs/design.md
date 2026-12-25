@@ -213,3 +213,145 @@ its own program and got the same counts. These points were missing above. They c
   which teaches the detector to stay silent about unclear heads.
 - **Heads that cannot be judged** are left out of the scores. `tools/unclear_heads.py` counts how often each version said
   "no helmet" about them.
+
+## Third version: a second look at every head
+
+Written on 25 December 2026, before the second step is trained, before the new pictures are fetched and before any new
+frame is drawn, labelled or scored.
+
+**Question.** Version 2 finds the heads but names them wrongly: it calls cloth head coverings helmets. Does it help to cut out
+every head it finds and let a second, small program decide "hard hat" or "no hard hat"? And does that work better than
+training the detector again on the same pictures?
+
+**What was known when this was written.** The author's AI assistant tried the idea on films 11, 12 and 19 before this text
+existed. A classifier of the kind described below, trained on the public pictures and films 09, 16 and 20, found 5 to 9 of the 11
+heads without a hard hat and wrongly called 3 to 8 of 193 helmets, depending on the limit. The lower limits were read off
+afterwards. So those films cannot serve as a test of the third version. The films of the new tests were chosen from
+small preview pictures. No model has been run on them.
+
+### The two steps
+
+1. **Finder: detector version 2, unchanged**, with its own score limits. For each person it finds, the strongest helmet or bare-head
+   box above its limit says where the head is. What the detector calls that head is ignored.
+2. **Second step.** The head is cut out. DINOv2-small, a general picture network by Meta (licence Apache-2.0), turns the cut-out
+   into 768 numbers (its summary value and the mean over all picture parts, scaled to length 1). The network is used as it is; it
+   is not trained further. A logistic regression, the simplest kind of trained classifier, turns the numbers into a score from
+   0 to 1 for "no hard hat".
+
+CLIP, another general network, is not used, because its model card rules out surveillance.
+
+**How a head is cut out.** Helmet boxes hold only the shell, bare-head boxes the whole head. The cut must not give away
+which kind of box it came from. So it uses only the top, the middle and the size of the box: size = the larger of the width and
+three quarters of the height. The cut is a square 1.8 times that size, centred sideways on the box, starting a quarter of
+the size above its top. Parts outside the picture repeat the edge pixels. The square is scaled to 224 x 224 pixels.
+
+**Head sizes.** In the labelled frames heads are 12 to 151 px wide, half of them under about 45 px. Public photos show far larger
+ones. So a head from a public photo is first shrunk to a random size between 20 and 120 px (never enlarged), and heads under 20 px in
+public photos are left out. Heads from the films keep their size. In use, a head under 12 px is not judged.
+
+**No cut-out, no judgement.** If the finder sees a person but no head, the state stays "unknown", as before.
+
+**On video** one head per person is judged once per second. After the first 3 seconds, a person is reported when the judgements of
+the last 3 seconds number at least three and more than half of them say "no hard hat". The person can be reported again only after
+10 seconds without such a majority. The vest keeps its old rule. The tests below score single frames, one judgement per person,
+so they do not measure this vote.
+
+### Training pictures
+
+- **All 200 labelled frames of films 09, 16, 20, 11, 12 and 19.** All six films are now training data and can never again
+  be a test. Their labels were drafted by an AI assistant and checked by a second AI pass; the author looked only at the
+  "no helmet" heads. They hold 433 helmets and 41 heads without one, and those 41 belong to few people.
+- **Heads from the 800 training pictures of Construction-PPE**, cut at the boxes that came with the dataset. Its 200 validation
+  pictures stay out.
+- **About 1,500 pictures from Open Images V7** (photos by Flickr users, listed as CC BY 2.0) that carry a label checked by a person: 500 with "hard
+  hat", 400 "turban", and 150 each of "knit cap", "beanie", "baseball cap" and "bandana", drawn at random with seed 20261227.
+  Pictures that also carry a label for a child are left out. Detector version 2 finds the heads (score at least 0.10). The label of the picture gives
+  the class. Then every cut-out is looked at on numbered sheets, and wrong, unclear or childlike ones are removed.
+- Every head is used three times: as cut, mirrored, and with the square moved and scaled by up to 10%, because a detector never
+  draws a box exactly like a labeller. Heads from the films count three times as much as public ones, and the two classes
+  are weighted so that both count the same in total. The strength setting of the regression is C = 10. These values come
+  from the trial and are not tuned.
+
+**The limit.** One film at a time is left out. The classifier is trained on everything else and judges the heads that the finder cuts out
+of the left-out film. With the scores of all six films together, the limit is the lowest value from 0.01 to 0.99, in steps of
+0.01, at which at most 5% of the helmet wearers are called "no hard hat". Then the classifier is trained once more on
+everything and keeps that limit. This leave-one-out result is **development, not a test**: the films show one site, workers appear in
+several films, the limit is chosen on the same scores, and the finder has seen films 09, 16 and 20 in its own training. To show how much
+the choice of the limit flatters the result, it is also given with the limit for each film chosen on the other five.
+
+### What it is compared with
+
+- **The rival: detector version 3.** The same network as version 2, trained for 40 epochs from the weights of version 1 on the same pictures as the
+  second step: the 800 public pictures, windows from all 200 frames made as for version 2, and the Open Images pictures. In those, the
+  heads carry the class checked on the sheets, removed heads are painted grey, and people and vests are boxed by version 2, because
+  nobody has labelled them. The last epoch is used. Its score limits follow the old rule: best F1 on the 200 validation
+  pictures.
+- **Version 2 as it is.**
+- **Three methods that learn nothing:** the colour rule, "never alert", and "always alert", which reports every person the finder sees.
+
+### Three tests
+
+No picture of these tests is used for training, for the limit or for any other choice.
+
+**A, the main test: another site, another country.** Two films of building work in the Mdina ditch in Malta, by Ies on Wikimedia
+Commons (CC BY-SA 3.0, 1920 x 1080, together 230 seconds). One frame every 3 seconds from the start of each film, leaving out frames in a
+fade.
+
+**B, the guard against false calls: the known site.** 100 frames and 15 reserves of Haringey film 35, parts one and two (Acabashi, CC BY-SA 4.0).
+They are drawn at random from all full seconds outside fades, at least 3 seconds apart, with seed 20261227. The film has only 1024 x 576 pixels.
+Its frames are enlarged to 1920 x 1080, so that all sizes in this text keep their meaning. Some of the workers can be
+the same as in the training films.
+
+**C, cloth head coverings: 60 photos of 60 different adults** from Wikimedia Commons who wear a cloth head covering. Candidates come from
+categories named after garments or after building work, never after a religion or a people. At most one photo per uploader where possible, and only photos
+under a free licence. Each is shrunk so that the head is 30 to 60 px wide (random, fixed seed). These are portraits and the finder was made
+for whole people on a site. So the mark applies to the second step on heads boxed by the labeller. How many of the heads the
+finder sees by itself, and what the detectors say about them, is reported next to it.
+
+**Fades.** No detector helps to draw frames. A program compares small grey copies of the film taken 0.4 seconds before and after
+each moment. The moment is in a fade if the two differ by more than 15 grey levels on average and the picture in between is almost their mean
+(off by less than a quarter of that difference). Frames up to 0.6 seconds from such a moment are left out. The numbers were set on films 11 and 16.
+A title card or a fade that slips through is marked "unusable" by the labeller.
+
+**Labels.** The nine labelling rules stay. The labels are drafted by AI assistants that have seen no model output, checked by a second
+AI pass, and committed before anything is scored. The author looks at a sheet with one picture of every person without a hard
+hat in A, every "no helmet" head in B and all heads in C, and names the wrong ones. Results must say so.
+
+**Counting people.** In A the labeller also gives every person a number, going by clothing, build and place. Someone who may be the
+same person as in another scene or in the other film gets the same number. So the number of people is a lower bound.
+
+**Near-copies.** Before training, every picture of C and every frame of A and B is compared with every training picture (256 yes/no answers per picture,
+as in `tools/check_split.py`). Pairs that differ in fewer than 40 answers are looked at. If a test picture shows the same
+photograph as a training picture, the training picture is removed.
+
+### Pass marks
+
+Heads count as before: people at least 80 px tall whose head could be judged. A person or head the finder misses counts as missed.
+
+| Test | Mark | Too few cases |
+|---|---|---|
+| A | finds at least 60% of the heads without a hard hat, and at least 15 percentage points more than detector version 3 | fewer than 30 cases or fewer than 12 different people: counts only, no verdict |
+| B | calls at most 5% of the helmet wearers "no hard hat" | fewer than 60 helmet wearers: counts only, no verdict |
+| B | precision and recall for "no hard hat" at least 50% each | fewer than 20 cases: counts only, no verdict |
+| C | calls at least 70% of the heads "no hard hat" | fewer than 40 photos: counts only, no verdict |
+
+**It must also beat the others.** For every method, take the share of cases found in A and the share of helmet wearers left alone in B, and average the
+two. "Never alert" gets 50% and "always alert" little more. The second step must be higher than version 2, version 3 and the three
+simple methods.
+
+- Precision on A is reported but is not a mark. Most people there wear no hard hat, so "always alert" would score well.
+- Version 3 and the second step may sit at different points between "finds more" and "calls more helmets wrongly". So the share version 3 finds in A
+  is also given with its limit moved until it calls as many helmet wearers wrongly in B as the second step does. This is information, not a mark.
+- 95% ranges come from drawing people with replacement in A, and blocks of 30 seconds in B.
+- If a mark is missed, the README says so next to the number. After scoring, neither the training nor the limit is changed for these tests.
+  The next idea would be a detector at 960 px, and it would need new test pictures.
+
+### Rules about people
+
+- The class is "no hard hat". The program never stores or shows what kind of head covering somebody wears: not in an event, not on
+  the page, not in the CSV file.
+- Nobody's religion or origin is guessed, by the program or in the labels.
+- "No hard hat" is not a breach of a rule. The note on the exemption for turban-wearing Sikhs (Health and Safety Executive, Great
+  Britain) stays in the README, and a person decides on every case.
+- Pictures of children are left out of training and tests.
+- No picture of a person is stored in this repository. For the public photos it holds a list with author, licence and page.
