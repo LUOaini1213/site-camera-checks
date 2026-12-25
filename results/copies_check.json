@@ -1,0 +1,25 @@
+{
+ "limit": 40,
+ "training_pictures": {
+  "Construction-PPE": 800,
+  "labelled frames": 230,
+  "Open Images": 1292
+ },
+ "tests": {
+  "A": {
+   "pictures": 74,
+   "closest_difference": 83,
+   "near_pairs": []
+  },
+  "B": {
+   "pictures": 115,
+   "closest_difference": 69,
+   "near_pairs": []
+  },
+  "C": {
+   "pictures": 60,
+   "closest_difference": 62,
+   "near_pairs": []
+  }
+ }
+}
