@@ -1,4 +1,4 @@
-"""Score the system against the hand labels, as laid down in docs/design.md."""
+"""Score the system against the labels, as laid down in docs/design.md."""
 from __future__ import annotations
 
 from collections import defaultdict

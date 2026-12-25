@@ -1,4 +1,4 @@
-"""Label the 100 test frames by hand.
+"""Page for checking and correcting the labels of the test frames.
 
     python -m tools.label
 

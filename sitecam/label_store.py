@@ -1,4 +1,4 @@
-"""Hand labels on disk: one small JSON file per frame, written in one step so a crash cannot leave half a file."""
+"""Labels on disk: one small JSON file per frame, written in one step so a crash cannot leave half a file."""
 from __future__ import annotations
 
 import json
