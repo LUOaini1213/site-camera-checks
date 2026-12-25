@@ -5,7 +5,7 @@ existed. Later changes are listed at the end with the date and the reason; the p
 
 ## Who it is for and what it answers
 
-A site safety officer already has cameras and a daily inspection round. Nobody watches the pictures.
+A site safety officer has cameras and a daily inspection round, but cannot watch the pictures all day (assumption).
 The question is: **can a small model on an ordinary PC point out people without a helmet or a high-visibility
 vest, rarely enough and correctly enough that a person can check each case?**
 
@@ -75,8 +75,8 @@ The limits are my own judgement (assumption), not a standard.
 ## Which videos
 
 Wikimedia Commons has a series of a building site at Moira Close, London, by the user Acabashi (CC BY-SA 4.0).
-The files are edited films shot with a hand-held zoom camera from a window nearby, **not fixed site cameras**. They cut,
-zoom and fade between scenes. That is a limit of this project: a cut ends every track.
+The files are edited films, shot from a higher point outside the site with a zoom camera, **not fixed site cameras**.
+They cut, zoom and fade between scenes. That is a limit of this project: a cut ends every track.
 
 `tools/survey_person_height.py` took one frame every 5 seconds from eight films and measured the height of people with
 the stock YOLO11n (trained on COCO everyday pictures, no safety gear). Rule: **the three films with the highest share of
@@ -94,7 +94,7 @@ sampled frames that show a person at least 120 px tall, not more than one per fi
 | 11 | 24 Apr 2025 | 154 | 65 | 62 | 40% | 352 px |  |
 | 13 | 9 May 2025 | 79 | 24 | 20 | 25% | 173 px |  |
 
-Film 12, the first idea for this project, came fourth: people are often too small or not in the picture.
+Film 12, the first idea for this project, came fifth. In 44% of its sampled frames nobody was found at all.
 
 I looked at contact sheets of the films (one small picture every 35 to 40 seconds) before writing this. I had seen that
 film 09 shows a concrete pour with some people in dark hats instead of helmets.

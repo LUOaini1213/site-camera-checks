@@ -3,8 +3,8 @@
 This program watches a building-site camera stream and points out people who seem to have no helmet or high-visibility
 vest, with a time and a face-blurred picture, so that a person can confirm or reject each case. **So far the stream
 handling, tracking, event record, labelling page and scoring programs work and are tested; the detector has not been
-trained yet, so no accuracy is claimed.** The test videos are edited films from a hand-held zoom camera, not fixed site
-cameras, and nearly everybody in them wears a helmet.
+trained yet, so no accuracy is claimed.** The test videos are edited films shot from outside the site with a zoom camera,
+not fixed site cameras, and most people in them wear a helmet.
 
 | Part | State |
 |---|---|
@@ -43,7 +43,8 @@ Every number below is written by a program from the files in `results/`. A test 
 |---|---|---|---|---|---|
 | camera stops sending | 5.0 s | yes | 3.6 | 5 | pass |
 | camera and server go away | 5.5 s | yes | 1.6 | 2 | pass |
-| picture freezes | 8.0 s | yes | 1.0 | 1 | pass |<!-- /auto -->
+| picture freezes | 8.0 s | yes | 1.0 | 1 | pass |
+<!-- /auto -->
 
 "Seconds until a new picture" counts from the moment the stream was switched on again. No detector is involved.
 One run on one computer, with sender, server and reader on the same machine.
@@ -51,39 +52,46 @@ One run on one computer, with sender, server and reader on the same machine.
 ### Accuracy on the 200 validation pictures
 
 <!-- auto:validation -->
-**Pending.** The full training run has not been done yet, so there is no accuracy figure for any class.<!-- /auto -->
+**Pending.** The full training run has not been done yet, so there is no accuracy figure for any class.
+<!-- /auto -->
 
 ### Accuracy on 100 hand-labelled frames of real site video
 
 <!-- auto:hand_labels -->
-**Pending.** The 100 frames have been chosen but nobody has labelled them yet. There is no precision or recall on real site video.<!-- /auto -->
+**Pending.** The 100 frames have been chosen but nobody has labelled them yet. There is no precision or recall on real site video.
+<!-- /auto -->
 
 ### Alerts on the full films: frame by frame, with a timer, with tracking
 
 <!-- auto:alerts -->
-**Pending.** Needs the trained model.<!-- /auto -->
+**Pending.** Needs the trained model.
+<!-- /auto -->
 
 ### Speed at 1280 x 736
 
 <!-- auto:speed -->
-**Pending.** Will be measured with the trained model.<!-- /auto -->
+**Pending.** Will be measured with the trained model.
+<!-- /auto -->
 
 ### Training time
 
 <!-- auto:training -->
-Two trial epochs with batch size 8 took 51.6 s and 27.2 s and used at most 2.2 GB of the 4 GB card. That puts the planned 100 epochs at about 82 minutes. This is an estimate; the full run has not been done.<!-- /auto -->
+Two trial epochs with batch size 8 took 51.6 s and 27.2 s and used at most 2.2 GB of the 4 GB card. That puts the planned 100 epochs at about 82 minutes. This is an estimate; the full run has not been done.
+<!-- /auto -->
 
 ### Do the tests notice mistakes?
 
 <!-- auto:tests -->
-**Pending.**<!-- /auto -->
+**Pending.**
+<!-- /auto -->
 
 ## Data
 
 - **Training pictures:** [Construction-PPE](https://docs.ultralytics.com/datasets/detect/construction-ppe/) by the
   Ultralytics team, CC BY 4.0. 1,000 pictures (800 for training, 200 for validation), 12 classes. The authors say it
   combines human-collected and generated pictures. It does not say which are which, so validation numbers partly
-  describe artificial pictures.
+  describe artificial pictures. One validation picture shows the same scene as a training picture with another person in it
+  (`results/split_check.json`); it is kept, because the split is the authors'.
 - **Test videos:** three films of a building site in London by Acabashi on Wikimedia Commons, CC BY-SA 4.0:
 
 <!-- auto:videos -->
@@ -91,7 +99,8 @@ Two trial epochs with batch size 8 took 51.6 s and 27.2 s and used at most 2.2 G
 |---|---|---|---|
 | [09](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_09.webm) | 15 Apr 2025 | 11 min | 76% |
 | [16](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_16.webm) | 12 May 2025 | 6 min | 76% |
-| [20](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_20.webm) | 16 May 2025 | 20 min | 62% |<!-- /auto -->
+| [20](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_20.webm) | 16 May 2025 | 20 min | 62% |
+<!-- /auto -->
 
 The other five films that were measured are in `results/video_choice.csv`. None of the films is used for training or for
 choosing any setting. Pictures and films are not in this repository; `tools/fetch_data.py` downloads them and checks
@@ -120,6 +129,7 @@ Watch a stream (two terminals), then open http://127.0.0.1:8080:
 ```bash
 python -m tools.camera --film 16
 python -m sitecam.run --source rtsp://127.0.0.1:8554/site
+python -m sitecam.run                  # or: only the events already recorded, no camera
 ```
 
 ## Limits
@@ -142,5 +152,5 @@ Code: [AGPL-3.0](LICENSE), because it uses the Ultralytics library, which has th
 1. 这个程序看工地摄像头的视频流，发现有人几秒钟都没戴安全帽或没穿反光衣，就记一条，附时间和打了码的截图，由人来确认。
 2. 断线重连、跟踪、报警规则、网页、导出记录、标注页和评分程序都已做好并测过；识别模型还没训练，所以现在没有任何准确率数字。
 3. 100 张测试图已按事先写好的规则选好，等人亲手标注；标注页不显示模型结果。
-4. 测试视频是手持变焦拍的剪辑片，不是固定摄像头，里面几乎人人戴安全帽，“没戴帽”的样本可能很少，少于 20 个就只报个数。
+4. 测试视频是别人在工地外用变焦镜头拍的剪辑片，不是固定摄像头，里面大多数人戴着安全帽，“没戴帽”的样本可能很少，少于 20 个就只报个数。
 5. 训练图来自 Construction-PPE（CC BY 4.0，部分是生成的图），视频来自 Wikimedia Commons 的 Acabashi（CC BY-SA 4.0）。

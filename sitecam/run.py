@@ -1,6 +1,7 @@
 """Watch one stream and serve the event page.
 
     python -m sitecam.run --source rtsp://127.0.0.1:8554/site --model models/ppe.onnx
+    python -m sitecam.run                    # no camera: only look through the events already recorded
 
 Page: http://127.0.0.1:8080
 """
@@ -34,7 +35,7 @@ def watch(reader: StreamReader, pipe: Pipeline) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--source", required=True, help="rtsp:// address")
+    ap.add_argument("--source", help="rtsp:// address; leave out to open the record without a camera")
     ap.add_argument("--model", type=Path, default=MODELS / "ppe.onnx")
     ap.add_argument("--thresholds", type=Path, default=DATA / "thresholds.json")
     ap.add_argument("--runtime", default="onnxruntime-cpu", help="or openvino-GPU.0")
@@ -45,16 +46,24 @@ def main() -> None:
     import uvicorn
 
     from .api import create_app
+    store, status, reader = EventStore(a.store), dict, None
+    if a.source:
+        reader, status = start_camera(a, store)
+    print(f"Event page: http://127.0.0.1:{a.port}")
+    uvicorn.run(create_app(store, status), host="127.0.0.1", port=a.port, log_level="warning")
+    if reader:
+        reader.stop()
+
+
+def start_camera(a, store: EventStore):
+    """Start reading and checking the stream in the background -> (reader, function for the page header)."""
     limits = load_thresholds(a.thresholds)
-    store = EventStore(a.store)
     pipe = Pipeline(Detector(a.model, a.runtime), PersonTracker(high=limits[PERSON]), limits,
                     source=a.source.rsplit("/", 1)[-1], run=a.run, store=store)
     reader = StreamReader(a.source).start()
     threading.Thread(target=watch, args=(reader, pipe), daemon=True).start()
     status = lambda: {"connected": reader.connected, "drops": len(reader.outages), "frames": pipe.counts.frames}
-    print(f"Event page: http://127.0.0.1:{a.port}")
-    uvicorn.run(create_app(store, status), host="127.0.0.1", port=a.port, log_level="warning")
-    reader.stop()
+    return reader, status
 
 
 if __name__ == "__main__":

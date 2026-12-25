@@ -66,5 +66,44 @@
       "author": "Acabashi",
       "author_page": "https://commons.wikimedia.org/wiki/User:Acabashi"
     }
-  ]
+  ],
+  "survey_copies": {
+    "note": "480p copies made by Wikimedia Commons, used only by tools/survey_person_height.py. Commons may make them again, so no checksum is kept.",
+    "author": "Acabashi",
+    "licence": "CC BY-SA 4.0",
+    "films": [
+      {
+        "film": "09",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/fe/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_09.webm/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_09.webm.480p.vp9.webm"
+      },
+      {
+        "film": "11",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f0/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_11.webm/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_11.webm.480p.vp9.webm"
+      },
+      {
+        "film": "12",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ad/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_12.webm/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_12.webm.480p.vp9.webm"
+      },
+      {
+        "film": "13",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f4/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_13.webm/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_13.webm.480p.vp9.webm"
+      },
+      {
+        "film": "16",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/54/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_16.webm/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_16.webm.480p.vp9.webm"
+      },
+      {
+        "film": "19",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6f/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_19.webm/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_19.webm.480p.vp9.webm"
+      },
+      {
+        "film": "20",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4d/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_20.webm/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_20.webm.480p.vp9.webm"
+      },
+      {
+        "film": "21",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_21.webm/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_21.webm.480p.vp9.webm"
+      }
+    ]
+  }
 }

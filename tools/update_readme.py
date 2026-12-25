@@ -15,7 +15,7 @@ import sys
 from sitecam.config import NAMES
 from sitecam.paths import DATA, RESULTS, ROOT
 
-BLOCK = re.compile(r"(<!-- auto:(\w+) -->\n?)(.*?)(\n?<!-- /auto -->)", re.S)
+BLOCK = re.compile(r"<!-- auto:(\w+) -->.*?<!-- /auto -->", re.S)
 FILMS = {"09": "15 Apr 2025", "16": "12 May 2025", "20": "16 May 2025"}
 
 
@@ -131,7 +131,7 @@ BLOCKS = {f.__name__: f for f in (validation, hand_labels, alerts, drops, speed,
 
 
 def render(text: str) -> str:
-    return BLOCK.sub(lambda m: m[1] + BLOCKS[m[2]]() + m[4], text)
+    return BLOCK.sub(lambda m: f"<!-- auto:{m[1]} -->\n{BLOCKS[m[1]]()}\n<!-- /auto -->", text)
 
 
 def main() -> None:

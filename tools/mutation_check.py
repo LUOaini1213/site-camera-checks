@@ -75,7 +75,7 @@ def tests_pass(file: str | None, text: str, pattern: str) -> bool:
             shutil.copy(f, t / "data")
         if file:
             (t / file).write_text(text, encoding="utf-8")
-        env = dict(os.environ, SITECAM_SRC=tmp, PYTHONDONTWRITEBYTECODE="1")
+        env = dict(os.environ, SITECAM_SRC=tmp, PYTHONDONTWRITEBYTECODE="1", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
         r = subprocess.run([sys.executable, "-m", "pytest", "-x", "-p", "no:cacheprovider",
                             *map(str, (ROOT / "tests").glob(pattern))], env=env, cwd=ROOT, capture_output=True, text=True)
         if r.returncode not in (0, 1):

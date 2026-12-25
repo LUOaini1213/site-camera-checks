@@ -11,6 +11,7 @@ from sitecam.detector import Detections
 from sitecam.metrics import Matched
 from sitecam.paths import DATA
 from tools.bench_speed import summary
+from tools.check_split import fingerprint, nearest
 from tools.common import refuse_probe
 from tools.eval_hand_labels import score
 from tools.eval_validation import class_rows
@@ -129,3 +130,12 @@ def test_sources_are_complete():
         assert s["url"].startswith("https://") and len(s["sha256"]) == 64 and s["bytes"] > 0 and s["licence"]
     assert all(v["author"] == "Acabashi" and v["page"].startswith("https://commons.wikimedia.org/wiki/File:")
                for v in src["videos"])
+
+
+def test_near_repeats_are_found():
+    rng = np.random.default_rng(0)
+    a, b = (np.kron(rng.integers(0, 255, (16, 17)), np.ones((8, 8))).astype(np.uint8) for _ in range(2))
+    changed = a.copy()
+    changed[40:48, 40:48] = 255 - changed[40:48, 40:48]        # one patch differs: at most 2 answers change
+    d = nearest(np.array([fingerprint(changed), fingerprint(b)]), np.array([fingerprint(a)]))
+    assert d[0] <= 2 and d[1] > 80
