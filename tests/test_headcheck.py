@@ -194,3 +194,16 @@ def test_a_break_in_the_stream_forgets_the_votes():
     assert play(Scene(), 255, 25, session=lambda i: int(i >= 12))[2] == []
     alerts = play(Scene(), 255, 30, session=lambda i: int(i >= 12))[2]
     assert [a["ts"] for a in alerts] == [pytest.approx(5.4)]
+
+
+def test_a_break_forgets_the_votes_even_if_a_tracker_uses_the_same_name_again():
+    class SameName:
+        def reset(self):
+            pass
+
+        def update(self, boxes, scores, shape):
+            return [("1", list(boxes[0]), .9)]
+    p = Pipeline(Scene(), SameName(), LIMITS, "test", "test", headcheck=check())
+    frame = np.full((1080, 1920, 3), 255, np.uint8)
+    alerts = [a for i in range(30) for a in p.process(i / 5, frame, int(i >= 12))]
+    assert [a["ts"] for a in alerts] == [pytest.approx(5.4)]

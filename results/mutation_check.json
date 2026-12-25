@@ -1,6 +1,6 @@
 {
- "planted": 39,
- "caught": 39,
+ "planted": 70,
+ "caught": 70,
  "mistakes": [
   {
    "file": "sitecam/rules.py",
@@ -190,6 +190,161 @@
   {
    "file": "sitecam/label_store.py",
    "mistake": "unfinished frames are scored",
+   "caught": true
+  },
+  {
+   "file": "sitecam/headcheck.py",
+   "mistake": "the cut-out shows which kind of box it came from",
+   "caught": true
+  },
+  {
+   "file": "sitecam/headcheck.py",
+   "mistake": "cut-out starts too low",
+   "caught": true
+  },
+  {
+   "file": "sitecam/headcheck.py",
+   "mistake": "red and blue swapped",
+   "caught": true
+  },
+  {
+   "file": "sitecam/headcheck.py",
+   "mistake": "heads too small to judge are judged",
+   "caught": true
+  },
+  {
+   "file": "sitecam/headcheck.py",
+   "mistake": "smallest head does not follow the size of the picture",
+   "caught": true
+  },
+  {
+   "file": "sitecam/headcheck.py",
+   "mistake": "hard hat and no hard hat swapped",
+   "caught": true
+  },
+  {
+   "file": "sitecam/headcheck.py",
+   "mistake": "the detector's opinion survives when a head is not judged",
+   "caught": true
+  },
+  {
+   "file": "sitecam/rules.py",
+   "mistake": "half of the votes count as a majority",
+   "caught": true
+  },
+  {
+   "file": "sitecam/rules.py",
+   "mistake": "one or two judgements are enough",
+   "caught": true
+  },
+  {
+   "file": "sitecam/rules.py",
+   "mistake": "old votes never expire",
+   "caught": true
+  },
+  {
+   "file": "sitecam/rules.py",
+   "mistake": "majority alerts again every second",
+   "caught": true
+  },
+  {
+   "file": "sitecam/rules.py",
+   "mistake": "unknown counts as a vote",
+   "caught": true
+  },
+  {
+   "file": "sitecam/pipeline.py",
+   "mistake": "every head is judged in every frame",
+   "caught": true
+  },
+  {
+   "file": "sitecam/pipeline.py",
+   "mistake": "votes carried over a break",
+   "caught": true
+  },
+  {
+   "file": "tools/head_features.py",
+   "mistake": "small public heads are enlarged",
+   "caught": true
+  },
+  {
+   "file": "tools/found_heads.py",
+   "mistake": "one head is used twice",
+   "caught": true
+  },
+  {
+   "file": "tools/train_headcheck.py",
+   "mistake": "a film is judged by a classifier that has seen it",
+   "caught": true
+  },
+  {
+   "file": "tools/train_headcheck.py",
+   "mistake": "limit stops one call too early",
+   "caught": true
+  },
+  {
+   "file": "tools/train_headcheck.py",
+   "mistake": "the rare class weighs less",
+   "caught": true
+  },
+  {
+   "file": "tools/rival_pictures.py",
+   "mistake": "weak guesses become labels for the rival",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_third.py",
+   "mistake": "pass mark for false calls doubled",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_third.py",
+   "mistake": "verdict from too few people",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_third.py",
+   "mistake": "always alert looks best",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_third.py",
+   "mistake": "calls on things that are not people are forgotten",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_third.py",
+   "mistake": "small photos are enlarged",
+   "caught": true
+  },
+  {
+   "file": "tools/draw_frames_3.py",
+   "mistake": "movement and cuts taken for fades",
+   "caught": true
+  },
+  {
+   "file": "tools/draw_frames_3.py",
+   "mistake": "frames of test B may be neighbours",
+   "caught": true
+  },
+  {
+   "file": "tools/fetch_openimages.py",
+   "mistake": "pictures with children stay in the draw",
+   "caught": true
+  },
+  {
+   "file": "tools/fetch_openimages.py",
+   "mistake": "any licence is accepted",
+   "caught": true
+  },
+  {
+   "file": "tools/check_sheet.py",
+   "mistake": "the sheet shows the last picture of a person, not the largest",
+   "caught": true
+  },
+  {
+   "file": "tools/unclear_heads.py",
+   "mistake": "clear heads counted as unclear ones",
    "caught": true
   },
   {
