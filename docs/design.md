@@ -141,3 +141,15 @@ people would agree.
   sets it in the C library that OpenCV uses.
 - **Colour rule, score noise.** Two details were not written down above: a helmet on a person under 80 px is left out
   only if that person was found above the score limit, and the colour rule leaves out green because of the trees.
+
+25 December 2026, after training, before any score on the video frames:
+
+- **Who draws the labels.** The plan above was that one person draws every box. Now an AI assistant (Claude) drafts the
+  labels by looking at the pictures, a second AI pass that did not draft them checks them, and the author then goes
+  through the frames on the labelling page, corrects what is wrong and confirms each one. The reason is time.
+  The drafts are made with `tools/draft_labels.py`: a pixel grid and enlarged crops, no detector. The tested model and
+  the stock detector are not used and none of their output is shown to anyone who labels. The same nine rules apply.
+  The drafts stay in `data/labels/ai_draft`, so it can be counted how much the author changed. Only frames that the
+  author has confirmed are scored as checked by hand. Results must say "labels drafted by AI and checked by the author",
+  not "labelled by hand".
+- The pass marks, the frames and the scoring rules stay as they are.
