@@ -1,0 +1,60 @@
+{
+ "model_sha256": "df42b6107c5466e083d0f6514888aa01a74d32e46ea992781adbfc815ddb09b8",
+ "runtime": "openvino-GPU.0",
+ "frames_per_second_used": 5.0,
+ "hold_seconds": 3.0,
+ "timer_seconds": 10.0,
+ "films": {
+  "09": {
+   "seconds": 650.9,
+   "frames": 3252,
+   "every_frame": {
+    "helmet": 1943,
+    "vest": 418
+   },
+   "timer": {
+    "helmet": 47,
+    "vest": 31
+   },
+   "tracked": {
+    "helmet": 26,
+    "vest": 3
+   },
+   "run_seconds": 231
+  },
+  "16": {
+   "seconds": 362.0,
+   "frames": 1809,
+   "every_frame": {
+    "helmet": 650,
+    "vest": 273
+   },
+   "timer": {
+    "helmet": 28,
+    "vest": 21
+   },
+   "tracked": {
+    "helmet": 6,
+    "vest": 2
+   },
+   "run_seconds": 70
+  },
+  "20": {
+   "seconds": 1228.6,
+   "frames": 6138,
+   "every_frame": {
+    "helmet": 2117,
+    "vest": 612
+   },
+   "timer": {
+    "helmet": 79,
+    "vest": 49
+   },
+   "tracked": {
+    "helmet": 26,
+    "vest": 5
+   },
+   "run_seconds": 280
+  }
+ }
+}

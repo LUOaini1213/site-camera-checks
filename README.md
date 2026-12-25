@@ -80,7 +80,10 @@ chosen on the same 200 pictures. The hand-labelled frames below are the test tha
 ### Alerts on the full films: frame by frame, with a timer, with tracking
 
 <!-- auto:alerts -->
-**Pending.** Needs the trained model.
+| Item | Every frame | Timer, no tracking | Tracking and 3 s in a row | At most 10% of the first? |
+|---|---|---|---|---|
+| no helmet | 4710 | 154 | 58 | pass |
+| no vest | 1303 | 101 | 10 | pass |
 <!-- /auto -->
 
 ### Speed at 1280 x 736
