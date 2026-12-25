@@ -1,0 +1,256 @@
+{
+ "model_sha256": "6fed77ca4b0aa5a60a9df3d3180b52cef9c9adf083c2daefac033b2644c82a52",
+ "thresholds_sha256": "1fbdd72b5634cce0131d62281e83b37ead0d772e4f758c561ea632b5a26e8ea5",
+ "labelling": {
+  "frames": 100,
+  "drafted_by": "AI assistant",
+  "checked_by": "a second AI pass",
+  "author_looked_at": 11,
+  "author_named_wrong": 0
+ },
+ "scores": {
+  "all": {
+   "frames": 100,
+   "missing_helmet_per_person": {
+    "right": 1,
+    "wrong": 0,
+    "missed": 10,
+    "people": 204,
+    "missing": 11,
+    "enough_cases": false
+   },
+   "missing_vest_per_person": {
+    "right": 1,
+    "wrong": 0,
+    "missed": 2,
+    "people": 243,
+    "missing": 3,
+    "enough_cases": false
+   },
+   "simple_colour_rule": {
+    "right": 6,
+    "wrong": 46,
+    "missed": 5,
+    "people": 204,
+    "missing": 11,
+    "enough_cases": false
+   },
+   "simple_never_alert": {
+    "right": 0,
+    "wrong": 0,
+    "missed": 11,
+    "people": 204,
+    "missing": 11,
+    "enough_cases": false
+   },
+   "boxes": {
+    "Person": {
+     "labelled": 254,
+     "right": 202,
+     "wrong": 42,
+     "missed": 52,
+     "enough_cases": true,
+     "precision": 0.8279,
+     "recall": 0.7953,
+     "ap50": 0.8327
+    },
+    "helmet": {
+     "labelled": 193,
+     "right": 177,
+     "wrong": 42,
+     "missed": 16,
+     "enough_cases": true,
+     "precision": 0.8082,
+     "recall": 0.9171,
+     "ap30": 0.8826
+    },
+    "no_helmet": {
+     "labelled": 11,
+     "right": 1,
+     "wrong": 0,
+     "missed": 10,
+     "enough_cases": false
+    },
+    "vest": {
+     "labelled": 240,
+     "right": 214,
+     "wrong": 41,
+     "missed": 26,
+     "enough_cases": true,
+     "precision": 0.8392,
+     "recall": 0.8917,
+     "ap50": 0.904
+    },
+    "no_vest": {
+     "labelled": 3,
+     "right": 1,
+     "wrong": 0,
+     "missed": 2,
+     "enough_cases": false
+    }
+   }
+  },
+  "drawn_with_person_detector": {
+   "frames": 81,
+   "missing_helmet_per_person": {
+    "right": 1,
+    "wrong": 0,
+    "missed": 10,
+    "people": 170,
+    "missing": 11,
+    "enough_cases": false
+   },
+   "missing_vest_per_person": {
+    "right": 1,
+    "wrong": 0,
+    "missed": 1,
+    "people": 204,
+    "missing": 2,
+    "enough_cases": false
+   },
+   "simple_colour_rule": {
+    "right": 6,
+    "wrong": 39,
+    "missed": 5,
+    "people": 170,
+    "missing": 11,
+    "enough_cases": false
+   },
+   "simple_never_alert": {
+    "right": 0,
+    "wrong": 0,
+    "missed": 11,
+    "people": 170,
+    "missing": 11,
+    "enough_cases": false
+   },
+   "boxes": {
+    "Person": {
+     "labelled": 211,
+     "right": 169,
+     "wrong": 36,
+     "missed": 42,
+     "enough_cases": true,
+     "precision": 0.8244,
+     "recall": 0.8009,
+     "ap50": 0.8393
+    },
+    "helmet": {
+     "labelled": 159,
+     "right": 148,
+     "wrong": 37,
+     "missed": 11,
+     "enough_cases": true,
+     "precision": 0.8,
+     "recall": 0.9308,
+     "ap30": 0.889
+    },
+    "no_helmet": {
+     "labelled": 11,
+     "right": 1,
+     "wrong": 0,
+     "missed": 10,
+     "enough_cases": false
+    },
+    "vest": {
+     "labelled": 202,
+     "right": 180,
+     "wrong": 32,
+     "missed": 22,
+     "enough_cases": true,
+     "precision": 0.8491,
+     "recall": 0.8911,
+     "ap50": 0.9032
+    },
+    "no_vest": {
+     "labelled": 2,
+     "right": 1,
+     "wrong": 0,
+     "missed": 1,
+     "enough_cases": false
+    }
+   }
+  },
+  "drawn_from_all_seconds": {
+   "frames": 19,
+   "missing_helmet_per_person": {
+    "right": 0,
+    "wrong": 0,
+    "missed": 0,
+    "people": 34,
+    "missing": 0,
+    "enough_cases": false
+   },
+   "missing_vest_per_person": {
+    "right": 0,
+    "wrong": 0,
+    "missed": 1,
+    "people": 39,
+    "missing": 1,
+    "enough_cases": false
+   },
+   "simple_colour_rule": {
+    "right": 0,
+    "wrong": 7,
+    "missed": 0,
+    "people": 34,
+    "missing": 0,
+    "enough_cases": false
+   },
+   "simple_never_alert": {
+    "right": 0,
+    "wrong": 0,
+    "missed": 0,
+    "people": 34,
+    "missing": 0,
+    "enough_cases": false
+   },
+   "boxes": {
+    "Person": {
+     "labelled": 43,
+     "right": 33,
+     "wrong": 6,
+     "missed": 10,
+     "enough_cases": true,
+     "precision": 0.8462,
+     "recall": 0.7674,
+     "ap50": 0.824
+    },
+    "helmet": {
+     "labelled": 34,
+     "right": 29,
+     "wrong": 5,
+     "missed": 5,
+     "enough_cases": true,
+     "precision": 0.8529,
+     "recall": 0.8529,
+     "ap30": 0.8681
+    },
+    "no_helmet": {
+     "labelled": 0,
+     "right": 0,
+     "wrong": 0,
+     "missed": 0,
+     "enough_cases": false
+    },
+    "vest": {
+     "labelled": 38,
+     "right": 34,
+     "wrong": 9,
+     "missed": 4,
+     "enough_cases": true,
+     "precision": 0.7907,
+     "recall": 0.8947,
+     "ap50": 0.9174
+    },
+    "no_vest": {
+     "labelled": 1,
+     "right": 0,
+     "wrong": 0,
+     "missed": 1,
+     "enough_cases": false
+    }
+   }
+  }
+ }
+}

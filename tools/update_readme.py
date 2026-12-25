@@ -105,6 +105,15 @@ def second_test() -> str:
     if not b[k]["enough_cases"]:
         out.append(f"* There are only {b[k]['missing']} people without a helmet in these frames, fewer than the 20 asked for in advance. So the "
                    "pass mark for \"no helmet\" gets no verdict, and the table gives counts only.")
+    e = json.loads((DATA / "error_review.json").read_text(encoding="utf-8")).get("second_test")
+    if e and (e["second_version"]["wrong"], e["second_version"]["missed"]) == (b[k]["wrong"], b[k]["missed"]):
+        better = b[k]["right"] / max(1, b[k]["right"] + b[k]["wrong"]) > a[k]["right"] / max(1, a[k]["right"] + a[k]["wrong"])
+        out.append(f"* **Half repaired.** False \"no helmet\" calls fell from {a[k]['wrong']} to {b[k]['wrong']}: black hard hats are now recognised. But both versions "
+                   f"found only {b[k]['right']} of the {b[k]['missing']} cases. {e['second_version']['missed_because_called_a_helmet']} of the {b[k]['missed']} missed "
+                   f"cases are a cloth head covering or bare head that the second version calls a helmet. The {b[k]['missing']} cases are {e['people_without_helmet_by_eye']} people.")
+        if better and b[k]["right"] <= a[k]["right"]:
+            out.append("* By the rule set in advance, the second version does not count as better at finding people without a helmet: that needed more correct "
+                       "calls as well as fewer false ones.")
     h = b["boxes"]["helmet"]
     out.append(f"* \"Helmet\" boxes of the second version, precision at least 80% and recall at least 60%: {pct(h['precision'])}, "
                f"{verdict(h['precision'] >= .8)}, and {pct(h['recall'])}, {verdict(h['recall'] >= .6)}.")

@@ -1,17 +1,20 @@
 # Site camera checks
 
 This program watches a building-site camera stream and points out people who seem to have no helmet or high-visibility
-vest, with a time and a face-blurred picture, so that a person can confirm or reject each case. **On public pictures the detector
-is good. On 100 frames of real site video it is not good enough: most of its "no helmet" calls are wrong, mainly because
-it takes black hard hats for hair.** The test videos are edited films shot from outside the site with a zoom camera,
+vest, with a time and a face-blurred picture, so that a person can confirm or reject each case. **It is not
+ready to find people without a helmet.** Trained on public pictures only, most of its "no helmet" calls on real site video were
+wrong, because it took black hard hats for hair. After 100 labelled frames of the same site were added, the false calls on
+new frames fell from 14 to 0 and it recognised more helmets and vests, but it still took cloth head coverings for helmets.
+The test videos are edited films shot from outside the site with a zoom camera,
 not fixed site cameras, and most people in them wear a helmet.
 
 | Part | State |
 |---|---|
 | Reading the stream, reconnecting, tracking, rule, event page, CSV record | works, tested |
 | Training on 800 public pictures | done: 100 epochs in 76 minutes, epoch 85 kept (`results/training.json`) |
+| Second training with 100 labelled frames of the site | done: 40 epochs, last epoch used |
 | 100 test frames from real site video | labels drafted by an AI assistant, checked by a second AI pass; the author checked the 30 "no helmet" cases |
-| Accuracy on real site video | measured, **pass mark missed**, see below |
+| Accuracy on real site video | first version: **pass mark missed**. Second version: fewer false calls, still misses most cases |
 | Alert counts on the full films | measured |
 | Speed | **pending**, needs an idle computer |
 
@@ -108,7 +111,27 @@ The 100 frames above were cut into windows and used to train on, together with t
 on 100 frames from three other films of the same site ([`docs/design.md`](docs/design.md), "Second version of the detector").
 
 <!-- auto:second_test -->
-**Pending.** The second version is not trained or not scored yet.
+100 new frames, labelled in the same way. The author looked at all 11 "no helmet" cases and found 0 wrong.
+
+| People without a helmet | People judged | Really without | Right | Wrong | Missed |
+|---|---|---|---|---|---|
+| First version, public pictures only | 204 | 11 | 1 | 14 | 10 |
+| Second version, with 100 frames of this site | 204 | 11 | 1 | 0 | 10 |
+| Colour rule (simple method) | 204 | 11 | 6 | 46 | 5 |
+
+| Boxes | Labelled | First: precision | First: recall | Second: precision | Second: recall |
+|---|---|---|---|---|---|
+| Person | 254 | 89% | 64% | 83% | 80% |
+| helmet | 193 | 85% | 80% | 81% | 92% |
+| no_helmet | 11 | too few cases | too few cases | too few cases | too few cases |
+| vest | 240 | 82% | 70% | 84% | 89% |
+| no_vest | 3 | too few cases | too few cases | too few cases | too few cases |
+
+* There are only 11 people without a helmet in these frames, fewer than the 20 asked for in advance. So the pass mark for "no helmet" gets no verdict, and the table gives counts only.
+* **Half repaired.** False "no helmet" calls fell from 14 to 0: black hard hats are now recognised. But both versions found only 1 of the 11 cases. 9 of the 10 missed cases are a cloth head covering or bare head that the second version calls a helmet. The 11 cases are 5 people.
+* By the rule set in advance, the second version does not count as better at finding people without a helmet: that needed more correct calls as well as fewer false ones.
+* "Helmet" boxes of the second version, precision at least 80% and recall at least 60%: 81%, pass, and 92%, pass.
+* On the 200 public pictures, AP50 went from 0.81 to 0.80 for helmet and from 0.63 to 0.63 for no_helmet.
 <!-- /auto -->
 
 ### Alerts on the full films: frame by frame, with a timer, with tracking

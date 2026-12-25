@@ -13,5 +13,20 @@
   "white_hood_taken_for_a_helmet": 1,
   "person_not_found": 4,
   "nothing_said_about_the_head": 5
+ },
+ "second_test": {
+  "first_version": {
+   "wrong": 14,
+   "missed": 10,
+   "missed_because_called_a_helmet": 7,
+   "missed_because_person_not_found": 3
+  },
+  "second_version": {
+   "wrong": 0,
+   "missed": 10,
+   "missed_because_called_a_helmet": 9,
+   "missed_because_person_not_found": 1
+  },
+  "people_without_helmet_by_eye": 5
  }
 }

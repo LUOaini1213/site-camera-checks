@@ -1,0 +1,98 @@
+{
+ "run": "ppe_y11n_640_site",
+ "weights_sha256": "0457876b8c3eb13b7ffacb6ea6227c212945cac419aa7917d3a9886d470fee30",
+ "pictures": 200,
+ "input": 640,
+ "mean_ap50": 0.7464,
+ "classes": {
+  "helmet": {
+   "labelled": 294,
+   "ap50": 0.7998,
+   "limit": 0.292,
+   "precision": 0.9265,
+   "recall": 0.7721
+  },
+  "gloves": {
+   "labelled": 381,
+   "ap50": 0.8059,
+   "limit": 0.3562,
+   "precision": 0.9111,
+   "recall": 0.7533
+  },
+  "vest": {
+   "labelled": 340,
+   "ap50": 0.9147,
+   "limit": 0.2798,
+   "precision": 0.9537,
+   "recall": 0.9088
+  },
+  "boots": {
+   "labelled": 481,
+   "ap50": 0.7479,
+   "limit": 0.2918,
+   "precision": 0.8374,
+   "recall": 0.7069
+  },
+  "goggles": {
+   "labelled": 139,
+   "ap50": 0.9487,
+   "limit": 0.5322,
+   "precision": 0.9704,
+   "recall": 0.9424
+  },
+  "Person": {
+   "labelled": 481,
+   "ap50": 0.9284,
+   "limit": 0.3812,
+   "precision": 0.9569,
+   "recall": 0.8773
+  },
+  "no_helmet": {
+   "labelled": 179,
+   "ap50": 0.6263,
+   "limit": 0.2082,
+   "precision": 0.8385,
+   "recall": 0.6089
+  },
+  "no_goggle": {
+   "labelled": 82,
+   "ap50": 0.4231,
+   "limit": 0.1482,
+   "precision": 0.5395,
+   "recall": 0.5
+  },
+  "no_gloves": {
+   "labelled": 203,
+   "ap50": 0.6343,
+   "limit": 0.3485,
+   "precision": 0.8824,
+   "recall": 0.5911
+  },
+  "no_boots": {
+   "labelled": 178,
+   "ap50": 0.6633,
+   "limit": 0.2595,
+   "precision": 0.9213,
+   "recall": 0.6573
+  },
+  "forklift": {
+   "labelled": 73,
+   "ap50": 0.7933,
+   "limit": 0.5756,
+   "precision": 0.8636,
+   "recall": 0.7808
+  },
+  "no_vest": {
+   "labelled": 130,
+   "ap50": 0.6716,
+   "limit": 0.4235,
+   "precision": 0.9111,
+   "recall": 0.6308
+  }
+ },
+ "simple_method": {
+  "limit": 0.1787,
+  "people": 1340,
+  "balanced_accuracy_on_training_pictures": 0.6842
+ }
+}
