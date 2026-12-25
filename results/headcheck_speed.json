@@ -1,0 +1,24 @@
+{
+ "features_sha256": "813273679259a8d63932fe3e86357fd66f45d816eb711ca21947d698b36af0ec",
+ "system": "Windows-10-10.0.26300-SP0",
+ "processor": "11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz",
+ "processor_threads": 3,
+ "busy_before_percent": 1.4,
+ "runs": {
+  "onnxruntime on the processor": {
+   "heads": 120,
+   "median_ms": 52.3,
+   "p95_ms": 53.3
+  },
+  "openvino on the processor": {
+   "heads": 120,
+   "median_ms": 43.2,
+   "p95_ms": 43.8
+  },
+  "openvino on the built-in graphics": {
+   "heads": 120,
+   "median_ms": 18.7,
+   "p95_ms": 19.3
+  }
+ }
+}
