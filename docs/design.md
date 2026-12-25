@@ -409,3 +409,67 @@ scoring with its own program. No label, limit, model or count was changed.
 - **One frame, two ways of pairing.** When two found boxes fit one labelled person, the stored program gives the person to the box with the
   higher score. With the best overall pairing one more head in A counts as found (240 of 413). No mark changes.
 - **The list of refused photos** for test C was shortened: only their numbers and the reasons are kept.
+
+## Fourth version: finding more people and more heads
+
+Written on 26 December 2026, before any film of the new test is fetched, before a frame is drawn or labelled, and before the
+second step is trained again.
+
+**Question.** Version 3 missed its mark on a new site: it found 239 of 413 heads without a hard hat (58%, mark 60%). Of the 174
+misses, 76 were people the finder did not see and 72 were heads it did not see. Does a second small network that looks for people
+and their faces repair this on sites nobody has used yet, without more false calls?
+
+**What was known when this was written.** The Malta frames and film 35 are used up and are development material from now on. On
+them several repairs were tried. A larger picture made it worse (53%), overlapping tiles helped little (63 to 66%) for four to
+eight times the work, and taking the upper part of the person box wrongly called 6% of the helmet wearers on film 35. The design
+below found 317 of 413 heads in Malta (77%) and 23 of 25 on film 35, and wrongly called 4 of 50 and 7 of 211 helmet wearers.
+Its limits were chosen on these same frames, so 77% is not a result, only the reason to go on.
+
+### The changes
+
+1. **People.** YOLO11n-pose (Ultralytics, AGPL-3.0, trained on COCO, used as published) runs at 1280 x 736 and gives people with a
+   score of at least 0.35. People that only detector version 2 finds are added.
+2. **Heads.** The head box of detector version 2 at a limit of 0.10. If there is none, the head is placed from the face points of the pose
+   network with a score of at least 0.5. If there is neither, the state stays "unknown".
+3. **Second step.** The same recipe as in version 3, trained again with the labelled heads of Malta and film 35 added as film heads. The
+   limit follows the same rule (at most 5% of helmet wearers wrongly called when one film at a time is left out). The two Malta films
+   are left out together, and so are the two parts of film 35.
+
+Vests, tracking and the 3-second vote stay as they are.
+
+### What it is compared with, on the same frames
+
+- version 3 as published;
+- version 3 with only the two finder limits lowered (person 0.25, head 0.05), the cheapest repair;
+- the new finder with the old second step, to see which of the two changes does the work;
+- "never alert" and "always alert".
+
+The main entry is the new finder with the new second step, whatever the others reach.
+
+### The new test
+
+Six films from six places outside the United Kingdom and Malta, chosen from still previews only: school rebuilding in Indonesia
+(2025), a timber-frame barn in Germany (1997), a building site in China (2021), a school repair in Moldova (2017), a station platform in
+Japan (2021) and a concrete slab in Korea (2024). No model has been run on them.
+
+- **Frames.** 20 from each film, evenly spaced over its length, leaving out titles, fades and pictures without people; at least 3 seconds apart.
+  Each is scaled to fit into 1920 x 1080 without changing its shape, and the rest is filled with grey.
+- **Labels** are drafted by an AI assistant and checked by a second AI pass, without seeing any output of a model. The author looks at
+  sheets of the heads marked "no hard hat". People get a number, so that it is known how many different people there are.
+- **Enough cases** means at least 30 heads without a hard hat from at least 12 people, and at least 60 helmet wearers from at least 15
+  people. If there are fewer, 20 more frames per film are drawn halfway between the first ones and labelled before anything is scored. If that is
+  still not enough, counts are given and no percentages.
+- **One person must not decide the result.** Next to the share of all heads, a share is given in which every person counts once. If
+  one person makes up more than 20% of the cases, that second share is the one held against the mark.
+- Everything is scored once, in the number format that the program itself uses.
+
+### Pass marks
+
+1. at least 60% of the heads without a hard hat found;
+2. at most 5% of the helmet wearers wrongly called;
+3. at least 10 points more found than version 3 on the same frames, with a 95% range above zero (drawn again by film and stretch of time);
+4. at most 10 calls per 100 frames that fit no labelled person;
+5. at least 5 pictures per second for the whole program over 10 minutes on the laptop (Iris Xe), with nothing else running.
+
+The 60 photos of cloth head coverings are repeated as a check that nothing got worse. They have been scored before, so they are not a
+new test. If a mark is missed, it is reported as missed, and the cause is looked for on development material.
