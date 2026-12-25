@@ -1,0 +1,17 @@
+{
+ "looked_at_by": "AI assistant, one pass, after scoring",
+ "false_no_helmet": {
+  "total": 29,
+  "black_or_dark_hard_hat": 16,
+  "white_hard_hat": 5,
+  "red_or_orange_hard_hat": 3,
+  "driver_in_a_cab_or_no_person_labelled": 5
+ },
+ "missed_no_helmet": {
+  "total": 18,
+  "dark_blue_cloth_head_covering_of_one_person_taken_for_a_helmet": 8,
+  "white_hood_taken_for_a_helmet": 1,
+  "person_not_found": 4,
+  "nothing_said_about_the_head": 5
+ }
+}

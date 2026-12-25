@@ -1,9 +1,9 @@
 # Site camera checks
 
 This program watches a building-site camera stream and points out people who seem to have no helmet or high-visibility
-vest, with a time and a face-blurred picture, so that a person can confirm or reject each case. **So far the stream
-handling, tracking, event record, labelling page and scoring programs work and are tested; the detector has not been
-trained yet, so no accuracy is claimed.** The test videos are edited films shot from outside the site with a zoom camera,
+vest, with a time and a face-blurred picture, so that a person can confirm or reject each case. **On public pictures the detector
+is good. On 100 frames of real site video it is not good enough: most of its "no helmet" calls are wrong, mainly because
+it takes black hard hats for hair.** The test videos are edited films shot from outside the site with a zoom camera,
 not fixed site cameras, and most people in them wear a helmet.
 
 | Part | State |
@@ -11,7 +11,9 @@ not fixed site cameras, and most people in them wear a helmet.
 | Reading the stream, reconnecting, tracking, rule, event page, CSV record | works, tested |
 | Training on 800 public pictures | done: 100 epochs in 76 minutes, epoch 85 kept (`results/training.json`) |
 | 100 test frames from real site video | labels drafted by an AI assistant, checked by a second AI pass; the author checked the 30 "no helmet" cases |
-| Accuracy, alert counts, speed | programs ready and tested on made-up inputs, **numbers pending** |
+| Accuracy on real site video | measured, **pass mark missed**, see below |
+| Alert counts on the full films | measured |
+| Speed | **pending**, needs an idle computer |
 
 ## How it works
 
@@ -74,7 +76,30 @@ chosen on the same 200 pictures. The labelled video frames below are the test th
 ### Accuracy on 100 labelled frames of real site video
 
 <!-- auto:site_frames -->
-**Pending.** The frames are labelled but not scored yet. There is no precision or recall on real site video.
+100 frames. An AI assistant drafted the labels and a second AI pass checked them. The author looked at all 30 "no helmet" cases and found 0 wrong.
+
+People without a helmet, per person:
+
+| Method | People judged | Really without | Right | Wrong | Missed | Precision | Recall |
+|---|---|---|---|---|---|---|---|
+| The system | 270 | 30 | 12 | 29 | 18 | 29% | 40% |
+| Colour rule (simple method) | 270 | 30 | 23 | 50 | 7 | 32% | 77% |
+| Never alert (simple method) | 270 | 30 | 0 | 0 | 30 | n/a | 0% |
+
+Boxes per class:
+
+| Class | Labelled | Right | Wrong | Missed | Precision | Recall |
+|---|---|---|---|---|---|---|
+| Person | 383 | 248 | 38 | 135 | 87% | 65% |
+| helmet | 240 | 166 | 52 | 74 | 76% | 69% |
+| no_helmet | 30 | 15 | 53 | 15 | 22% | 50% |
+| vest | 354 | 223 | 42 | 131 | 84% | 63% |
+| no_vest | 7 | 4 | 26 | 3 | too few cases | too few cases |
+
+* "No helmet", precision at least 50% and recall at least 50%: 29% (95% range 15% to 45%), **missed**, and 40% (27% to 55%), **missed**.
+* "Helmet" boxes, precision at least 80% and recall at least 60%: 76%, **missed**, and 69%, pass.
+* The colour rule, which has learned nothing, found 77% of the cases with a precision of 32%.
+* What went wrong: 16 of the 29 false calls are black or dark hard hats taken for hair. 8 of the 18 missed cases are one person whose dark blue cloth head covering was taken for a helmet.
 <!-- /auto -->
 
 ### Alerts on the full films: frame by frame, with a timer, with tracking

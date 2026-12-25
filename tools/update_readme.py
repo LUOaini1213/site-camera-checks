@@ -69,6 +69,20 @@ def site_frames() -> str:
     out += ["", "Boxes per class:", "",
             table(["Class", "Labelled", "Right", "Wrong", "Missed", "Precision", "Recall"],
                   [[n, d["labelled"], d["right"], d["wrong"], d["missed"], *rate_cells(d)] for n, d in s["all"]["boxes"].items()])]
+    m, h, c = s["all"]["missing_helmet_per_person"], s["all"]["boxes"]["helmet"], s["all"]["simple_colour_rule"]
+    if m["enough_cases"]:
+        lo = m["range95"]
+        out += ["", f"* \"No helmet\", precision at least 50% and recall at least 50%: {pct(m['precision'])} (95% range {pct(lo['precision'][0])} to "
+                f"{pct(lo['precision'][1])}), {verdict(m['precision'] >= .5)}, and {pct(m['recall'])} ({pct(lo['recall'][0])} to {pct(lo['recall'][1])}), "
+                f"{verdict(m['recall'] >= .5)}.",
+                f"* \"Helmet\" boxes, precision at least 80% and recall at least 60%: {pct(h['precision'])}, {verdict(h['precision'] >= .8)}, "
+                f"and {pct(h['recall'])}, {verdict(h['recall'] >= .6)}.",
+                f"* The colour rule, which has learned nothing, found {pct(c['recall'])} of the cases with a precision of {pct(c['precision'])}."]
+    e = json.loads((DATA / "error_review.json").read_text(encoding="utf-8"))
+    f, g = e["false_no_helmet"], e["missed_no_helmet"]
+    if (f["total"], g["total"]) == (m["wrong"], m["missed"]):
+        out += [f"* What went wrong: {f['black_or_dark_hard_hat']} of the {f['total']} false calls are black or dark hard hats taken for hair. "
+                f"{g['dark_blue_cloth_head_covering_of_one_person_taken_for_a_helmet']} of the {g['total']} missed cases are one person whose dark blue cloth head covering was taken for a helmet."]
     return "\n".join(out)
 
 
