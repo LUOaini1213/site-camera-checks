@@ -1,0 +1,11 @@
+{
+ "run": "ppe_y11n_640",
+ "epochs": 100,
+ "best_epoch": 85,
+ "kept": "the epoch with the best mean AP50-95 on the 200 validation pictures",
+ "minutes_in_epochs": 76.2,
+ "peak_gpu_gb": 2.3,
+ "batch": 8,
+ "input": 640,
+ "interruptions": "stopped once by a full graphics card and continued from the last finished epoch with the same command"
+}

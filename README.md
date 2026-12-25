@@ -9,7 +9,7 @@ not fixed site cameras, and most people in them wear a helmet.
 | Part | State |
 |---|---|
 | Reading the stream, reconnecting, tracking, rule, event page, CSV record | works, tested |
-| Training on 800 public pictures | program ready, two trial epochs timed, **full run pending** |
+| Training on 800 public pictures | done: 100 epochs in 76 minutes, epoch 85 kept (`results/training.json`) |
 | 100 test frames labelled by hand | frames chosen, page ready, **labelling pending** |
 | Accuracy, alert counts, speed | programs ready and tested on made-up inputs, **numbers pending** |
 
@@ -52,8 +52,24 @@ One run on one computer, with sender, server and reader on the same machine.
 ### Accuracy on the 200 validation pictures
 
 <!-- auto:validation -->
-**Pending.** The full training run has not been done yet, so there is no accuracy figure for any class.
+| Class | Labelled | AP50 | Precision | Recall | Pass mark for AP50 |
+|---|---|---|---|---|---|
+| helmet | 294 | 0.81 | 93% | 76% | 0.60: pass |
+| gloves | 381 | 0.81 | 94% | 74% |  |
+| vest | 340 | 0.91 | 95% | 89% | 0.60: pass |
+| boots | 481 | 0.74 | 89% | 65% |  |
+| goggles | 139 | 0.94 | 96% | 94% |  |
+| Person | 481 | 0.93 | 96% | 88% | 0.60: pass |
+| no_helmet | 179 | 0.63 | 88% | 58% | 0.40: pass |
+| no_goggle | 82 | 0.41 | 55% | 45% |  |
+| no_gloves | 203 | 0.64 | 90% | 58% |  |
+| no_boots | 178 | 0.66 | 93% | 63% |  |
+| forklift | 73 | 0.81 | 90% | 78% |  |
+| no_vest | 130 | 0.66 | 92% | 67% | 0.40: pass |
 <!-- /auto -->
+
+These figures are a little kind to the model. The epoch that was kept and the score limits behind precision and recall were
+chosen on the same 200 pictures. The hand-labelled frames below are the test that counts.
 
 ### Accuracy on 100 hand-labelled frames of real site video
 
@@ -76,7 +92,7 @@ One run on one computer, with sender, server and reader on the same machine.
 ### Training time
 
 <!-- auto:training -->
-Two trial epochs with batch size 8 took 51.6 s and 27.2 s and used at most 2.2 GB of the 4 GB card. That puts the planned 100 epochs at about 82 minutes. This is an estimate; the full run has not been done.
+Batch size 8, 100 epochs, at most 2.2 GB of the 4 GB card.
 <!-- /auto -->
 
 ### Do the tests notice mistakes?
