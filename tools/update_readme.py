@@ -54,16 +54,15 @@ def rate_cells(d: dict) -> list[str]:
     return ["too few cases", "too few cases"]
 
 
-def hand_labels() -> str:
-    r = load("hand_labels.json")
+def site_frames() -> str:
+    r = load("site_frames.json")
     if not r:
-        return ("**Pending.** The 100 frames have been chosen but nobody has labelled them yet. "
-                "There is no precision or recall on real site video.")
+        return ("**Pending.** The frames are labelled but not scored yet. There is no precision or recall on real site video.")
     s, lab = r["scores"], r["labelling"]
     names = [("The system", "missing_helmet_per_person"), ("Colour rule (simple method)", "simple_colour_rule"),
              ("Never alert (simple method)", "simple_never_alert")]
-    out = [f"{lab['frames']} frames, labelled by hand in {lab['total_minutes']} minutes "
-           f"(median {lab['median_seconds_per_frame']} s per frame).", "", "People without a helmet, per person:", ""]
+    out = [f"{lab['frames']} frames. An AI assistant drafted the labels and a second AI pass checked them. The author looked at all "
+           f"{lab['author_looked_at']} \"no helmet\" cases and found {lab['author_named_wrong']} wrong.", "", "People without a helmet, per person:", ""]
     out.append(table(["Method", "People judged", "Really without", "Right", "Wrong", "Missed", "Precision", "Recall"],
                      [[n, *(s["all"][k][c] for c in ("people", "missing", "right", "wrong", "missed")), *rate_cells(s["all"][k])]
                       for n, k in names]))
@@ -127,7 +126,7 @@ def tests() -> str:
     return f"{r['caught']} of {r['planted']} deliberate mistakes planted in the code were caught by the tests (`results/mutation_check.json`)."
 
 
-BLOCKS = {f.__name__: f for f in (validation, hand_labels, alerts, drops, speed, training, videos, tests)}
+BLOCKS = {f.__name__: f for f in (validation, site_frames, alerts, drops, speed, training, videos, tests)}
 
 
 def render(text: str) -> str:

@@ -42,3 +42,16 @@ def test_the_page_gets_the_notes_of_its_own_frame(tmp_path):
     page = TestClient(create_app(LabelStore(tmp_path, rows), tmp_path, {"x": ["look at the left man"]}), base_url="http://127.0.0.1")
     assert page.get("/api/labels/x").json()["notes"] == ["look at the left man"]
     assert page.get("/api/labels/y").json()["notes"] == []
+
+
+def test_scoring_stops_when_the_author_checked_other_labels(tmp_path, monkeypatch):
+    import tools.eval_site_frames as e
+    monkeypatch.setattr(e, "LABELS", tmp_path)
+    (tmp_path / "check_sheet.json").write_text(json.dumps({"1": {"frame": "x", "id": 2}, "2": {"frame": "y", "id": 5}}))
+    lab = lambda *ids: {"boxes": [{"id": i, "cls": "no_helmet"} for i in ids]}
+    both, one = [({"name": "x"}, lab(2)), ({"name": "y"}, lab(5))], [({"name": "x"}, lab(2)), ({"name": "y"}, lab())]
+    e.still_wrong({"named_wrong": []}, both)
+    e.still_wrong({"named_wrong": [2]}, one)
+    for wrong, frames in (([], one), ([2], both)):
+        with pytest.raises(SystemExit):
+            e.still_wrong({"named_wrong": wrong}, frames)

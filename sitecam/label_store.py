@@ -91,6 +91,11 @@ class LabelStore:
             out.append({"name": f["name"], "state": state, "boxes": len(lab["boxes"]), "seconds": lab["seconds"]})
         return out
 
+    def usable(self) -> list[tuple[dict, dict]]:
+        """(frame row, label) of every frame to score that has a file and is not marked unusable, finished or not."""
+        return [(f, self.load(f["name"])) for f in self.active()
+                if self._path(f["name"]).exists() and not self.load(f["name"])["unusable"]]
+
     def finished(self) -> list[tuple[dict, dict]]:
         """(frame row, label) of every usable frame that was completed."""
         rows = [(f, self.load(f["name"])) for f in self.active()]

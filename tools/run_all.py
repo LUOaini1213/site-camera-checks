@@ -9,7 +9,7 @@ from __future__ import annotations
 import subprocess
 import sys
 
-STEPS = [["tools.eval_validation"], ["tools.export_model"], ["tools.eval_hand_labels"], ["tools.count_alerts"],
+STEPS = [["tools.eval_validation"], ["tools.export_model"], ["tools.eval_site_frames"], ["tools.count_alerts"],
          ["tools.bench_speed"], ["tools.drop_test"], ["tools.mutation_check"], ["tools.update_readme"]]
 
 

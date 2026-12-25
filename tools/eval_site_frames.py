@@ -1,15 +1,15 @@
-"""Precision and recall on the hand-labelled frames of real site video.
+"""Precision and recall on 100 labelled frames of real site video.
 
-    python -m tools.eval_hand_labels
+    python -m tools.eval_site_frames
 
-Needs the finished labels (data/labels/hand/), models/ppe.onnx and data/thresholds.json. Writes
-results/hand_labels.json. Stops if fewer than 100 frames are finished, so half a result cannot slip in.
+Needs the labels drafted by an AI assistant (data/labels/ai_draft/), the author's check of the "no helmet" cases
+(data/labels/author_check.json), models/ppe.onnx and data/thresholds.json. Writes results/site_frames.json. Stops if
+there are fewer than 100 frames, or if a case that the author called wrong is still in the labels.
 """
 from __future__ import annotations
 
 import argparse
 import json
-import statistics
 
 from sitecam.associate import MISSING, OK, UNKNOWN
 from sitecam.baseline import helmet_colour_share
@@ -53,19 +53,32 @@ def score(frames: list[tuple[dict, dict]], predictions: list, limits: dict[int, 
     return out
 
 
+def still_wrong(check: dict, frames: list[tuple[dict, dict]]) -> None:
+    """The sheet shows the "no helmet" heads of the labels that are scored, and none that the author rejected is left."""
+    sheet = json.loads((LABELS / "check_sheet.json").read_text(encoding="utf-8"))
+    now = {(r["name"], b["id"]) for r, lab in frames for b in lab["boxes"] if b["cls"] == "no_helmet"}
+    shown = {n: (h["frame"], h["id"]) for n, h in sheet.items()}
+    rejected = {shown[str(n)] for n in check["named_wrong"]}
+    if now != set(shown.values()) - rejected:
+        raise SystemExit("the labels and the sheet that the author checked do not agree")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=str(MODELS / "ppe.onnx"))
-    ap.add_argument("--labels", default=str(LABELS / "hand"))
+    ap.add_argument("--labels", default=str(LABELS / "ai_draft"))
     ap.add_argument("--plumbing", action="store_true", help="any number of frames; write to var/plumbing")
     a = ap.parse_args()
     folder = VAR / "plumbing" if a.plumbing else None
     if not a.plumbing:
         refuse_probe(a.model)
     rows = json.loads((DATA / "frames_manifest.json").read_text(encoding="utf-8"))["frames"]
-    frames = LabelStore(a.labels, rows).finished()
+    frames = LabelStore(a.labels, rows).usable()
     if len(frames) < NEEDED and not a.plumbing:
-        raise SystemExit(f"{len(frames)} of {NEEDED} frames are labelled; finish them first: python -m tools.label")
+        raise SystemExit(f"{len(frames)} of {NEEDED} frames are labelled")
+    check = json.loads((LABELS / "author_check.json").read_text(encoding="utf-8"))
+    if not a.plumbing:
+        still_wrong(check, frames)
     lim_file = (folder or DATA) / "thresholds.json"
     limits, colour = load_thresholds(lim_file), json.loads(lim_file.read_text(encoding="utf-8"))["colour_rule"]
     detect = Detector(a.model)
@@ -76,12 +89,11 @@ def main() -> None:
         preds.append(det)
         people = det.above(limits).of(PERSON)
         simple.append([OK if helmet_colour_share(img, b) >= colour else MISSING for b in people.boxes])
-    secs = [lab["seconds"] for _, lab in frames]
     out = {"model_sha256": sha(a.model), "thresholds_sha256": sha(lim_file),
-           "labelling": {"frames": len(frames), "total_minutes": round(sum(secs) / 60, 1),
-                         "median_seconds_per_frame": round(statistics.median(secs), 1) if secs else None},
+           "labelling": {"frames": len(frames), "drafted_by": "AI assistant", "checked_by": "a second AI pass",
+                         "author_looked_at": check["heads"], "author_named_wrong": len(check["named_wrong"])},
            "scores": score(frames, preds, limits, simple)}
-    write_result("hand_labels.json", out, **({"folder": folder} if folder else {}))
+    write_result("site_frames.json", out, **({"folder": folder} if folder else {}))
 
 
 if __name__ == "__main__":

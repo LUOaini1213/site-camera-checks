@@ -10,7 +10,7 @@ not fixed site cameras, and most people in them wear a helmet.
 |---|---|
 | Reading the stream, reconnecting, tracking, rule, event page, CSV record | works, tested |
 | Training on 800 public pictures | done: 100 epochs in 76 minutes, epoch 85 kept (`results/training.json`) |
-| 100 test frames labelled by hand | frames chosen, page ready, **labelling pending** |
+| 100 test frames from real site video | labels drafted by an AI assistant, checked by a second AI pass; the author checked the 30 "no helmet" cases |
 | Accuracy, alert counts, speed | programs ready and tested on made-up inputs, **numbers pending** |
 
 ## How it works
@@ -69,12 +69,12 @@ One run on one computer, with sender, server and reader on the same machine.
 <!-- /auto -->
 
 These figures are a little kind to the model. The epoch that was kept and the score limits behind precision and recall were
-chosen on the same 200 pictures. The hand-labelled frames below are the test that counts.
+chosen on the same 200 pictures. The labelled video frames below are the test that counts.
 
-### Accuracy on 100 hand-labelled frames of real site video
+### Accuracy on 100 labelled frames of real site video
 
-<!-- auto:hand_labels -->
-**Pending.** The 100 frames have been chosen but nobody has labelled them yet. There is no precision or recall on real site video.
+<!-- auto:site_frames -->
+**Pending.** The frames are labelled but not scored yet. There is no precision or recall on real site video.
 <!-- /auto -->
 
 ### Alerts on the full films: frame by frame, with a timer, with tracking

@@ -13,7 +13,7 @@ from sitecam.paths import DATA
 from tools.bench_speed import summary
 from tools.check_split import fingerprint, nearest
 from tools.common import refuse_probe
-from tools.eval_hand_labels import score
+from tools.eval_site_frames import score
 from tools.eval_validation import class_rows
 from tools.fetch_data import items
 from tools.pick_frames import choose, far_enough

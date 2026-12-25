@@ -2,7 +2,7 @@
 
     python -m tools.eval_validation --run ppe_y11n_640
 
-Writes results/validation.json and data/thresholds.json. Run it once, before the hand-labelled frames
+Writes results/validation.json and data/thresholds.json. Run it once, before the labelled video frames
 are scored: the limits come from here and only from here. It also fits the colour rule (the simple
 method) on the training pictures.
 """

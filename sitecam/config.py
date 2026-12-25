@@ -27,6 +27,6 @@ MAX_GAP_S = 1.0          # longer without evidence than this ends the run
 REARM_S = 10.0           # seen wearing it for this long before the same person can alert again
 TIMER_S = 10.0           # the simple method: at most one alert per camera in this many seconds
 
-# Scoring of the hand-labelled frames
+# Scoring of the labelled video frames
 IOU_BIG, IOU_SMALL = 0.5, 0.3     # person and vest / helmet and bare head
 MIN_CASES = 20                    # fewer labelled cases than this: counts only, no percentage claim
