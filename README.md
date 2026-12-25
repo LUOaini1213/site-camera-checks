@@ -19,8 +19,9 @@ them wear a helmet.
 | Second version, with 100 labelled frames of the site | done: 40 more epochs, last epoch used |
 | 200 test frames from real site video | labels drafted by an AI assistant and checked by a second AI pass; the author looked only at the "no helmet" heads (30 and 11) |
 | Accuracy on real site video | first version: **pass mark missed**. Second version: too few cases for a verdict; close to never alerting |
+| Third version, a second look at every head | built and trained; the figures so far are from its own development. **The three tests are drawn but not scored** |
 | Alert counts on the full films | measured with the first version |
-| Speed | **pending**, needs an idle computer |
+| Speed of the detector | **pending**, needs an idle computer |
 <!-- /auto -->
 
 ## How it works
@@ -39,6 +40,7 @@ flowchart LR
 - **RTSP** (Real Time Streaming Protocol) is what most site cameras speak. **YOLO11n** is a small object-detection
   network. **ByteTrack** follows each person from frame to frame.
 - Seeing the helmet once ends the run. If nothing is found near the head, the state is "unknown", never "missing".
+- The third version adds an option between detector and rule: every head is cut out and judged again by a second small program.
 - Pictures are blurred before they are written to disk. The blur depends on the detector: a person it misses stays sharp.
 - The questions, pass marks and the way the test frames were drawn were fixed first: [docs/design.md](docs/design.md).
 
@@ -143,6 +145,61 @@ on 100 frames from three other films of the same site ([`docs/design.md`](docs/d
 * On the 200 public pictures, AP50 went from 0.81 to 0.80 for helmet and from 0.63 to 0.63 for no_helmet.
 <!-- /auto -->
 
+### Third version: a second look at every head
+
+The second version finds most heads but calls cloth head coverings helmets. In the third version the detector only says where a
+head is. Each head is cut out, and a second small program decides "hard hat" or "no hard hat": DINOv2-small, a general picture
+network that is used unchanged, and a simple trained classifier behind it. On video one head per person is judged once per second,
+and the majority of the last 3 seconds decides. The method, the training pictures, three tests and all pass marks were written down
+first ([`docs/design.md`](docs/design.md), "Third version").
+
+<!-- auto:third -->
+**Development only, not a test.** One film at a time was left out, the classifier was trained on everything else, and it judged the heads that the second version of the detector finds in the left-out film. The three tests are not scored yet.
+
+Heads without a hard hat that were found:
+
+| Film | Without a hard hat | First version | Second version | Colour rule | Second step |
+|---|---|---|---|---|---|
+| 09 | 22 | 8 | 22\* | 20 | 21 |
+| 11 | 8 | 0 | 0 | 4 | 7 |
+| 12 | 2 | 1 | 1 | 1 | 1 |
+| 16 | 8 | 4 | 8\* | 5 | 7 |
+| 19 | 1 | 0 | 0 | 1 | 1 |
+| 20 | 0 | 0 | 0\* | 0 | 0 |
+| all | 41 | 13 | 31\* | 31 | 37 |
+
+Helmet wearers wrongly called "no hard hat":
+
+| Film | Helmet wearers | First version | Second version | Colour rule | Second step |
+|---|---|---|---|---|---|
+| 09 | 63 | 7 | 0\* | 15 | 3 |
+| 11 | 73 | 3 | 0 | 8 | 0 |
+| 12 | 46 | 1 | 0 | 2 | 0 |
+| 16 | 53 | 2 | 0\* | 14 | 5 |
+| 19 | 74 | 6 | 0 | 18 | 3 |
+| 20 | 124 | 10 | 0\* | 18 | 8 |
+| all | 433 | 29 | 0\* | 75 | 19 |
+
+\* The second version of the detector was trained on the frames of films 09, 16 and 20, so its figures there, and in its total, say nothing.
+
+* The limit is 0.20: the lowest one that calls at most 5% of the helmet wearers wrongly. It was chosen on these same scores. With the limit for each film chosen on the other five films, 37 of 41 are found and 23 of 433 helmet wearers wrongly called.
+* The 41 cases belong to few people, and the same workers appear in several films. This table is likely to look better than a new site would.
+* Trained on 433 heads with and 41 without a hard hat from the films, 1154 and 442 from Construction-PPE, and 916 and 1145 from Open Images.
+* On the 200 public validation pictures it finds 135 of 140 heads without a helmet and wrongly calls 11 of 264 helmets.
+<!-- /auto -->
+
+Time per head for the second step:
+
+<!-- auto:headcheck_speed -->
+| Way of running it | Median time per head | 95 of 100 heads within |
+|---|---|---|
+| onnxruntime on the processor | 52 ms | 53 ms |
+| openvino on the processor | 43 ms | 44 ms |
+| openvino on the built-in graphics | 19 ms | 19 ms |
+
+One computer (11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz, 3 threads). Other programs used 1% of the processor just before. One head per person and second is judged.
+<!-- /auto -->
+
 ### Alerts on the full films: frame by frame, with a timer, with tracking
 
 <!-- auto:alerts -->
@@ -169,7 +226,7 @@ First version: 100 epochs with batch size 8 took 76 minutes and used at most 2.3
 ### Do the tests notice mistakes?
 
 <!-- auto:tests -->
-39 of 39 deliberate mistakes planted in the code were caught by the tests (`results/mutation_check.json`).
+70 of 70 deliberate mistakes planted in the code were caught by the tests (`results/mutation_check.json`).
 <!-- /auto -->
 
 ## Data
@@ -195,6 +252,11 @@ First version: 100 epochs with batch size 8 took 76 minutes and used at most 2.3
 | [malta2](https://commons.wikimedia.org/wiki/File:Malta_-_Mdina_-_Lorenzo_Calleja_ditch_-_Il-Foss_tal-Imdina_%28construction%29_02_%281%29_ies.webm) | Frank Vincentz | not stated | 2 min | test A of the third version | not measured |
 | [35a](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_35_-_part_one.webm) | Acabashi | 20 May 2025 | 14 min | test B of the third version | not measured |
 | [35b](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_35_-_part_two.webm) | Acabashi | 20 May 2025 | 12 min | test B of the third version | not measured |
+<!-- /auto -->
+
+<!-- auto:photos -->
+- **Photos for the third version:** 812 pictures from [Open Images V7](https://storage.googleapis.com/openimages/web/index.html), by Flickr users, listed as CC BY 2.0. 1,500 were drawn at random by their checked labels (hard hat, turban, bandana, cap, knit cap); not all of them still exist. The detector found 2,695 heads in them. An AI assistant looked at every one and removed 634, among them everybody who might be under 18.
+- **Test C:** 60 photos of 60 adults with a cloth head covering, from Wikimedia Commons, by 54 uploaders.
 <!-- /auto -->
 
 The other two films that were measured are in `results/video_choice.csv`. Films 09, 16 and 20 were the first test and were
@@ -245,8 +307,23 @@ python -m sitecam.run --source rtsp://127.0.0.1:8554/site
 python -m sitecam.run                  # or: only the events already recorded, no camera
 ```
 
+The third version, after the commands above for the second one:
+
+```bash
+python -m tools.fetch_openimages           # says what each step transfers; then: labels, credits, pictures
+python -m tools.fetch_commons              # the same for the photos of test C; then: list, previews, chosen
+python -m tools.draw_frames_3 a            # frames of test A; also: b
+python -m tools.export_features --download # DINOv2-small as one ONNX file
+python -m tools.found_heads                # heads in the public photos, with the stored review
+python -m tools.head_features films        # also: ppe, openimages
+python -m tools.train_headcheck            # classifier, limit, development table
+python -m tools.rival_pictures             # pictures for the rival detector, then:
+python -m tools.train --name ppe_y11n_640_v3 --epochs 40 --data data/ppe3/train.yaml --start runs/ppe_y11n_640/weights/best.pt
+python -m tools.eval_third --check         # what is still missing before the three tests can be scored
+```
+
 `sitecam.run` uses the first version unless told otherwise. For the second one add
-`--model models/ppe2.onnx --thresholds data/thresholds_2.json`.
+`--model models/ppe2.onnx --thresholds data/thresholds_2.json`. The second look at heads is added with `--headcheck models/headcheck.json`.
 
 ## Limits
 
@@ -254,6 +331,7 @@ python -m sitecam.run                  # or: only the events already recorded, n
 - "No helmet" does not mean "breaks a rule". Most of the people without a helmet in these films wear a cloth head covering.
   In Great Britain, turban-wearing Sikhs are [exempt from the duty to wear head protection at work](https://www.hse.gov.uk/contact/faqs/sikhs-head-protection.htm).
   The program cannot tell who is exempt and must not guess. This is one more reason why a person decides on every alert.
+- The second look at heads knows only "hard hat" and "no hard hat". What kind of head covering somebody wears is never stored or shown.
 - The "no helmet" cases come from a handful of people who appear in many frames, so they say little about people in general.
 - All results so far come from six films of one site, in daylight, in one country. A fixed wide-angle camera would show people much smaller.
 - The films cut and fade between scenes. Each cut ends every track, which a real fixed camera would not do.
@@ -274,8 +352,8 @@ Code: [AGPL-3.0](LICENSE), because it uses the Ultralytics library, which has th
 
 <!-- auto:zh -->
 1. 这个程序看工地摄像头的视频流，发现有人几秒钟都没戴安全帽或没穿反光衣，就记一条，附时间和打了码的截图，由人来确认。
-2. 断线重连、跟踪、报警规则、网页、导出记录都已做好并测过。模型训练了两版：第一版只用公开图片，第二版加了同一工地的 100 张画面。
+2. 断线重连、跟踪、报警规则、网页、导出记录都已做好并测过。模型训练了两版：第一版只用公开图片，第二版加了同一工地的 100 张画面。第三版让检测模型只负责找头，另一个小模型判断是不是安全帽；三组新测试的画面已抽好，还没打分。
 3. 两次测试各 100 张，标注由 AI 起草、另一遍 AI 复查，作者只看了所有“没戴安全帽”的头（30 个和 11 个）。
 4. 第一次测试“没戴帽”准确率 29%、找出率 40%，没达标。第二次测试误报从 14 次降到 0 次，但第二版 100 张里只说过 3 次“没戴帽”，11 例里两版都只找到 1 例，还不能用来找没戴帽的人。
-5. 训练图来自 Construction-PPE（CC BY 4.0，部分是生成的图），视频来自 Wikimedia Commons 的 Acabashi（CC BY-SA 4.0）。
+5. 训练图来自 Construction-PPE（CC BY 4.0，部分是生成的图），第三版另加 Open Images 的照片（CC BY 2.0）；视频来自 Wikimedia Commons（作者 Acabashi 和 Frank Vincentz，CC BY-SA）。
 <!-- /auto -->

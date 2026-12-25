@@ -355,3 +355,31 @@ simple methods.
   Britain) stays in the README, and a person decides on every case.
 - Pictures of children are left out of training and tests.
 - No picture of a person is stored in this repository. For the public photos it holds a list with author, licence and page.
+
+### Notes while preparing the third version
+
+Written on 25 December 2026, after the classifier was trained and before any frame of the three new tests is labelled or
+scored. The rules, the limit rule and the pass marks above are unchanged.
+
+- **Fewer public photos than planned.** Of the 1,500 drawn photos 208 are no longer there: their authors have taken them down.
+  Detector version 2 found heads of at least 20 px in 949 of the rest. After every cut-out was looked at, 2,061 heads in 812 photos
+  are left (`data/openimages_review.json`). 634 were removed: no head, too blurred, two heads in one cut-out, paintings, toys,
+  helmets nobody wears, bicycle, motorcycle, soldiers' and skating helmets, and anybody who might be under 18.
+  The second step sees only the kept cut-outs. In the rival's pictures the removed heads are painted grey.
+- **What counts as a hard hat in the public photos:** building-site helmets, and also helmets of firefighters, climbers, miners and
+  forest workers. A person in one of those should not be reported.
+- **Drawn photos with both a hard-hat label and a cloth-covering label were left out before the draw**, because the label does
+  not say which head is which.
+- **"Helmet wearers" in the rule for the limit** are those whose head the finder cut out. People without a cut-out cannot be
+  called at all, and counting them would make the limit look better.
+- **Test A has 74 frames, test B 100 and 15 reserves.** No near-copy of a training picture was found in any test (`results/copies_check.json`).
+- **Test C** has 24 photos from the turban category, 12 headscarves, 13 keffiyehs and 11 people at building work. 15 of the last were
+  wanted, but only 11 were usable. The photos were chosen on sheets with small previews; the list with every refusal is
+  `data/commons_review.json`. Each photo is stored in the middle of a grey 1920 x 1080 picture, so that the labelling tools fit.
+- **Who has seen the test pictures.** The AI assistant that prepared the classifier chose the photos of test C and saw one overview of the
+  Malta frames with pictures 160 pixels wide, to check that they were cut out correctly. This was after the rules were fixed. No detector and no
+  classifier has been run on any of these pictures.
+- **Start check of the rival.** Two epochs on its 2,352 training pictures took about 66 seconds each and 2.2 GB of the graphics card.
+  Those weights were thrown away. The full training starts again from the weights of version 1.
+- **Numbers with 16 bits.** On the built-in graphics OpenVINO uses 16-bit numbers by default. The picture network then gives
+  wrong results without any error message. It is now run with 32 bits, and the export stops if the numbers differ from PyTorch.

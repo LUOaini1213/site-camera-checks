@@ -139,6 +139,78 @@ def second_test() -> str:
     return "\n".join(out)
 
 
+def third_development() -> str:
+    """What is known while the three tests are not scored: one film left out at a time."""
+    r = load("headcheck_dev.json")
+    if not r:
+        return "**Pending.** The second step is not trained yet."
+    films, names = list(r["second_step"]), ["detector_version_1", "detector_version_2", "colour_rule", "second_step"]
+    seen = {"09", "16", "20"}
+    star = lambda m, f: "\\*" if m == "detector_version_2" and f in seen | {"all"} else ""
+    total = lambda m, k: f"{sum(r[m][f][k] for f in films)}{star(m, 'all')}"
+    wearers = lambda f: r["second_step"][f]["people"] - r["second_step"][f]["missing"]
+    head = ["Film", "First version", "Second version", "Colour rule", "Second step"]
+    rows_a = [[f, r["second_step"][f]["missing"], *(f"{r[m][f]['right']}{star(m, f)}" for m in names)] for f in films]
+    rows_b = [[f, wearers(f), *(f"{r[m][f]['wearers_called']}{star(m, f)}" for m in names)] for f in films]
+    cases, worn = total("second_step", "missing"), sum(wearers(f) for f in films)
+    fair = r["second_step_with_the_limit_from_the_other_five_films"]["counts"].values()
+    t, v = r["training_heads"], r["public_validation_pictures"]
+    return "\n".join([
+        "**Development only, not a test.** One film at a time was left out, the classifier was trained on everything else, and it judged the heads that "
+        "the second version of the detector finds in the left-out film. The three tests are not scored yet.", "",
+        "Heads without a hard hat that were found:", "",
+        table([head[0], "Without a hard hat", *head[1:]], [*rows_a, ["all", cases, *(total(m, "right") for m in names)]]), "",
+        "Helmet wearers wrongly called \"no hard hat\":", "",
+        table([head[0], "Helmet wearers", *head[1:]], [*rows_b, ["all", worn, *(total(m, "wearers_called") for m in names)]]), "",
+        "\\* The second version of the detector was trained on the frames of films 09, 16 and 20, so its figures there, and in its total, say nothing.", "",
+        f"* The limit is {r['limit']:.2f}: the lowest one that calls at most {pct(r['most_wrong_allowed'])} of the helmet wearers wrongly. It was chosen on these same scores. With the "
+        f"limit for each film chosen on the other five films, {sum(x['right'] for x in fair)} of {cases} are found and {sum(x['wearers_called'] for x in fair)} of {worn} helmet "
+        "wearers wrongly called.",
+        f"* The {cases} cases belong to few people, and the same workers appear in several films. This table is likely to look better than a new site would.",
+        f"* Trained on {t['films']['hard_hat']} heads with and {t['films']['no_hard_hat']} without a hard hat from the films, {t['Construction-PPE']['hard_hat']} and "
+        f"{t['Construction-PPE']['no_hard_hat']} from Construction-PPE, and {t['Open Images']['hard_hat']} and {t['Open Images']['no_hard_hat']} from Open Images.",
+        f"* On the 200 public validation pictures it finds {v['without_found']} of {v['without']} heads without a helmet and wrongly calls {v['hard_hats_called']} of {v['hard_hats']} helmets."])
+
+
+def third() -> str:
+    """The three tests of the third version. What is shown, and every mark, was fixed before scoring."""
+    r = load("third_version.json")
+    if not r:
+        return third_development()
+    label = {"second_step": "Second step (third version)", "detector_version_3": "Rival: detector trained again on the same pictures", "detector_version_2": "Second version",
+             "colour_rule": "Colour rule (simple method)", "always_alert": "Always alert (simple method)", "never_alert": "Never alert (simple method)"}
+    a, b, c, m, lab = r["A"], r["B"], r["C"], r["marks"], r["labelling"]
+    of = lambda x, y: f"{x} of {y}" + (f" ({pct(x / y)})" if y else "")
+    rows = [[n, of(a[k]["found"], a[k]["cases"]), of(b[k]["wearers_called"], b[k]["helmet_wearers"]), of(b[k]["found"], b[k]["cases"]), a[k]["called_elsewhere"] + b[k]["called_elsewhere"],
+             "n/a" if m["balance"][k] is None else pct(m["balance"][k])] for k, n in label.items()]
+    s, v3, p = a["second_step"], r["version_3_with_its_limit_moved"], r["A_people_called_in_more_than_half_of_their_frames"]
+    lo, wo = r["A_found_range95_drawing_people"] or [None] * 2, r["B_wearers_called_range95_drawing_30_s"] or [None] * 2
+    who = {k: f"{v['author_looked_at']} in {k} ({v['author_named_wrong']} wrong)" for k, v in lab["author"].items()}
+    return "\n".join([
+        f"{lab['frames']['A']} frames from Malta (test A), {lab['frames']['B']} from Haringey film 35 (test B) and {lab['frames']['C']} photos of people with a cloth head covering "
+        f"(test C). The labels were drafted by AI assistants that had seen no model output and checked by a second AI pass. The author looked at heads without a hard hat: {', '.join(who.values())}.", "",
+        table(["Method", "A: heads without a hard hat found", "B: helmet wearers wrongly called", "B: heads without a hard hat found", "Calls on things that are not people", "Balance of A and B"], rows), "",
+        f"* A, at least 60% found: {of(s['found'], s['cases'])}, 95% range {pct(lo[0])} to {pct(lo[1])}, {verdict(m['A_finds_60_percent'])}. The cases are at least {s['people_without']} people; "
+        f"{p[0]} of {p[1]} were called in more than half of their frames.",
+        f"* A, at least 15 points more than the rival: {verdict(m['A_15_points_more_than_version_3'])}. With the rival's limit moved until it calls as many helmet wearers wrongly in B as the "
+        f"second step, it finds {of(v3['A']['found'], v3['A']['cases'])} in A.",
+        f"* B, at most 5% of helmet wearers wrongly called: {of(b['second_step']['wearers_called'], b['second_step']['helmet_wearers'])}, 95% range {pct(wo[0])} to {pct(wo[1])}, "
+        f"{verdict(m['B_at_most_5_percent_of_wearers'])}.",
+        f"* B, precision and recall for \"no hard hat\" at least 50%: {verdict(m['B_precision_and_recall_50_percent'])}.",
+        f"* C, at least 70% called \"no hard hat\": {of(c['second_step_on_labelled_heads'], c['photos'])}, {verdict(m['C_calls_70_percent'])}. The finder by itself sees "
+        f"{c['heads_the_finder_sees']} of these heads, and the second step calls {c['second_step_on_heads_of_the_finder']} of them. The second version calls {c['detector_version_2']}, the rival {c['detector_version_3']}.",
+        f"* Better than every other method on the balance of A and B: {verdict(m['beats_every_other_method'])}."])
+
+
+def headcheck_speed() -> str:
+    r = load("headcheck_speed.json")
+    if not r:
+        return "**Pending.**"
+    return (table(["Way of running it", "Median time per head", "95 of 100 heads within"], [[n, f"{d['median_ms']:.0f} ms", f"{d['p95_ms']:.0f} ms"] for n, d in r["runs"].items()]) +
+            f"\n\nOne computer ({r['processor']}, {r['processor_threads']} threads). Other programs used {r['busy_before_percent']:.0f}% of the processor just before. "
+            "One head per person and second is judged.")
+
+
 def alerts() -> str:
     r = load("alerts.json")
     if not r or len(r["films"]) < len(FILMS):
@@ -227,8 +299,21 @@ def state() -> str:
         [f"{frames} test frames from real site video", "labels drafted by an AI assistant and checked by a second AI pass; the author looked only at the "
          f"\"no helmet\" heads ({heads[0]} and {heads[1]})"],
         ["Accuracy on real site video", "first version: **pass mark missed**. Second version: too few cases for a verdict; close to never alerting"],
+        ["Third version, a second look at every head", "built and tested, see below" if load("third_version.json") else
+         "built and trained; the figures so far are from its own development. **The three tests are drawn but not scored**"],
         ["Alert counts on the full films", "measured with the first version"],
-        ["Speed", "measured" if load("speed.json") else "**pending**, needs an idle computer"]])
+        ["Speed of the detector", "measured" if load("speed.json") else "**pending**, needs an idle computer"]])
+
+
+def photos() -> str:
+    review = json.loads((DATA / "openimages_review.json").read_text(encoding="utf-8"))
+    drawn = json.loads((DATA / "openimages_drawn.json").read_text(encoding="utf-8"))["pictures"]
+    used = json.loads((DATA / "rival_pictures.json").read_text(encoding="utf-8"))["open_images_pictures"]
+    c = json.loads((DATA / "frames_manifest_3c.json").read_text(encoding="utf-8"))["frames"]
+    return (f"- **Photos for the third version:** {used} pictures from [Open Images V7](https://storage.googleapis.com/openimages/web/index.html), by Flickr users, listed as "
+            f"CC BY 2.0. {len(drawn):,} were drawn at random by their checked labels (hard hat, turban, bandana, cap, knit cap); not all of them still exist. The detector found "
+            f"{review['heads']:,} heads in them. An AI assistant looked at every one and removed {len(review['removed']):,}, among them everybody who might be under 18.\n"
+            f"- **Test C:** {len(c)} photos of {len(c)} adults with a cloth head covering, from Wikimedia Commons, by {len({r['uploader'] for r in c})} uploaders.")
 
 
 def left_out() -> str:
@@ -264,14 +349,15 @@ def zh() -> str:
     n = u["second_test_second_version"]["called_no_helmet_in_total"]
     return "\n".join([
         "1. 这个程序看工地摄像头的视频流，发现有人几秒钟都没戴安全帽或没穿反光衣，就记一条，附时间和打了码的截图，由人来确认。",
-        "2. 断线重连、跟踪、报警规则、网页、导出记录都已做好并测过。模型训练了两版：第一版只用公开图片，第二版加了同一工地的 100 张画面。",
+        "2. 断线重连、跟踪、报警规则、网页、导出记录都已做好并测过。模型训练了两版：第一版只用公开图片，第二版加了同一工地的 100 张画面。"
+        "第三版让检测模型只负责找头，另一个小模型判断是不是安全帽；" + ("三组新测试的结果见上文。" if load("third_version.json") else "三组新测试的画面已抽好，还没打分。"),
         f"3. 两次测试各 100 张，标注由 AI 起草、另一遍 AI 复查，作者只看了所有“没戴安全帽”的头（{one['labelling']['author_looked_at']} 个和 {b['labelling']['author_looked_at']} 个）。",
         f"4. 第一次测试“没戴帽”准确率 {pct(x['precision'])}、找出率 {pct(x['recall'])}，没达标。第二次测试误报从 {y['wrong']} 次降到 {z['wrong']} 次，"
         f"但第二版 100 张里只说过 {n} 次“没戴帽”，{z['missing']} 例里两版都只找到 {z['right']} 例，还不能用来找没戴帽的人。",
-        "5. 训练图来自 Construction-PPE（CC BY 4.0，部分是生成的图），视频来自 Wikimedia Commons 的 Acabashi（CC BY-SA 4.0）。"])
+        "5. 训练图来自 Construction-PPE（CC BY 4.0，部分是生成的图），第三版另加 Open Images 的照片（CC BY 2.0）；视频来自 Wikimedia Commons（作者 Acabashi 和 Frank Vincentz，CC BY-SA）。"])
 
 
-BLOCKS = {f.__name__: f for f in (intro, state, left_out, to_fetch, zh, validation, site_frames, second_test, alerts, drops, speed, training, videos, tests)}
+BLOCKS = {f.__name__: f for f in (intro, state, photos, left_out, to_fetch, zh, validation, site_frames, second_test, third, headcheck_speed, alerts, drops, speed, training, videos, tests)}
 
 
 def render(text: str) -> str:

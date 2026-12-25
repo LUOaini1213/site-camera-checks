@@ -14,7 +14,7 @@ def test_readme_numbers_come_from_results():
 
 def test_missing_results_read_pending(tmp_path, monkeypatch):
     monkeypatch.setattr(update_readme, "RESULTS", tmp_path)
-    for block in ("validation", "site_frames", "second_test", "alerts", "drops", "speed", "training", "tests", "intro", "state", "left_out", "zh"):
+    for block in ("validation", "site_frames", "second_test", "alerts", "drops", "speed", "training", "tests", "intro", "state", "left_out", "zh", "third", "headcheck_speed"):
         assert "**Pending.**" in update_readme.BLOCKS[block]()
 
 
