@@ -139,11 +139,14 @@ Batch size 8, 100 epochs, at most 2.2 GB of the 4 GB card.
 - **Test videos:** three films of a building site in London by Acabashi on Wikimedia Commons, CC BY-SA 4.0:
 
 <!-- auto:videos -->
-| Film | Filmed | Length | Sampled frames with a person 120 px or taller |
-|---|---|---|---|
-| [09](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_09.webm) | 15 Apr 2025 | 11 min | 76% |
-| [16](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_16.webm) | 12 May 2025 | 6 min | 76% |
-| [20](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_20.webm) | 16 May 2025 | 20 min | 62% |
+| Film | Filmed | Length | Used for | Sampled frames with a person 120 px or taller |
+|---|---|---|---|---|
+| [09](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_09.webm) | 15 Apr 2025 | 11 min | first test, then training | 76% |
+| [16](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_16.webm) | 12 May 2025 | 6 min | first test, then training | 76% |
+| [20](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_20.webm) | 16 May 2025 | 20 min | first test, then training | 62% |
+| [11](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_11.webm) | 24 Apr 2025 | 13 min | second test | 40% |
+| [12](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_12.webm) | 6 May 2025 | 15 min | second test | 51% |
+| [19](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_19.webm) | 14 May 2025 | 13 min | second test | 43% |
 <!-- /auto -->
 
 The other five films that were measured are in `results/video_choice.csv`. None of the films is used for training or for

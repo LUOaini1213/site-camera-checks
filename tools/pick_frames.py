@@ -4,6 +4,8 @@
     python -m tools.pick_frames --choose    # draw the frames; same seed, same result
     python -m tools.pick_frames --extract   # write the chosen pictures to data/frames/
 
+With --round 2 the same for the second test: other films, another seed (docs/design.md, "Second version of the detector").
+
 The safety-gear model is never loaded here.
 """
 from __future__ import annotations
@@ -17,15 +19,18 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 from sitecam.paths import DATA, FRAMES, RAW, quiet_ultralytics
+from tools.common import tag
 
-SEED, CONF, MIN_PX, GAP_S = 20261225, 0.35, 120, 3
+ROUND = int(sys.argv[sys.argv.index("--round") + 1]) if "--round" in sys.argv else 1
+SEEDS = {1: 20261225, 2: 20261226}
+SEED, CONF, MIN_PX, GAP_S = SEEDS[ROUND], 0.35, 120, 3
 N_PERSON, N_ANY, N_RESERVE = 80, 20, 15
-SECONDS = DATA / "person_seconds.csv"
-MANIFEST = DATA / "frames_manifest.json"
+SECONDS = DATA / f"person_seconds{tag(ROUND)}.csv"
+MANIFEST = DATA / f"frames_manifest{tag(ROUND)}.json"
 
 
 def films() -> list[dict]:
-    return json.loads((DATA / "sources.json").read_text(encoding="utf-8"))["videos"]
+    return [v for v in json.loads((DATA / "sources.json").read_text(encoding="utf-8"))["videos"] if v.get("round", 1) == ROUND]
 
 
 def scan() -> None:
@@ -109,7 +114,7 @@ def main() -> None:
         if MANIFEST.exists():
             old = json.loads(MANIFEST.read_text(encoding="utf-8"))["frames"]
             if [r["name"] for r in old] != [r["name"] for r in rows]:
-                raise SystemExit("the draw differs from data/frames_manifest.json; the frames are fixed, stopping")
+                raise SystemExit(f"the draw differs from data/{MANIFEST.name}; the frames are fixed, stopping")
         else:
             MANIFEST.write_text(json.dumps({"seed": SEED, "frames": rows}, indent=1) + "\n", encoding="utf-8")
         print(len(rows), "frames")

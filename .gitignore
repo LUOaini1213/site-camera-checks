@@ -5,6 +5,7 @@ __pycache__/
 # downloaded or derived from downloads: kept out of git, rebuilt by tools/fetch_data.py
 data/raw/
 data/ppe/
+data/ppe2/
 data/frames/
 data/.ultralytics/
 # training runs, exported models, event store

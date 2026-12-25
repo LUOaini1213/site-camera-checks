@@ -161,3 +161,38 @@ people would agree.
   found this way, so recall may look too high.
 - The 30 heads belong to far fewer people: the same few workers appear in many frames. The figures say how the program
   does on these scenes, not on workers in general.
+
+## Second version of the detector
+
+Written on 25 December 2026, after the first version missed its pass mark and before any of the steps below.
+
+**Question.** The first version learned from public pictures only. On real site video it takes black hard hats for hair
+and a cloth head covering for a helmet. Does training on a few labelled frames of the same site repair that?
+
+**What changes.** Only the training pictures. The network, the input size, the rules, the tracking and the scoring stay.
+
+- The 100 labelled frames of films 09, 16 and 20 are now training pictures. They can no longer be used as a test.
+- Each frame is cut into windows of 960 x 960 pixels around the labelled people (`tools/site_windows.py`). Shrunk to 640,
+  a window shows people at the size at which the detector sees them in a full picture. "Ignore" areas are painted grey.
+  Every window is used twice, and a window with a "no helmet" case four times, because these cases are rare.
+- Training starts from the weights of the first version: 40 epochs on the 800 public pictures and the windows together,
+  other settings as before. **The last epoch is used.** No epoch is picked, because the 200 validation pictures are public
+  pictures and would favour an epoch that has learned little about the site.
+- The score limits follow the same rule as before: best F1 on the 200 validation pictures.
+
+**New test.** 100 frames and 15 reserves from three films that were not used for anything but the height survey: 11, 12
+and 19. They are drawn by the same rules as the first 100, with seed 20261226. The labels are made the same way: drafted by
+an AI assistant without any detector, checked by a second AI pass, and the author looks at every "no helmet" case. The
+labelling is finished before either version is run on these frames.
+
+**What is compared.** Both versions, each with its own limits, and the colour rule, on the same 100 new frames.
+The pass marks are the same: "no helmet" precision and recall at least 50%, "helmet" boxes at least 80% and 60%.
+The second version counts as better only if precision and recall for "no helmet" are both higher than for the first
+version on these frames. The accuracy on the 200 public pictures is reported too, to show what was lost there.
+Fewer than 20 "no helmet" cases: counts only.
+
+**What this can and cannot show.** The new films show the same building site, filmed by the same person, and some of the same
+workers can appear. So the test answers: "does it help to label some pictures of *your own* site first?" It does not say how
+well the program does on another site.
+
+If the second version misses the marks as well, the README says so. There is no third version on these frames.

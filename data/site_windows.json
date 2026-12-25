@@ -1,0 +1,14 @@
+{
+ "frames": 100,
+ "windows": 179,
+ "windows_with_no_helmet": 31,
+ "boxes": {
+  "person": 471,
+  "helmet": 291,
+  "no_helmet": 37,
+  "vest": 437,
+  "no_vest": 9
+ },
+ "public_pictures": 800,
+ "lines_in_the_training_list": 1220
+}

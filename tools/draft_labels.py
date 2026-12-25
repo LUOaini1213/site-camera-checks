@@ -20,6 +20,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from sitecam.label_store import LabelStore
 from sitecam.paths import DATA, FRAMES, LABELS, VAR
+from tools.common import manifest, tag
 
 OUT, DRAFTS = VAR / "draft", LABELS / "ai_draft"
 COLOUR = {"person": "#3aa0ff", "helmet": "#17c964", "no_helmet": "#ff3b3b", "vest": "#ffb020", "no_vest": "#c050ff", "ignore": "#bbbbbb"}
@@ -33,7 +34,8 @@ def font(size: int):
 
 
 def store() -> LabelStore:
-    return LabelStore(DRAFTS, json.loads((DATA / "frames_manifest.json").read_text(encoding="utf-8"))["frames"])
+    rows = [r for k in (1, 2) if (DATA / f"frames_manifest{tag(k)}.json").exists() for r in manifest(k)]
+    return LabelStore(DRAFTS, rows)
 
 
 def scaled(im: Image.Image, box: list[float], zoom: float, step: int) -> Image.Image:

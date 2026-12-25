@@ -8,7 +8,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from sitecam.paths import RESULTS
+from sitecam.paths import DATA, RESULTS
 
 
 def imread(path) -> np.ndarray:
@@ -33,3 +33,13 @@ def refuse_probe(weights_or_model: str) -> None:
     """Runs named probe* or plumbing* are only for testing the program; their numbers must not be kept."""
     if any(w in str(weights_or_model) for w in ("probe", "plumbing")):
         raise SystemExit("this is a test model; its accuracy must not go into results/. Use --plumbing to run without saving there.")
+
+
+def tag(round_: int) -> str:
+    """File name ending of a test round: round 1 has none, round 2 is "_2"."""
+    return "" if round_ == 1 else f"_{round_}"
+
+
+def manifest(round_: int = 1) -> list[dict]:
+    """The test frames of one round, in display order, reserves last."""
+    return json.loads((DATA / f"frames_manifest{tag(round_)}.json").read_text(encoding="utf-8"))["frames"]

@@ -19,7 +19,7 @@ from sitecam.config import HELMET, NAMES, NO_HELMET, PERSON
 from sitecam.associate import OK, judge
 from sitecam.metrics import average_precision, best_f1_limit, join, match, precision_recall, ratio
 from sitecam.paths import DATA, PPE, RUNS, VAR, quiet_ultralytics
-from tools.common import imread, refuse_probe, sha, write_result
+from tools.common import imread, refuse_probe, sha, tag, write_result
 
 
 def labels(split: str, stem: str, w: int, h: int) -> tuple[np.ndarray, np.ndarray]:
@@ -57,13 +57,15 @@ def fit_colour_rule(n: int = 400) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="ppe_y11n_640")
+    ap.add_argument("--weights", default="best.pt")
+    ap.add_argument("--version", type=int, default=1, help="2 writes validation_2.json and thresholds_2.json")
     ap.add_argument("--plumbing", action="store_true", help="write to var/plumbing instead of results/")
     a = ap.parse_args()
     if not a.plumbing:
         refuse_probe(a.run)
     quiet_ultralytics()
     from ultralytics import YOLO
-    weights = RUNS / a.run / "weights" / "best.pt"
+    weights = RUNS / a.run / "weights" / a.weights
     model = YOLO(str(weights))
     matched = {c: [] for c in range(len(NAMES))}
     pics = sorted((PPE / "images" / "val").glob("*"))
@@ -80,8 +82,8 @@ def main() -> None:
            "mean_ap50": round(float(np.mean([r["ap50"] for r in rows.values()])), 4), "classes": rows,
            "simple_method": fit_colour_rule()}
     folder = VAR / "plumbing" if a.plumbing else None
-    write_result("validation.json", out, **({"folder": folder} if folder else {}))
-    lim = (folder or DATA) / "thresholds.json"
+    write_result(f"validation{tag(a.version)}.json", out, **({"folder": folder} if folder else {}))
+    lim = (folder or DATA) / f"thresholds{tag(a.version)}.json"
     lim.write_text(json.dumps({"from": "best F1 on the 200 validation pictures", "weights_sha256": out["weights_sha256"],
                                "by_class_id": limits, "colour_rule": out["simple_method"]["limit"]}, indent=1) + "\n",
                    encoding="utf-8")

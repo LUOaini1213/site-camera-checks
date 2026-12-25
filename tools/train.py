@@ -2,6 +2,7 @@
 
     python -m tools.train                       # full run; the same command continues after an interruption
     python -m tools.train --name probe --epochs 2 --stop-after 1
+    python -m tools.train --name ppe_y11n_640_site --epochs 40 --data data/ppe2/train.yaml --start runs/ppe_y11n_640/weights/best.pt
 
 After every epoch the weights and the optimiser state go to runs/<name>/weights/last.pt and one line to
 runs/<name>/epoch_log.csv (seconds and peak GPU memory). Nothing is uploaded and no logger is used.
@@ -63,6 +64,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", default="ppe_y11n_640")
     ap.add_argument("--epochs", type=int, default=100)
+    ap.add_argument("--data", default="", help="another dataset file, made by tools.site_windows")
+    ap.add_argument("--start", default=str(RAW / "weights" / "yolo11n.pt"), help="weights to start from")
     ap.add_argument("--batch", type=int, default=8)     # 16 does not fit in 4 GB
     ap.add_argument("--imgsz", type=int, default=640)
     ap.add_argument("--workers", type=int, default=2)
@@ -74,14 +77,14 @@ def main() -> None:
     done = epochs_done(last)
     if done == -1:
         raise SystemExit(f"{a.name} is already finished: {last.with_name('best.pt')}")
-    model = YOLO(str(last if done else RAW / "weights" / "yolo11n.pt"))
+    model = YOLO(str(last if done else a.start))
     log_epochs(model, RUNS / a.name / "epoch_log.csv", a.stop_after)
     if done:
         print(f"continuing after epoch {done}", flush=True)
         model.train(resume=True)
     else:
         # amp=False: 16-bit training gives no detections on a GTX 1650
-        model.train(data=str(dataset_yaml()), epochs=a.epochs, batch=a.batch, imgsz=a.imgsz, workers=a.workers,
+        model.train(data=str(Path(a.data).resolve() if a.data else dataset_yaml()), epochs=a.epochs, batch=a.batch, imgsz=a.imgsz, workers=a.workers,
                     project=str(RUNS), name=a.name, exist_ok=True, seed=0, deterministic=False, amp=False,
                     cos_lr=True, close_mosaic=10, patience=0, plots=False, val=True, save=True)
     print("finished:", RUNS / a.name / "weights" / "best.pt")

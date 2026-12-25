@@ -44,6 +44,8 @@ def main() -> None:
     detect = Detector(a.model, a.runtime)
     store = EventStore(VAR / "plumbing" / "events" if a.plumbing else VAR / "events")
     for f in json.loads((DATA / "sources.json").read_text(encoding="utf-8"))["videos"]:
+        if f.get("round", 1) != 1:          # the films of the second test
+            continue
         if (a.film and f["film"] != a.film) or f["film"] in out["films"]:
             continue
         pipe = Pipeline(detect, PersonTracker(high=limits[PERSON]), limits, source=f"film {f['film']}",

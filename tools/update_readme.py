@@ -11,6 +11,7 @@ import csv
 import json
 import re
 import sys
+from datetime import date
 
 from sitecam.config import NAMES
 from sitecam.paths import DATA, RESULTS, ROOT
@@ -128,8 +129,10 @@ def training() -> str:
 def videos() -> str:
     rows = {r["video"]: r for r in csv.DictReader((RESULTS / "video_choice.csv").open())}
     src = json.loads((DATA / "sources.json").read_text(encoding="utf-8"))["videos"]
-    return table(["Film", "Filmed", "Length", "Sampled frames with a person 120 px or taller"],
-                 [[f"[{v['film']}]({v['page']})", FILMS[v["film"]], f"{v['seconds'] / 60:.0f} min",
+    day = lambda v: FILMS.get(v["film"]) or f"{date.fromisoformat(v['filmed']):%d %b %Y}".lstrip("0")
+    use = {1: "first test, then training", 2: "second test"}
+    return table(["Film", "Filmed", "Length", "Used for", "Sampled frames with a person 120 px or taller"],
+                 [[f"[{v['film']}]({v['page']})", day(v), f"{v['seconds'] / 60:.0f} min", use[v.get("round", 1)],
                    pct(int(rows[v["film"]]["frames_with_person_ge_120px"]) / int(rows[v["film"]]["sampled_frames"]))] for v in src])
 
 

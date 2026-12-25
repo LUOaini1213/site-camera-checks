@@ -5,6 +5,10 @@
 Needs the labels drafted by an AI assistant (data/labels/ai_draft/), the author's check of the "no helmet" cases
 (data/labels/author_check.json), models/ppe.onnx and data/thresholds.json. Writes results/site_frames.json. Stops if
 there are fewer than 100 frames, or if a case that the author called wrong is still in the labels.
+
+The second test (docs/design.md) scores both versions of the detector on the same new frames:
+    python -m tools.eval_site_frames --round 2                                           # version 1 -> site_frames_2_v1.json
+    python -m tools.eval_site_frames --round 2 --model models/ppe2.onnx --version 2      # version 2 -> site_frames_2_v2.json
 """
 from __future__ import annotations
 
@@ -19,7 +23,7 @@ from sitecam.label_store import LabelStore
 from sitecam.paths import DATA, FRAMES, LABELS, MODELS, VAR
 from sitecam.run import load_thresholds
 from sitecam.scoring import add, block_ranges, box_matches, box_rows, person_states, person_table, rates
-from tools.common import imread, refuse_probe, sha, write_result
+from tools.common import imread, manifest, refuse_probe, sha, tag, write_result
 
 NEEDED = 100
 
@@ -53,9 +57,9 @@ def score(frames: list[tuple[dict, dict]], predictions: list, limits: dict[int, 
     return out
 
 
-def still_wrong(check: dict, frames: list[tuple[dict, dict]]) -> None:
+def still_wrong(check: dict, frames: list[tuple[dict, dict]], round_: int = 1) -> None:
     """The sheet shows the "no helmet" heads of the labels that are scored, and none that the author rejected is left."""
-    sheet = json.loads((LABELS / "check_sheet.json").read_text(encoding="utf-8"))
+    sheet = json.loads((LABELS / f"check_sheet{tag(round_)}.json").read_text(encoding="utf-8"))
     now = {(r["name"], b["id"]) for r, lab in frames for b in lab["boxes"] if b["cls"] == "no_helmet"}
     shown = {n: (h["frame"], h["id"]) for n, h in sheet.items()}
     rejected = {shown[str(n)] for n in check["named_wrong"]}
@@ -67,19 +71,20 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=str(MODELS / "ppe.onnx"))
     ap.add_argument("--labels", default=str(LABELS / "ai_draft"))
+    ap.add_argument("--round", type=int, default=1)
+    ap.add_argument("--version", type=int, default=1, help="of the detector; picks its score limits")
     ap.add_argument("--plumbing", action="store_true", help="any number of frames; write to var/plumbing")
     a = ap.parse_args()
     folder = VAR / "plumbing" if a.plumbing else None
     if not a.plumbing:
         refuse_probe(a.model)
-    rows = json.loads((DATA / "frames_manifest.json").read_text(encoding="utf-8"))["frames"]
-    frames = LabelStore(a.labels, rows).usable()
+    frames = LabelStore(a.labels, manifest(a.round)).usable()
     if len(frames) < NEEDED and not a.plumbing:
         raise SystemExit(f"{len(frames)} of {NEEDED} frames are labelled")
-    check = json.loads((LABELS / "author_check.json").read_text(encoding="utf-8"))
+    check = json.loads((LABELS / f"author_check{tag(a.round)}.json").read_text(encoding="utf-8"))
     if not a.plumbing:
-        still_wrong(check, frames)
-    lim_file = (folder or DATA) / "thresholds.json"
+        still_wrong(check, frames, a.round)
+    lim_file = (folder or DATA) / f"thresholds{tag(a.version)}.json"
     limits, colour = load_thresholds(lim_file), json.loads(lim_file.read_text(encoding="utf-8"))["colour_rule"]
     detect = Detector(a.model)
     preds, simple = [], []
@@ -93,7 +98,8 @@ def main() -> None:
            "labelling": {"frames": len(frames), "drafted_by": "AI assistant", "checked_by": "a second AI pass",
                          "author_looked_at": check["heads"], "author_named_wrong": len(check["named_wrong"])},
            "scores": score(frames, preds, limits, simple)}
-    write_result("site_frames.json", out, **({"folder": folder} if folder else {}))
+    name = "site_frames.json" if a.round == 1 else f"site_frames_{a.round}_v{a.version}.json"
+    write_result(name, out, **({"folder": folder} if folder else {}))
 
 
 if __name__ == "__main__":
