@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -55,12 +56,10 @@ def lines(boxes: list[dict], x: int, y: int) -> list[str]:
     return out
 
 
-def main() -> None:
-    shutil.rmtree(FOLDER, ignore_errors=True)
-    (FOLDER / "images" / "train").mkdir(parents=True)
-    (FOLDER / "labels" / "train").mkdir(parents=True)
+def cut_windows(frames, folder: Path) -> tuple[list[str], dict]:
+    """Write the windows of these labelled frames; returns the lines of the training list (repeated as laid down) and the counts."""
     listed, count = [], {"frames": 0, "windows": 0, "windows_with_no_helmet": 0, "boxes": dict.fromkeys(CLASS, 0)}
-    for row, label in LabelStore(LABELS / "ai_draft", manifest(1)).usable():
+    for row, label in frames:
         img = imread(FRAMES / f"{row['name']}.jpg")
         for b in label["boxes"]:
             if b["cls"] == "ignore":
@@ -69,23 +68,45 @@ def main() -> None:
         people = [b["box"] for b in label["boxes"] if b["cls"] == "person"]
         count["frames"] += 1
         for k, (x, y) in enumerate(windows(people) or [((FRAME_W - SIDE) // 2, (FRAME_H - SIDE) // 2)]):
-            name, text = f"{row['name']}_{k}", lines(label["boxes"], x, y)
-            pic = cv2.resize(img[y:y + SIDE, x:x + SIDE], (OUT, OUT), interpolation=cv2.INTER_AREA)
-            path = FOLDER / "images" / "train" / f"{name}.jpg"
-            cv2.imencode(".jpg", pic, [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tofile(str(path))
-            (FOLDER / "labels" / "train" / f"{name}.txt").write_text("\n".join(text) + "\n" * bool(text), encoding="utf-8")
+            text = lines(label["boxes"], x, y)
+            path = write_pair(folder, f"{row['name']}_{k}", cv2.resize(img[y:y + SIDE, x:x + SIDE], (OUT, OUT), interpolation=cv2.INTER_AREA), text)
             bare = any(t.startswith(f"{NO_HELMET} ") for t in text)
-            listed += [path.as_posix()] * (TIMES_NO_HELMET if bare else TIMES)
+            listed += [path] * (TIMES_NO_HELMET if bare else TIMES)
             count["windows"] += 1
             count["windows_with_no_helmet"] += bare
             for t in text:
                 count["boxes"][next(n for n, c in CLASS.items() if c == int(t.split()[0]))] += 1
+    return listed, count
+
+
+def write_pair(folder: Path, name: str, pic: np.ndarray, text: list[str]) -> str:
+    """One training picture and its label file."""
+    path = folder / "images" / "train" / f"{name}.jpg"
+    cv2.imencode(".jpg", pic, [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tofile(str(path))
+    (folder / "labels" / "train" / f"{name}.txt").write_text("\n".join(text) + "\n" * bool(text), encoding="utf-8")
+    return path.as_posix()
+
+
+def empty_folder(folder: Path) -> None:
+    shutil.rmtree(folder, ignore_errors=True)
+    (folder / "images" / "train").mkdir(parents=True)
+    (folder / "labels" / "train").mkdir(parents=True)
+
+
+def write_lists(folder: Path, listed: list[str]) -> dict:
+    """train.txt and train.yaml: the public training pictures and the given ones; validation on the public pictures."""
     public = sorted(p.as_posix() for p in (PPE / "images" / "train").glob("*"))
-    (FOLDER / "train.txt").write_text("\n".join(public + listed) + "\n", encoding="utf-8")
+    (folder / "train.txt").write_text("\n".join(public + listed) + "\n", encoding="utf-8")
     names = "\n".join(f"  {i}: {n}" for i, n in enumerate(NAMES))
-    (FOLDER / "train.yaml").write_text(f"train: {(FOLDER / 'train.txt').as_posix()}\nval: {(PPE / 'images' / 'val').as_posix()}\nnames:\n{names}\n",
+    (folder / "train.yaml").write_text(f"train: {(folder / 'train.txt').as_posix()}\nval: {(PPE / 'images' / 'val').as_posix()}\nnames:\n{names}\n",
                                        encoding="utf-8")
-    count |= {"public_pictures": len(public), "lines_in_the_training_list": len(public) + len(listed)}
+    return {"public_pictures": len(public), "lines_in_the_training_list": len(public) + len(listed)}
+
+
+def main() -> None:
+    empty_folder(FOLDER)
+    listed, count = cut_windows(LabelStore(LABELS / "ai_draft", manifest(1)).usable(), FOLDER)
+    count |= write_lists(FOLDER, listed)
     (DATA / "site_windows.json").write_text(json.dumps(count, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(count)
 
