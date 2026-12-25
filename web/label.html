@@ -46,6 +46,7 @@
 <div id="stage"><canvas id="cv"></canvas><div id="toast" role="status"></div></div>
 <aside>
   <div id="info"></div>
+  <h2 id="hNotes" hidden></h2><ul id="notes" style="margin:0 0 10px;padding-left:18px;font-size:14px;line-height:1.5"></ul>
   <h2 id="hPeople"></h2><div id="people"></div>
   <h2 id="hKeys"></h2><dl id="keys"></dl>
 </aside>
@@ -61,7 +62,7 @@ const PART = { helmet: "head", no_helmet: "head", vest: "body", no_vest: "body" 
 const ZONE = { head: [-0.10, 0.35, 0.07], body: [0.10, 0.80, 0.38] };
 const T = {
   zh: { person: "人", helmet: "戴帽", no_helmet: "没戴帽", vest: "反光衣", no_vest: "没反光衣", ignore: "忽略区",
-    next: "保存并下一张 ⏎", help: "规则 H", people: "这一张里的人", keys: "按键", rules: "标注规则", close: "开始标 (Esc)",
+    next: "保存并下一张 ⏎", help: "规则 H", notes: "起草时拿不准，请重点看", people: "这一张里的人", keys: "按键", rules: "标注规则", close: "开始标 (Esc)",
     head: "头", body: "衣", unk: "看不清", nobody: "还没有框人", frame: "第", time: "本张用时", unusable: "已标为不能用",
     small: "太小，不用标", saved: "已保存", fail: "没存上，检查黑色窗口还在不在，然后再按一次回车",
     noHead: n => `有 ${n} 个人没框头，会当作“看不清”。确定就再按一次回车；按 Tab 逐个去看。`,
@@ -70,7 +71,7 @@ const T = {
         ["Delete", "删除选中的框"], ["Ctrl+Z / Y", "撤销 / 重做"], ["滚轮", "缩放"], ["右键拖 / 空格拖", "移动画面"], ["F", "看全图"],
         ["Enter / →", "保存并下一张"], ["←", "上一张"], ["U", "这张不能用"], ["H", "看规则"]] },
   en: { person: "person", helmet: "helmet", no_helmet: "no helmet", vest: "vest", no_vest: "no vest", ignore: "ignore",
-    next: "Save and next ⏎", help: "Rules H", people: "People in this frame", keys: "Keys", rules: "Labelling rules", close: "Start (Esc)",
+    next: "Save and next ⏎", help: "Rules H", notes: "The draft was not sure about", people: "People in this frame", keys: "Keys", rules: "Labelling rules", close: "Start (Esc)",
     head: "head", body: "vest", unk: "cannot tell", nobody: "nobody boxed yet", frame: "Frame", time: "Time on this frame", unusable: "marked unusable",
     small: "too small, skip", saved: "saved", fail: "Not saved. Check that the program is still running, then press Enter again.",
     noHead: n => `${n} people have no head box and will count as "cannot tell". Press Enter again to accept, or Tab to visit them.`,
@@ -253,13 +254,14 @@ async function next() {
 async function go(i) { if (i < 0 || i >= frames.length) return; if (boxes.length || seconds) await save(false); frames = await api("/api/frames"); open(i); }
 async function open(i, msg = "") {
   at = i; const lab = await api("/api/labels/" + frames[i].name);
-  ({ boxes, unusable, done, seconds } = lab); sel = focus = null; undo = []; redo = []; asked = ""; cls = "person";
+  ({ boxes, unusable, done, seconds } = lab); $("hNotes").hidden = !(lab.notes || []).length;
+  $("notes").replaceChildren(...(lab.notes || []).map(s => { const li = document.createElement("li"); li.textContent = s; return li; })); sel = focus = null; undo = []; redo = []; asked = ""; cls = "person";
   img.onload = () => { fit(); show(); }; img.src = "/frames/" + frames[i].name + ".jpg"; toast(msg); show();
   if (msg) setTimeout(() => { if ($("toast").textContent === msg) toast(""); }, 900);
 }
 function words() {
   t = T[lang]; document.documentElement.lang = lang; $("next").textContent = t.next; $("help").textContent = t.help; $("lang").textContent = lang === "zh" ? "English" : "中文";
-  $("hPeople").textContent = t.people; $("hKeys").textContent = t.keys; $("hRules").textContent = t.rules; $("close").textContent = t.close;
+  $("hNotes").textContent = t.notes; $("hPeople").textContent = t.people; $("hKeys").textContent = t.keys; $("hRules").textContent = t.rules; $("close").textContent = t.close;
   $("classes").replaceChildren(...CLS.map((c, i) => { const b = document.createElement("button"); b.className = "cls"; b.dataset.c = c; b.style.setProperty("--c", COL[c]);
     b.textContent = `${i + 1} ${t[c]}`; b.onclick = () => { setCls(c); b.blur(); }; return b; }));
   $("keys").replaceChildren(...t.k.flatMap(([a, b]) => { const x = document.createElement("dt"), y = document.createElement("dd"), z = document.createElement("kbd"); z.textContent = a; x.append(z); y.textContent = b; return [x, y]; }));

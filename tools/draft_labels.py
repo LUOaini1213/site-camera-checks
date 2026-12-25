@@ -4,6 +4,7 @@
     python -m tools.draft_labels crops m16_0202 "[[1446,273,1620,892]]"   # each rough person box enlarged, with pixel scales
     python -m tools.draft_labels save m16_0202 draft.json      # check and store in data/labels/ai_draft/
     python -m tools.draft_labels overlay m16_0202              # var/draft/m16_0202_overlay.jpg: the stored draft drawn on the frame
+    python -m tools.draft_labels start all                     # put the drafts on the labelling page; never replaces a file that is there
 
 All coordinates are pixels of the 1920 x 1080 frame. A draft is {"unusable": false, "people": [{"box": [x1,y1,x2,y2],
 "head": "helmet" | "no_helmet" | null, "head_box": [...] | null, "body": "vest" | "no_vest" | null, "body_box": [...] | null}],
@@ -119,6 +120,18 @@ def overlay(name: str, folder: Path = DRAFTS) -> Path:
     return p
 
 
+def start(drafts: Path = DRAFTS, hand: Path = LABELS / "hand") -> int:
+    """Copy every draft for which the author has no file yet. All stay unfinished until the author confirms them."""
+    hand.mkdir(parents=True, exist_ok=True)
+    new = [p for p in sorted(drafts.glob("*.json")) if not (hand / p.name).exists()]
+    for p in new:
+        label = json.loads(p.read_text(encoding="utf-8"))
+        if label["done"]:
+            raise SystemExit(f"{p.name} is marked done; a draft must not be")
+        (hand / p.name).write_bytes(p.read_bytes())
+    return len(new)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     what, name = sys.argv[1:3]
@@ -131,6 +144,8 @@ def main() -> None:
         print(name, "saved:", len(label["boxes"]), "boxes")
     elif what == "overlay":
         print(overlay(name))
+    elif what == "start":
+        print(start(), "drafts put on the labelling page")
     else:
         raise SystemExit(__doc__)
 

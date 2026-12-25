@@ -21,8 +21,10 @@ from sitecam.api import guard
 from sitecam.label_store import LabelError, LabelStore
 from sitecam.paths import DATA, FRAMES, LABELS, ROOT
 
+NOTES = LABELS / "ai_draft_notes.json"          # what the drafting pass was not sure about, shown beside the picture
 
-def create_app(store: LabelStore, frames_dir: Path) -> FastAPI:
+
+def create_app(store: LabelStore, frames_dir: Path, notes: dict[str, list[str]] | None = None) -> FastAPI:
     app = FastAPI(title="Label frames", docs_url=None, redoc_url=None)
     guard(app)
 
@@ -47,7 +49,7 @@ def create_app(store: LabelStore, frames_dir: Path) -> FastAPI:
     @app.get("/api/labels/{name}")
     def load(name: str) -> dict:
         try:
-            return store.load(name)
+            return store.load(name) | {"notes": (notes or {}).get(name, [])}
         except KeyError:
             raise HTTPException(404, "no such frame") from None
 
@@ -85,13 +87,14 @@ def main() -> None:
     missing = [r["name"] for r in rows if not (FRAMES / f"{r['name']}.jpg").exists()]
     if missing:
         raise SystemExit(f"{len(missing)} pictures are missing. Run first: python -m tools.pick_frames --extract")
+    notes = json.loads(NOTES.read_text(encoding="utf-8")) if NOTES.exists() else {}
     import uvicorn
     port = free_port(a.port)
     url = f"http://127.0.0.1:{port}"
     print(f"Labelling page: {url}   (labels go to {a.out}; stop with Ctrl+C)")
     if not a.no_browser:
         threading.Timer(1.5, webbrowser.open, [url]).start()
-    uvicorn.run(create_app(LabelStore(a.out, rows), FRAMES), host="127.0.0.1", port=port, log_level="warning")
+    uvicorn.run(create_app(LabelStore(a.out, rows), FRAMES, notes), host="127.0.0.1", port=port, log_level="warning")
 
 
 if __name__ == "__main__":
