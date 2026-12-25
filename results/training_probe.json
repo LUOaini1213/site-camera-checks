@@ -1,0 +1,19 @@
+{
+ "what": "two trial epochs to measure time and memory; stopped after the first one and continued from its checkpoint",
+ "graphics_card": "NVIDIA GeForce GTX 1650, 4 GB",
+ "batch": 8,
+ "input": 640,
+ "seconds_per_epoch": [
+  51.6,
+  27.2
+ ],
+ "note": "The first epoch joins four pictures into one, as all but the last 10 epochs of the full run will. The second did not. Each figure includes the pass over the 200 validation pictures.",
+ "peak_gpu_gb": 2.2,
+ "batch_16": {
+  "seconds_first_epoch": 90.6,
+  "peak_gpu_gb": 4.21,
+  "note": "does not fit in 4 GB and spills into slower main memory"
+ },
+ "planned_epochs": 100,
+ "estimated_minutes": 82
+}

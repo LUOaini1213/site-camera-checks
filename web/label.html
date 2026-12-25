@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label frames</title>
+<style>
+  :root { --person:#4aa3ff; --helmet:#19c37d; --no_helmet:#ff4d4f; --vest:#ffb020; --no_vest:#d66bff; --ignore:#9aa0a6; }
+  * { box-sizing: border-box; }
+  body { margin:0; height:100vh; display:grid; grid-template:auto 1fr / 1fr 270px; background:#15181d; color:#e8eaed;
+         font:14px/1.45 system-ui,"Segoe UI","Microsoft YaHei",sans-serif; }
+  header { grid-column:1/3; display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 12px; background:#1f242b; }
+  button { font:inherit; color:inherit; background:#2c333c; border:1px solid #47505b; border-radius:6px; padding:5px 10px; cursor:pointer; }
+  button:hover { background:#38414c; }
+  button:focus-visible { outline:2px solid #fff; outline-offset:1px; }
+  button.cls { border-left:6px solid var(--c); }
+  button.cls[aria-pressed=true] { background:var(--c); color:#101215; font-weight:600; }
+  kbd { background:#0f1115; border:1px solid #47505b; border-radius:4px; padding:0 5px; font:12px ui-monospace,Consolas,monospace; color:#e8eaed; }
+  #bar { flex:1; min-width:120px; height:8px; background:#0f1115; border-radius:4px; overflow:hidden; }
+  #bar i { display:block; height:100%; background:var(--helmet); width:0; }
+  #stage { position:relative; overflow:hidden; }
+  canvas { position:absolute; inset:0; cursor:crosshair; touch-action:none; }
+  #toast { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); background:#000c; border:1px solid #666;
+           padding:9px 16px; border-radius:8px; max-width:80%; text-align:center; font-size:15px; }
+  #toast:empty { display:none; }
+  aside { overflow:auto; padding:10px 12px; background:#1a1e24; border-left:1px solid #2c333c; }
+  aside h2 { font-size:13px; margin:12px 0 6px; color:#aeb4bc; font-weight:600; }
+  #people button { display:flex; width:100%; gap:6px; margin-bottom:5px; text-align:left; justify-content:space-between; }
+  #people button[aria-current=true] { border-color:#fff; }
+  .ok { color:var(--helmet); } .bad { color:var(--no_helmet); } .dim { color:#9aa0a6; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:4px 8px; margin:0; } dt { white-space:nowrap; } dd { margin:0; }
+  dialog { width:min(1000px,94vw); max-height:92vh; background:#1f242b; color:inherit; border:1px solid #47505b; border-radius:10px; padding:16px 20px; }
+  dialog::backdrop { background:#000a; }
+  #rules { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:16px; }
+  #rules svg { width:100%; height:auto; border-radius:6px; } #rules h3 { margin:6px 0 2px; font-size:15px; } #rules p { margin:0; }
+</style>
+</head>
+<body>
+<header>
+  <span id="classes" style="display:contents"></span>
+  <span id="bar" role="progressbar" aria-label="progress"><i></i></span>
+  <span id="count"></span>
+  <button id="prev">←</button><button id="next"></button>
+  <button id="help"></button><button id="lang"></button>
+</header>
+<div id="stage"><canvas id="cv"></canvas><div id="toast" role="status"></div></div>
+<aside>
+  <div id="info"></div>
+  <h2 id="hPeople"></h2><div id="people"></div>
+  <h2 id="hKeys"></h2><dl id="keys"></dl>
+</aside>
+<dialog id="dlg"><h2 id="hRules" style="margin-top:0"></h2><div id="rules"></div><p style="text-align:right"><button id="close"></button></p></dialog>
+<script>
+"use strict";
+const W = 1920, H = 1080, MIN_PX = 80;
+const CLS = ["person", "helmet", "no_helmet", "vest", "no_vest", "ignore"];
+const css = getComputedStyle(document.documentElement);
+const COL = Object.fromEntries(CLS.map(c => [c, css.getPropertyValue("--" + c).trim()]));
+const PART = { helmet: "head", no_helmet: "head", vest: "body", no_vest: "body" };
+// zone of the person box where this part must be, and where its centre is expected (as in sitecam/associate.py)
+const ZONE = { head: [-0.10, 0.35, 0.07], body: [0.10, 0.80, 0.38] };
+const T = {
+  zh: { person: "人", helmet: "戴帽", no_helmet: "没戴帽", vest: "反光衣", no_vest: "没反光衣", ignore: "忽略区",
+    next: "保存并下一张 ⏎", help: "规则 H", people: "这一张里的人", keys: "按键", rules: "标注规则", close: "开始标 (Esc)",
+    head: "头", body: "衣", unk: "看不清", nobody: "还没有框人", frame: "第", time: "本张用时", unusable: "已标为不能用",
+    small: "太小，不用标", saved: "已保存", fail: "没存上，检查黑色窗口还在不在，然后再按一次回车",
+    noHead: n => `有 ${n} 个人没框头，会当作“看不清”。确定就再按一次回车；按 Tab 逐个去看。`,
+    empty: "这张一个框都没有。确定画面里没有够大的人，就再按一次回车。", all: "100 张都标完了，可以关掉页面。",
+    k: [["拖鼠标", "画框"], ["1–6", "选类别"], ["Tab", "放大到下一个缺头或缺衣的人"], ["点框", "选中，可拖四角改"], ["C", "把选中的框改成当前类别"],
+        ["Delete", "删除选中的框"], ["Ctrl+Z / Y", "撤销 / 重做"], ["滚轮", "缩放"], ["右键拖 / 空格拖", "移动画面"], ["F", "看全图"],
+        ["Enter / →", "保存并下一张"], ["←", "上一张"], ["U", "这张不能用"], ["H", "看规则"]] },
+  en: { person: "person", helmet: "helmet", no_helmet: "no helmet", vest: "vest", no_vest: "no vest", ignore: "ignore",
+    next: "Save and next ⏎", help: "Rules H", people: "People in this frame", keys: "Keys", rules: "Labelling rules", close: "Start (Esc)",
+    head: "head", body: "vest", unk: "cannot tell", nobody: "nobody boxed yet", frame: "Frame", time: "Time on this frame", unusable: "marked unusable",
+    small: "too small, skip", saved: "saved", fail: "Not saved. Check that the program is still running, then press Enter again.",
+    noHead: n => `${n} people have no head box and will count as "cannot tell". Press Enter again to accept, or Tab to visit them.`,
+    empty: "No boxes on this frame. Press Enter again if nobody large enough is in it.", all: "All frames are done. You can close the page.",
+    k: [["drag", "draw a box"], ["1–6", "choose the class"], ["Tab", "zoom to the next person without head or vest box"], ["click a box", "select it; drag a corner to change it"],
+        ["C", "change selected box to the current class"], ["Delete", "delete selected box"], ["Ctrl+Z / Y", "undo / redo"], ["wheel", "zoom"],
+        ["right-drag / space-drag", "move the picture"], ["F", "whole picture"], ["Enter / →", "save and next"], ["←", "previous"], ["U", "frame is unusable"], ["H", "rules"]] },
+};
+let lang = localStorage.lang || "zh", t = T[lang];
+const $ = id => document.getElementById(id), cv = $("cv"), g = cv.getContext("2d"), img = new Image();
+let frames = [], at = 0, cls = "person", boxes = [], sel = null, focus = null, view = { s: 1, x: 0, y: 0 };
+let undo = [], redo = [], seconds = 0, unusable = false, done = false, asked = "", drag = null, space = false, lastInput = 0, saving = Promise.resolve();
+
+// ---- geometry
+const toImg = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - view.x) / view.s, (e.clientY - r.top - view.y) / view.s]; };
+const clamp = (v, hi) => Math.min(Math.max(v, 0), hi);
+const area = b => (b.box[2] - b.box[0]) * (b.box[3] - b.box[1]);
+const inside = (p, b) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3];
+const isSmall = b => b.box[3] - b.box[1] < MIN_PX;
+function fit(b = [0, 0, W, H], pad = 0) {
+  const w = b[2] - b[0], h = b[3] - b[1], s = Math.min(cv.clientWidth / (w * (1 + pad)), cv.clientHeight / (h * (1 + pad)));
+  view = { s, x: cv.clientWidth / 2 - s * (b[0] + w / 2), y: cv.clientHeight / 2 - s * (b[1] + h / 2) };
+}
+function ownerOf(box, part) {
+  const c = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2], people = boxes.filter(b => b.cls === "person");
+  const taken = new Set(boxes.filter(b => PART[b.cls] === part).map(b => b.person));
+  const f = people.find(p => p.id === focus);
+  if (f && !taken.has(f.id)) { const [x1, y1, x2, y2] = f.box, m = .1 * (y2 - y1); if (inside(c, [x1 - m, y1 - m, x2 + m, y2 + m])) return f.id; }
+  let best = null, bd = 1e9;
+  for (const p of people) {
+    if (taken.has(p.id)) continue;
+    const [x1, y1, x2, y2] = p.box, w = x2 - x1, h = y2 - y1; let [a, b, e] = ZONE[part];
+    if (w >= .8 * h) { a = -.1; b = 1; }
+    if (!inside(c, [x1 - .1 * w, y1 + a * h, x2 + .1 * w, y1 + b * h])) continue;
+    const d = Math.hypot(c[0] - (x1 + x2) / 2, c[1] - (y1 + e * h)) / h;
+    if (d < bd) { bd = d; best = p.id; }
+  }
+  return best;
+}
+const partOf = (id, part) => boxes.find(b => PART[b.cls] === part && b.person === id);
+function relink() { for (const b of boxes) if (PART[b.cls] && !boxes.some(p => p.cls === "person" && p.id === b.person)) { b.person = -1; b.person = ownerOf(b.box, PART[b.cls]); } }
+
+// ---- drawing
+function draw() {
+  const r = devicePixelRatio || 1; cv.width = cv.clientWidth * r; cv.height = cv.clientHeight * r;
+  g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = "#0b0d10"; g.fillRect(0, 0, cv.clientWidth, cv.clientHeight);
+  g.setTransform(r * view.s, 0, 0, r * view.s, r * view.x, r * view.y);
+  g.imageSmoothingEnabled = view.s < 3; if (img.complete && img.naturalWidth) g.drawImage(img, 0, 0, W, H);
+  const px = 1 / view.s;
+  for (const b of boxes) {
+    const [x1, y1, x2, y2] = b.box, c = b.cls === "person" && isSmall(b) ? "#9aa0a6" : COL[b.cls], on = b.id === sel;
+    g.strokeStyle = c; g.lineWidth = (on ? 3 : 1.8) * px; g.setLineDash(b.cls === "ignore" ? [8 * px, 5 * px] : []);
+    g.strokeRect(x1, y1, x2 - x1, y2 - y1);
+    if (b.cls === "ignore") { g.fillStyle = "#9aa0a640"; g.fillRect(x1, y1, x2 - x1, y2 - y1); }
+    const p = PART[b.cls] && boxes.find(q => q.id === b.person);
+    if (p) { g.setLineDash([3 * px, 3 * px]); g.lineWidth = px; g.beginPath(); g.moveTo((x1 + x2) / 2, y2); g.lineTo((p.box[0] + p.box[2]) / 2, (p.box[1] + p.box[3]) / 2); g.stroke(); }
+    g.setLineDash([]); g.font = `${12 * px}px sans-serif`; g.fillStyle = c;
+    const n = b.cls === "person" ? people().indexOf(b) + 1 + " " : "", warn = PART[b.cls] && b.person == null ? " ?" : "";
+    const tag = n + t[b.cls] + warn + (b.cls === "person" ? ` ${Math.round(y2 - y1)}px` + (isSmall(b) ? " " + t.small : "") : "");
+    if (on || b.cls === "person" || warn) g.fillText(tag, x1, y1 - 4 * px);
+    if (on) for (const [x, y] of corners(b.box)) { g.fillStyle = "#fff"; g.fillRect(x - 4 * px, y - 4 * px, 8 * px, 8 * px); }
+  }
+  if (unusable) { g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = "#000a"; g.fillRect(0, 0, cv.clientWidth, cv.clientHeight); g.fillStyle = "#fff"; g.font = "26px sans-serif"; g.fillText(t.unusable, 30, 50); }
+}
+const corners = b => [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]];
+const people = () => boxes.filter(b => b.cls === "person");
+function side() {
+  const f = frames[at] || {}, n = frames.filter(x => x.state === "done").length, total = frames.filter(x => x.state !== "unusable").length;
+  $("count").textContent = `${n} / ${total}`; $("bar").firstElementChild.style.width = 100 * n / Math.max(total, 1) + "%";
+  $("info").textContent = `${t.frame} ${at + 1} · ${f.name || ""} · ${t.time} ${Math.round(seconds)} s` + (unusable ? " · " + t.unusable : "");
+  const box = $("people"); box.textContent = people().length ? "" : t.nobody;
+  people().forEach((p, i) => {
+    const b = document.createElement("button"), mark = part => { const m = partOf(p.id, part), s = document.createElement("span");
+      s.className = !m ? "dim" : m.cls.startsWith("no") ? "bad" : "ok"; s.textContent = `${t[part]}: ${m ? t[m.cls] : t.unk}`; return s; };
+    const h = document.createElement("span"); h.textContent = i + 1; b.append(h, mark("head"), mark("body"));
+    b.setAttribute("aria-current", p.id === focus); b.onclick = () => { visit(p); b.blur(); }; box.append(b);
+  });
+  for (const b of document.querySelectorAll(".cls")) b.setAttribute("aria-pressed", b.dataset.c === cls);
+}
+const show = () => { draw(); side(); };
+const toast = m => { $("toast").textContent = m; };
+
+// ---- editing
+const snap = () => JSON.stringify({ boxes, unusable });
+function change(fn) { undo.push(snap()); redo = []; fn(); relink(); done = false; asked = ""; toast(""); show(); save(false); }
+function step(from, to) { if (!from.length) return; to.push(snap()); ({ boxes, unusable } = JSON.parse(from.pop())); sel = null; asked = ""; show(); save(false); }
+const newId = () => Math.max(0, ...boxes.map(b => b.id)) + 1;
+function visit(p) { focus = sel = p.id; fit(p.box, .5); show(); }
+function nextIncomplete() {
+  const todo = people().filter(p => !isSmall(p) && (!partOf(p.id, "head") || !partOf(p.id, "body")));
+  if (!todo.length) { focus = null; fit(); return show(); }
+  const i = todo.findIndex(p => p.id === focus); visit(todo[(i + 1) % todo.length]); if (cls === "person") setCls("helmet");
+}
+function setCls(c) { cls = c; side(); }
+
+cv.addEventListener("contextmenu", e => e.preventDefault());
+cv.addEventListener("pointerdown", e => {
+  if (!frames.length) return; cv.setPointerCapture(e.pointerId); const p = toImg(e);
+  if (e.button || space) { drag = { mode: "pan", x: e.clientX - view.x, y: e.clientY - view.y }; return; }
+  const s = boxes.find(b => b.id === sel), near = 9 / view.s;
+  if (s) { const k = corners(s.box).findIndex(c => Math.hypot(c[0] - p[0], c[1] - p[1]) < near);
+    if (k >= 0) { drag = { mode: "size", b: s, fixed: corners(s.box)[(k + 2) % 4], before: snap() }; return; } }
+  drag = { mode: "new", a: p, b: p, sx: e.clientX, sy: e.clientY };
+});
+cv.addEventListener("pointermove", e => {
+  if (!drag) return; const p = toImg(e), q = [clamp(p[0], W), clamp(p[1], H)];
+  if (drag.mode === "pan") { view.x = e.clientX - drag.x; view.y = e.clientY - drag.y; return draw(); }
+  if (drag.mode === "size") { drag.moved = true; drag.b.box = norm(drag.fixed, q); return draw(); }
+  drag.b = q; draw(); const b = norm(drag.a, q), px = 1 / view.s;
+  g.strokeStyle = cls === "person" && b[3] - b[1] < MIN_PX ? "#9aa0a6" : COL[cls]; g.lineWidth = 2 * px; g.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+  g.fillStyle = g.strokeStyle; g.font = `${13 * px}px sans-serif`; g.fillText(`${t[cls]} ${Math.round(b[3] - b[1])}px`, b[0], b[1] - 5 * px);
+});
+cv.addEventListener("pointerup", e => {
+  const d = drag; drag = null; if (!d || d.mode === "pan") return;
+  if (d.mode === "size") { if (d.moved) { const now = d.b.box, id = d.b.id, old = JSON.parse(d.before); ({ boxes, unusable } = old); change(() => { boxes.find(b => b.id === id).box = now; sel = id; }); } return; }
+  if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) {
+    const hit = boxes.filter(b => inside(d.a, b.box)).sort((a, b) => area(a) - area(b))[0]; sel = hit ? hit.id : null;
+    focus = hit ? (hit.cls === "person" ? hit.id : hit.person) : null; return show();
+  }
+  const b = norm([clamp(d.a[0], W), clamp(d.a[1], H)], d.b); if (b[2] - b[0] < 3 || b[3] - b[1] < 3) return show();
+  change(() => {
+    const n = { id: newId(), cls, box: b, person: null }; if (PART[cls]) n.person = ownerOf(b, PART[cls]);
+    boxes.push(n); sel = n.id; if (cls === "person") focus = n.id;
+  });
+});
+const norm = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])].map(v => Math.round(v * 10) / 10);
+cv.addEventListener("wheel", e => { e.preventDefault(); const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  const s = Math.min(Math.max(view.s * Math.exp(-e.deltaY / 500), .2), 20), k = s / view.s; view = { s, x: mx - k * (mx - view.x), y: my - k * (my - view.y) }; draw(); }, { passive: false });
+
+addEventListener("keyup", e => { if (e.code === "Space") space = false; });
+addEventListener("keydown", e => {
+  lastInput = Date.now(); if ($("dlg").open) return;
+  const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey; let used = true;
+  if (ctrl && k === "z" && !e.shiftKey) step(undo, redo);
+  else if (ctrl && (k === "y" || (k === "z" && e.shiftKey))) step(redo, undo);
+  else if (ctrl || e.altKey) used = false;
+  else if (k >= "1" && k <= "6") setCls(CLS[k - 1]);
+  else if (e.code === "Space") space = true;
+  else if (k === "tab") nextIncomplete();
+  else if (k === "delete" || k === "backspace") { if (sel != null) change(() => { boxes = boxes.filter(b => b.id !== sel); if (focus === sel) focus = null; sel = null; }); }
+  else if (k === "c") { const b = boxes.find(x => x.id === sel); if (b && b.cls !== cls) change(() => { b.cls = cls; b.person = null; if (PART[cls]) b.person = ownerOf(b.box, PART[cls]); }); }
+  else if (k === "enter" || k === "arrowright") next();
+  else if (k === "arrowleft") go(at - 1);
+  else if (k === "u") change(() => { unusable = !unusable; });
+  else if (k === "f") { focus = null; fit(); show(); }
+  else if (k === "h") $("dlg").showModal();
+  else if (k === "escape") { sel = focus = null; toast(""); asked = ""; show(); }
+  else used = false;
+  if (used) e.preventDefault();
+});
+addEventListener("pointermove", () => { lastInput = Date.now(); });
+// time counts only while the page is visible and the mouse or keyboard was used in the last 30 s
+setInterval(() => { if (!document.hidden && !$("dlg").open && Date.now() - lastInput < 30000 && frames.length) { seconds += 1; side(); } }, 1000);
+
+// ---- loading and saving
+const api = async (url, opt) => { const r = await fetch(url, opt); if (!r.ok) throw new Error(r.status + " " + await r.text()); return r.json(); };
+function save(finish) {
+  const name = frames[at].name, body = JSON.stringify({ boxes, unusable, seconds, done: finish || done });
+  return saving = saving.catch(() => {}).then(() => api("/api/labels/" + name, { method: "PUT", headers: { "Content-Type": "application/json" }, body }))
+    .then(() => true, e => { toast(t.fail + " (" + e.message + ")"); return false; });
+}
+async function next() {
+  if (!unusable) {
+    const n = people().filter(p => !isSmall(p) && !partOf(p.id, "head")).length;
+    if (!boxes.length && asked !== "empty" && !done) { asked = "empty"; return toast(t.empty); }
+    if (n && asked !== "head" && !done) { asked = "head"; return toast(t.noHead(n)); }
+  }
+  if (!await save(true)) return;
+  const here = at; frames = await api("/api/frames");
+  let i = frames.findIndex((f, j) => j > here && f.state !== "done" && f.state !== "unusable");
+  if (i < 0) i = frames.findIndex(f => f.state !== "done" && f.state !== "unusable");
+  if (i < 0) { done = true; show(); return toast(t.all); }
+  open(i, t.saved);
+}
+async function go(i) { if (i < 0 || i >= frames.length) return; if (boxes.length || seconds) await save(false); frames = await api("/api/frames"); open(i); }
+async function open(i, msg = "") {
+  at = i; const lab = await api("/api/labels/" + frames[i].name);
+  ({ boxes, unusable, done, seconds } = lab); sel = focus = null; undo = []; redo = []; asked = ""; cls = "person";
+  img.onload = () => { fit(); show(); }; img.src = "/frames/" + frames[i].name + ".jpg"; toast(msg); show();
+  if (msg) setTimeout(() => { if ($("toast").textContent === msg) toast(""); }, 900);
+}
+function words() {
+  t = T[lang]; document.documentElement.lang = lang; $("next").textContent = t.next; $("help").textContent = t.help; $("lang").textContent = lang === "zh" ? "English" : "中文";
+  $("hPeople").textContent = t.people; $("hKeys").textContent = t.keys; $("hRules").textContent = t.rules; $("close").textContent = t.close;
+  $("classes").replaceChildren(...CLS.map((c, i) => { const b = document.createElement("button"); b.className = "cls"; b.dataset.c = c; b.style.setProperty("--c", COL[c]);
+    b.textContent = `${i + 1} ${t[c]}`; b.onclick = () => { setCls(c); b.blur(); }; return b; }));
+  $("keys").replaceChildren(...t.k.flatMap(([a, b]) => { const x = document.createElement("dt"), y = document.createElement("dd"), z = document.createElement("kbd"); z.textContent = a; x.append(z); y.textContent = b; return [x, y]; }));
+  const doc = window.RULES || []; $("rules").replaceChildren(...doc.map((r, i) => { const d = document.createElement("section"), h = document.createElement("h3"), p = document.createElement("p");
+    d.innerHTML = r.svg; h.textContent = `${i + 1}. ${r[lang]}`; p.textContent = r["text_" + lang]; d.append(h, p); return d; }));
+  show();
+}
+$("next").onclick = e => { e.target.blur(); next(); }; $("prev").onclick = e => { e.target.blur(); go(at - 1); };
+$("help").onclick = () => $("dlg").showModal(); $("close").onclick = () => $("dlg").close();
+$("lang").onclick = () => { localStorage.lang = lang = lang === "zh" ? "en" : "zh"; words(); };
+addEventListener("resize", () => { fit(); draw(); });
+addEventListener("pagehide", () => { if (frames.length && (boxes.length || seconds)) fetch("/api/labels/" + frames[at].name,
+  { method: "PUT", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ boxes, unusable, seconds, done }) }); });
+(async () => {
+  window.RULES = await api("/rules.json"); frames = await api("/api/frames"); words();
+  const i = frames.findIndex(f => f.state !== "done" && f.state !== "unusable");
+  if (i < 0) { await open(0); toast(t.all); } else { await open(i); if (!frames.some(f => f.state === "done")) $("dlg").showModal(); }
+})();
+</script>
+</body>
+</html>

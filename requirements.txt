@@ -1,0 +1,18 @@
+# Python 3.11. Install PyTorch first: pip install torch==2.7.1 torchvision==0.22.1
+# (add --index-url https://download.pytorch.org/whl/cu126 for an NVIDIA card, .../whl/cpu without one)
+torch==2.7.1
+torchvision==0.22.1
+ultralytics==8.3.253
+lap==0.5.12
+numpy==1.26.4
+opencv-python==4.11.0.86
+onnx==1.19.1
+ml-dtypes==0.5.1
+onnxruntime==1.29.0
+openvino==2025.4.1
+fastapi==0.141.1
+uvicorn==0.52.1
+psutil==5.9.0
+# tests
+pytest==7.4.0
+httpx==0.28.1
