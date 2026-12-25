@@ -12,7 +12,7 @@ onnxruntime==1.29.0
 openvino==2025.4.1
 fastapi==0.141.1
 uvicorn==0.52.1
-psutil==5.9.0
+psutil==5.9.8
 # second look at heads: exporting the picture network and training the classifier
 transformers==5.15.1
 scikit-learn==1.3.0
