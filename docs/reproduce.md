@@ -1,0 +1,83 @@
+# Reproduce everything
+
+Install as in the [README](../README.md). Run all commands from the folder of the repository. Every step can be stopped and started again.
+Downloads happen only where a line says so.
+
+<!-- auto:to_fetch -->
+`tools.fetch_data` downloads about 4.0 GB. The trained weights are not in this repository; training the first version took 76 minutes on a 4 GB graphics card.
+<!-- /auto -->
+
+## First version and first test
+
+```bash
+python -m tools.fetch_data             # downloads pictures, films and start weights
+python -m tools.pick_frames --extract  # the 115 pictures for labelling
+python -m tools.label                  # page for checking and correcting labels
+python -m tools.train                  # first version
+python -m tools.run_all                # export, results of the first version, numbers on the pages
+```
+
+`run_all` covers the first version only.
+
+## Second version and second test
+
+```bash
+python -m tools.pick_frames --round 2 --extract
+python -m tools.site_windows           # training windows from the frames of the first test
+python -m tools.train --name ppe_y11n_640_site --epochs 40 --data data/ppe2/train.yaml --start runs/ppe_y11n_640/weights/best.pt
+python -m tools.export_model --run ppe_y11n_640_site --weights last.pt --out ppe2.onnx
+python -m tools.eval_validation --run ppe_y11n_640_site --weights last.pt --version 2
+python -m tools.eval_site_frames --round 2
+python -m tools.eval_site_frames --round 2 --model models/ppe2.onnx --version 2
+python -m tools.unclear_heads          # calls about people whose head cannot be judged
+```
+
+## Third version and its three tests
+
+```bash
+python -m tools.fetch_openimages           # says what each step transfers; then add: labels, credits, pictures
+python -m tools.fetch_commons              # the same for the photos of test C; then add: list, previews, chosen
+python -m tools.draw_frames_3 a            # frames of test A
+python -m tools.draw_frames_3 b            # frames of test B
+python -m tools.export_features --download # downloads DINOv2-small and writes it as one ONNX file
+
+python -m tools.found_heads                # heads in the public photos
+python -m tools.head_features films
+python -m tools.head_features ppe
+python -m tools.head_features openimages   # uses the stored review of these heads
+python -m tools.train_headcheck            # the second step, its limit, the development table
+
+python -m tools.rival_pictures             # the same pictures for the rival, version 3 of the detector
+python -m tools.train --name ppe_y11n_640_v3 --epochs 40 --data data/ppe3/train.yaml --start runs/ppe_y11n_640/weights/best.pt
+python -m tools.export_model --run ppe_y11n_640_v3 --weights last.pt --out ppe3.onnx
+python -m tools.eval_validation --run ppe_y11n_640_v3 --weights last.pt --version 3
+
+python -m tools.check_copies               # does a test picture repeat a training picture?
+python -m tools.eval_third --check         # what is still missing
+python -m tools.eval_third                 # stops while results/third_version.json exists
+python -m tools.update_readme              # writes the numbers into the pages
+```
+
+Two things will not come out exactly the same. The stored reviews of the public heads (`data/openimages_review.json`) belong to the
+author's own weights: another training run finds slightly other heads, and the program then stops and says so. And photos that
+their authors take down later are missing.
+
+## Films
+
+<!-- auto:videos -->
+| Film | By | Filmed | Length | Used for | Sampled frames with a person 120 px or taller |
+|---|---|---|---|---|---|
+| [09](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_09.webm) | Acabashi | 15 Apr 2025 | 11 min | first test, then training | 76% |
+| [16](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_16.webm) | Acabashi | 12 May 2025 | 6 min | first test, then training | 76% |
+| [20](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_20.webm) | Acabashi | 16 May 2025 | 20 min | first test, then training | 62% |
+| [11](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_11.webm) | Acabashi | 24 Apr 2025 | 13 min | second test, then training of the third version | 40% |
+| [12](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_12.webm) | Acabashi | 6 May 2025 | 15 min | second test, then training of the third version | 51% |
+| [19](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_19.webm) | Acabashi | 14 May 2025 | 13 min | second test, then training of the third version | 43% |
+| [malta1](https://commons.wikimedia.org/wiki/File:Malta_-_Mdina_-_Lorenzo_Calleja_ditch_-_Il-Foss_tal-Imdina_%28construction%29_01_%281%29_ies.webm) | Frank Vincentz | not stated | 2 min | test A of the third version | not measured |
+| [malta2](https://commons.wikimedia.org/wiki/File:Malta_-_Mdina_-_Lorenzo_Calleja_ditch_-_Il-Foss_tal-Imdina_%28construction%29_02_%281%29_ies.webm) | Frank Vincentz | not stated | 2 min | test A of the third version | not measured |
+| [35a](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_35_-_part_one.webm) | Acabashi | 20 May 2025 | 14 min | test B of the third version | not measured |
+| [35b](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_35_-_part_two.webm) | Acabashi | 20 May 2025 | 12 min | test B of the third version | not measured |
+<!-- /auto -->
+
+Two more films of the London site were measured before the choice (`results/video_choice.csv`). No film was used to choose a score limit of the first two
+versions. The limit of the third version was set on films 09, 11, 12, 16, 19 and 20.

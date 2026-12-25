@@ -1,9 +1,10 @@
-"""Write every number of the README from results/. A number that does not exist yet reads "pending".
+"""Write every number of the README and of two pages in docs/ from results/. A number that does not exist yet reads "pending".
 
     python -m tools.update_readme            # rewrite the marked parts
-    python -m tools.update_readme --check    # exit code 1 if the README differs from results/
+    python -m tools.update_readme --check    # exit code 1 if a page differs from results/
 
-README.md contains blocks <!-- auto:name --> ... <!-- /auto -->; everything between is replaced.
+The pages contain blocks <!-- auto:name --> ... <!-- /auto -->; everything between is replaced. What a person or an AI
+assistant judged by eye comes from data/error_review.json, and is shown only if it fits the stored counts.
 """
 from __future__ import annotations
 
@@ -17,7 +18,11 @@ from sitecam.config import NAMES
 from sitecam.paths import DATA, LABELS, RESULTS, ROOT
 
 BLOCK = re.compile(r"<!-- auto:(\w+) -->.*?<!-- /auto -->", re.S)
+K = "missing_helmet_per_person"
 FILMS = {"09": "15 Apr 2025", "16": "12 May 2025", "20": "16 May 2025"}
+
+
+PAGES = ("README.md", "docs/results.md", "docs/reproduce.md")
 
 
 def load(name: str) -> dict | None:
@@ -36,6 +41,15 @@ def verdict(ok: bool | None) -> str:
 
 def pct(v) -> str:
     return "n/a" if v is None else f"{100 * v:.0f}%"
+
+
+def of(x: int, y: int, what: str = "") -> str:
+    """"3 of 4 heads (75%)" """
+    return f"{x} of {y}{' ' * bool(what)}{what}" + (f" ({pct(x / y)})" if y else "")
+
+
+def by_eye() -> dict:
+    return json.loads((DATA / "error_review.json").read_text(encoding="utf-8"))
 
 
 def validation() -> str:
@@ -79,7 +93,7 @@ def site_frames() -> str:
                 f"* \"Helmet\" boxes, precision at least 80% and recall at least 60%: {pct(h['precision'])}, {verdict(h['precision'] >= .8)}, "
                 f"and {pct(h['recall'])}, {verdict(h['recall'] >= .6)}.",
                 f"* The colour rule, which has learned nothing, found {pct(c['recall'])} of the cases with a precision of {pct(c['precision'])}."]
-    e = json.loads((DATA / "error_review.json").read_text(encoding="utf-8"))
+    e = by_eye()
     f, g = e["false_no_helmet"], e["missed_no_helmet"]
     if (f["total"], g["total"]) == (m["wrong"], m["missed"]):
         out += [f"* What went wrong: {f['black_or_dark_hard_hat']} of the {f['total']} false calls are black or dark hard hats taken for hair. "
@@ -89,7 +103,7 @@ def site_frames() -> str:
 
 def review_of_second_test(counts: dict) -> dict | None:
     """What was judged by eye about the second test, but only if it was written for these very counts."""
-    e = json.loads((DATA / "error_review.json").read_text(encoding="utf-8")).get("second_test")
+    e = by_eye().get("second_test")
     same = e and (e["second_version"]["wrong"], e["second_version"]["missed"]) == (counts["wrong"], counts["missed"])
     return e if same else None
 
@@ -157,7 +171,7 @@ def third_development() -> str:
     t, v = r["training_heads"], r["public_validation_pictures"]
     return "\n".join([
         "**Development only, not a test.** One film at a time was left out, the classifier was trained on everything else, and it judged the heads that "
-        "the second version of the detector finds in the left-out film. The three tests are not scored yet.", "",
+        "the second version of the detector finds in the left-out film." + ("" if load("third_version.json") else " The three tests are not scored yet."), "",
         "Heads without a hard hat that were found:", "",
         table([head[0], "Without a hard hat", *head[1:]], [*rows_a, ["all", cases, *(total(m, "right") for m in names)]]), "",
         "Helmet wearers wrongly called \"no hard hat\":", "",
@@ -172,34 +186,122 @@ def third_development() -> str:
         f"* On the 200 public validation pictures it finds {v['without_found']} of {v['without']} heads without a helmet and wrongly calls {v['hard_hats_called']} of {v['hard_hats']} helmets."])
 
 
-def third() -> str:
-    """The three tests of the third version. What is shown, and every mark, was fixed before scoring."""
+def review_of_third_test(r: dict | None) -> dict | None:
+    """What was judged by eye about the third version, but only if it fits the stored counts."""
+    e = by_eye().get("third_version")
+    if not (r and e):
+        return None
+    a, b, x, y, n = r["A"]["second_step"], r["B"]["second_step"], e["A"], e["B"], e["number_49"]
+    fits = (x["missed_person_not_found"] + x["missed_head_not_found"] + x["missed_judged_a_hard_hat"] == a["cases"] - a["found"]
+            and x["missed_person_not_found"] == a["cases"] - a["cases_whose_person_was_found"]
+            and x["people_labelled"] - x["people_with_unclear_head"] == a["cases"] + a["helmet_wearers"]
+            and y["people_labelled"] - y["people_with_unclear_head"] == b["cases"] + b["helmet_wearers"]
+            and (y["cases_of_the_first_person"] + y["cases_of_the_second_person"], y["found_of_the_first_person"] + y["found_of_the_second_person"])
+            == (b["cases"], b["found"]) and n["cases_in_A_if_kept"] - n["frames_in_A"] == a["cases"] and n["photos_in_C_if_kept"] - 1 == r["C"]["photos"])
+    return e if fits else None
+
+
+def third_verdict(r: dict) -> str:
+    """How many of the six marks were met, in words."""
+    words = ["none", "one", "two", "three", "four", "five", "six"]
+    m = [v for k, v in r["marks"].items() if k != "balance"]
+    return f"{words[sum(v is True for v in m)]} of {words[len(m)]} pass marks met"
+
+
+def intro() -> str:
+    r = load("third_version.json")
+    e = review_of_third_test(r)
+    if not e:
+        return "**Pending.** The third version is not tested yet."
+    a, b, m = r["A"], r["B"], r["marks"]
+    s, v3, w = a["second_step"], a["detector_version_3"], b["second_step"]
+    handed = s["found"] + e["A"]["missed_judged_a_hard_hat"]
+    return (f"In the latest, third version a second small program judges every head that the detector finds. On two short films from another site, in Malta, with at "
+            f"least {s['people_without']} people without a hard hat, it found {of(s['found'], s['cases'], 'such heads')}. "
+            f"That {'meets' if m['A_finds_60_percent'] else 'misses'} the 60% set in advance. Its lead of {100 * (s['found'] - v3['found']) / s['cases']:.0f} points over a "
+            f"detector retrained on the same pictures {'meets' if m['A_15_points_more_than_version_3'] else 'misses'} the 15 asked for. Most misses are people or heads that the "
+            f"detector never found: of the {handed} such heads it handed over, {s['found']} were judged correctly ({pct(s['found'] / handed)}). On {r['labelling']['frames']['B']} new frames "
+            f"of the first site, in London, it wrongly called {of(w['wearers_called'], w['helmet_wearers'], 'helmet wearers')} and found {w['found']} of {w['cases']} heads without a hard hat, "
+            f"against {b['detector_version_2']['found']} for the second version. But {e['B']['cases_of_the_first_person']} of those {w['cases']} show one man.")
+
+
+def third_marks() -> str:
+    """Every mark next to its result."""
     r = load("third_version.json")
     if not r:
-        return third_development()
-    label = {"second_step": "Second step (third version)", "detector_version_3": "Rival: detector trained again on the same pictures", "detector_version_2": "Second version",
+        return "**Pending.** The three tests are not scored yet."
+    a, b, c, m = r["A"], r["B"], r["C"], r["marks"]
+    s, v3, w, bal = a["second_step"], a["detector_version_3"], b["second_step"], m["balance"]
+    lo, wo = r["A_found_range95_drawing_people"], r["B_wearers_called_range95_drawing_30_s"]
+    said = w["found"] + w["wearers_called"] + w["called_elsewhere"]
+    met = lambda v: "no verdict" if v is None else "met" if v else "**missed**"
+    next_best = max((v, k) for k, v in bal.items() if k != "second_step")
+    return "\n".join([table(["Test", "Mark, set in advance", "Result", ""], [
+        ["**A**: two films from Malta, another site", "finds at least 60% of the heads without a hard hat",
+         f"{of(s['found'], s['cases'])}, 95% range {pct(lo[0])} to {pct(lo[1])}", met(m["A_finds_60_percent"])],
+        ["A", "at least 15 points more than the rival, a detector retrained on the same pictures",
+         f"{pct(s['found'] / s['cases'])} against {pct(v3['found'] / v3['cases'])}: {100 * (s['found'] - v3['found']) / s['cases']:.0f} points", met(m["A_15_points_more_than_version_3"])],
+        ["**B**: a new film of the first site, London", "calls at most 5% of the helmet wearers \"no hard hat\"",
+         f"{of(w['wearers_called'], w['helmet_wearers'])}, 95% range {pct(wo[0])} to {pct(wo[1])}", met(m["B_at_most_5_percent_of_wearers"])],
+        ["B", "precision and recall for \"no hard hat\" at least 50% each",
+         f"{pct(w['found'] / said)} ({w['found']} of {said} calls) and {pct(w['found'] / w['cases'])} ({w['found']} of {w['cases']} heads)", met(m["B_precision_and_recall_50_percent"])],
+        ["**C**: photos of people with a cloth head covering", "calls at least 70% of the heads \"no hard hat\"",
+         f"{of(c['second_step_on_labelled_heads'], c['photos'])}, when the place of the head is given", met(m["C_calls_70_percent"])],
+        ["A and B", "better than every other method, each at its own limit, on the average of the two",
+         f"{pct(bal['second_step'])} against {pct(next_best[0])} for the next best", met(m["beats_every_other_method"])]]), "",
+        "**Precision** is the share of reported cases that are right. **Recall** is the share of real cases that are found."])
+
+
+def third_methods() -> str:
+    r = load("third_version.json")
+    if not r:
+        return "**Pending.**"
+    label = {"second_step": "**Third version, second step**", "detector_version_3": "Rival: detector retrained on the same pictures", "detector_version_2": "Second version",
              "colour_rule": "Colour rule (simple method)", "always_alert": "Always alert (simple method)", "never_alert": "Never alert (simple method)"}
-    a, b, c, m, lab = r["A"], r["B"], r["C"], r["marks"], r["labelling"]
-    of = lambda x, y: f"{x} of {y}" + (f" ({pct(x / y)})" if y else "")
-    rows = [[n, of(a[k]["found"], a[k]["cases"]), of(b[k]["wearers_called"], b[k]["helmet_wearers"]), of(b[k]["found"], b[k]["cases"]), a[k]["called_elsewhere"] + b[k]["called_elsewhere"],
-             "n/a" if m["balance"][k] is None else pct(m["balance"][k])] for k, n in label.items()]
-    s, v3, p = a["second_step"], r["version_3_with_its_limit_moved"], r["A_people_called_in_more_than_half_of_their_frames"]
-    lo, wo = r["A_found_range95_drawing_people"] or [None] * 2, r["B_wearers_called_range95_drawing_30_s"] or [None] * 2
-    who = {k: f"{v['author_looked_at']} in {k} ({v['author_named_wrong']} wrong)" for k, v in lab["author"].items()}
+    a, b, bal = r["A"], r["B"], r["marks"]["balance"]
     return "\n".join([
-        f"{lab['frames']['A']} frames from Malta (test A), {lab['frames']['B']} from Haringey film 35 (test B) and {lab['frames']['C']} photos of people with a cloth head covering "
-        f"(test C). The labels were drafted by AI assistants that had seen no model output and checked by a second AI pass. The author looked at heads without a hard hat: {', '.join(who.values())}.", "",
-        table(["Method", "A: heads without a hard hat found", "B: helmet wearers wrongly called", "B: heads without a hard hat found", "Calls on things that are not people", "Balance of A and B"], rows), "",
-        f"* A, at least 60% found: {of(s['found'], s['cases'])}, 95% range {pct(lo[0])} to {pct(lo[1])}, {verdict(m['A_finds_60_percent'])}. The cases are at least {s['people_without']} people; "
-        f"{p[0]} of {p[1]} were called in more than half of their frames.",
-        f"* A, at least 15 points more than the rival: {verdict(m['A_15_points_more_than_version_3'])}. With the rival's limit moved until it calls as many helmet wearers wrongly in B as the "
-        f"second step, it finds {of(v3['A']['found'], v3['A']['cases'])} in A.",
-        f"* B, at most 5% of helmet wearers wrongly called: {of(b['second_step']['wearers_called'], b['second_step']['helmet_wearers'])}, 95% range {pct(wo[0])} to {pct(wo[1])}, "
-        f"{verdict(m['B_at_most_5_percent_of_wearers'])}.",
-        f"* B, precision and recall for \"no hard hat\" at least 50%: {verdict(m['B_precision_and_recall_50_percent'])}.",
-        f"* C, at least 70% called \"no hard hat\": {of(c['second_step_on_labelled_heads'], c['photos'])}, {verdict(m['C_calls_70_percent'])}. The finder by itself sees "
-        f"{c['heads_the_finder_sees']} of these heads, and the second step calls {c['second_step_on_heads_of_the_finder']} of them. The second version calls {c['detector_version_2']}, the rival {c['detector_version_3']}.",
-        f"* Better than every other method on the balance of A and B: {verdict(m['beats_every_other_method'])}."])
+        table(["Method, at its own limit", "A: heads without a hard hat found", "B: heads without a hard hat found", "B: helmet wearers wrongly called", "Calls that fit no labelled person, A + B", "Balance"],
+              [[n, of(a[k]["found"], a[k]["cases"]), of(b[k]["found"], b[k]["cases"]), of(b[k]["wearers_called"], b[k]["helmet_wearers"]),
+                f"{a[k]['called_elsewhere']} + {b[k]['called_elsewhere']}", "n/a" if bal[k] is None else pct(bal[k])] for k, n in label.items()]), "",
+        "\"Balance\" is the average of the share found in A and the share of helmet wearers left alone in B."])
+
+
+def third_notes() -> str:
+    """What a reader should know before trusting the tables. Texts judged by eye come from data/error_review.json."""
+    r, dev = load("third_version.json"), load("headcheck_dev.json")
+    e = review_of_third_test(r)
+    if not (e and dev):
+        return "* **Pending.**"
+    a, b, c, moved, p = r["A"], r["B"], r["C"], r["version_3_with_its_limit_moved"], r["A_people_called_in_more_than_half_of_their_frames"]
+    s, w, ea, eb = a["second_step"], b["second_step"], e["A"], e["B"]
+    said, missed, ma, mb = s["found"] + s["wearers_called"] + s["called_elsewhere"], s["cases"] - s["found"], moved["A"], moved["B"]
+    balance = (ma["found"] / ma["cases"] + 1 - mb["wearers_called"] / mb["helmet_wearers"]) / 2
+    check = {t: json.loads((LABELS / f"author_check_3{t}.json").read_text(encoding="utf-8")) for t in "abc"}
+    wrong, unclear = sum(len(x["named_wrong"]) for x in check.values()), sorted({n for x in check.values() for n in x["named_unclear"]})
+    photos = len(json.loads((DATA / "frames_manifest_3c.json").read_text(encoding="utf-8"))["frames"])
+    cloth = a["colour_rule"]
+    return "\n".join([
+        f"* **No general win over the rival.** The rival's limit matters. At its lowest limit ({moved['limit']}) it finds {ma['found']} of {ma['cases']} in A, as many as the second step, and wrongly "
+        f"calls {mb['wearers_called']} of {mb['helmet_wearers']} helmet wearers in B. Its balance is then {100 * balance:.1f}%, above the second step's {100 * r['marks']['balance']['second_step']:.1f}%. "
+        f"But it finds only {mb['found']} of {mb['cases']} heads without a hard hat in B.",
+        f"* **B rests on two people.** {eb['cases_of_the_first_person']} of the {w['cases']} cases show one surveyor ({eb['found_of_the_first_person']} found), {eb['cases_of_the_second_person']} show another "
+        f"worker (both found). A man in the same shirt as the surveyor is in one training frame, which the rival also saw.",
+        f"* **Where A fails.** Of the {missed} misses {ea['missed_person_not_found']} are people and {ea['missed_head_not_found']} are heads that the detector did not find. {ea['missed_judged_a_hard_hat']} "
+        f"were wrongly judged to be hard hats, {ea['judged_a_hard_hat_on_light_baseball_caps']} of them on {ea['people_with_those_caps']} people in yellow or pale baseball caps. "
+        f"{p[0]} of the {p[1]} people were called in more than half of their frames.",
+        f"* **When it speaks up in A, it is mostly right:** {of(s['found'], said, 'calls')}. But {of(s['wearers_called'], s['helmet_wearers'], 'helmet wearers')} were wrongly called. These are only "
+        f"{ea['people_among_the_helmet_wearers']} people, and all {s['wearers_called']} calls concern one of them.",
+        f"* **Calls that fit no labelled person.** In A these are {ea['calls_that_fit_no_labelled_person']}. In B they are {eb['calls_that_fit_no_labelled_person']}.",
+        f"* **C gives the program the place of the head.** By itself the detector finds {c['heads_the_finder_sees']} of the {c['photos']} heads, and the second step calls "
+        f"{'all' if c['second_step_on_heads_of_the_finder'] == c['heads_the_finder_sees'] else c['second_step_on_heads_of_the_finder']} {c['heads_the_finder_sees']}. On the whole photo the second version calls "
+        f"{c['detector_version_2']} and the rival {c['detector_version_3']}.",
+        f"* **The colour rule,** which only looks for bright helmet colours, found more in A ({pct(cloth['found'] / cloth['cases'])}) but wrongly called {pct(b['colour_rule']['wearers_called'] / b['colour_rule']['helmet_wearers'])} of the helmet wearers in B.",
+        "* **Only single frames are tested.** On video the majority of the last 3 seconds decides. That vote has not been tested.",
+        f"* **Labels.** AI assistants that had seen no model output drafted them, and a second AI pass checked them. The author looked at sheets of heads without a hard hat "
+        f"({check['a']['heads']} in A, one per person; {check['b']['heads']} in B; {check['c']['heads']} in C), named {'none' if not wrong else wrong} wrong and could not judge number "
+        f"{', '.join(map(str, unclear))}, without saying on which sheet. So number {', '.join(map(str, unclear))} of A (one person, {e['number_49']['frames_in_A']} frames) and of C are both \"cannot tell\". "
+        f"Of the {photos} photos chosen for C one was left out because the person may not be an adult and one because of this check; {c['photos']} were scored.",
+        f"* The limit of the second step, {r['limit_of_the_second_step']:.2f}, was set on the six training films. The tests were scored once."])
 
 
 def headcheck_speed() -> str:
@@ -267,70 +369,98 @@ def tests() -> str:
     return f"{r['caught']} of {r['planted']} deliberate mistakes planted in the code were caught by the tests (`results/mutation_check.json`)."
 
 
-K = "missing_helmet_per_person"
+def early() -> str:
+    """The first and the second version in one table; the full tables are in docs/results.md."""
+    one, a, b, v, u = (load(n) for n in ("site_frames.json", "site_frames_2_v1.json", "site_frames_2_v2.json", "validation.json", "unclear_heads.json"))
+    e = review_of_second_test(b["scores"]["all"][K]) if b else None
+    if not (one and a and e and v and u):
+        return "**Pending.**"
+    s, a, b, first = one["scores"]["all"], a["scores"]["all"], b["scores"]["all"], by_eye()
+    n, box = lambda d: f"{d['right']} / {d['wrong']} / {d['missed']}", s["boxes"]["helmet"]
+    m, x, pub, f, g, r = s[K], b[K], v["classes"]["no_helmet"], first["false_no_helmet"], first["missed_no_helmet"], e["independent_review"]
+    return "\n".join([
+        table(["Heads without a helmet: right / wrong / missed", f"First test, {m['missing']} cases", f"Second test, {x['missing']} cases"], [
+            ["First version, public pictures only", n(m), n(a[K])],
+            ["Second version, plus the 100 frames of the first test", "trained on these frames", n(x)],
+            ["Colour rule (simple method)", n(s["simple_colour_rule"]), n(b["simple_colour_rule"])],
+            ["Never alert (simple method)", n(s["simple_never_alert"]), n(b["simple_never_alert"])]]), "",
+        f"* **First version: missed.** For \"no helmet\" it had a precision of {pct(pub['precision'])} and a recall of {pct(pub['recall'])} on public pictures, but {pct(m['precision'])} and {pct(m['recall'])} on the "
+        f"site films. The marks were 50% each. {f['black_or_dark_hard_hat']} of the {f['total']} false calls are black or dark hard hats taken for hair. "
+        f"{g['dark_blue_cloth_head_covering_of_one_person_taken_for_a_helmet']} of the {g['total']} misses are one man whose dark blue cloth head covering was taken for a helmet.",
+        f"* **Second version: fewer false calls, not better at finding people.** It said \"no helmet\" only {u['second_test_second_version']['called_no_helmet_in_total']} times in 100 frames. Its one correct call is a "
+        f"passer-by on the road; of the {r['cases_on_the_site']} cases on the site it found {'none' if not r['right_calls_on_the_site']['second_version'] else r['right_calls_on_the_site']['second_version']}. "
+        f"{x['missing']} cases are fewer than the 20 asked for, so there is no verdict.",
+        f"* **Boxes around helmets,** marks 80% precision and 60% recall. First test: {pct(box['precision'])}, {'met' if box['precision'] >= .8 else '**missed**'}, and {pct(box['recall'])}, "
+        f"{'met' if box['recall'] >= .6 else '**missed**'}. Second test: " + ("both versions met both marks." if all(z["boxes"]["helmet"]["precision"] >= .8 and z["boxes"]["helmet"]["recall"] >= .6 for z in (a, b))
+                                                                                else "see the full results."),
+        "* The author looked at all of these heads without a helmet and named none wrong. All labels were drafted by an AI assistant and checked by a second AI pass."])
 
 
-def intro() -> str:
-    one, a, b, r = load("site_frames.json"), load("site_frames_2_v1.json"), load("site_frames_2_v2.json"), None
-    if one and a and b:
-        one, a, b = (x["scores"]["all"][K] for x in (one, a, b))
-        r = review_of_second_test(b)
-    if not r:
-        return "**Pending.** The accuracy on real site video is not measured yet."
-    site = r["independent_review"]
-    return (f"Trained on public pictures only, the first version found {one['right']} of {one['missing']} such cases on real site video and raised "
-            f"{one['wrong']} false ones, mostly because it took black hard hats for hair. After 100 labelled frames of the same site were added to the "
-            f"training, the second version raised {b['wrong']} false calls on 100 new frames instead of {a['wrong']}, but it hardly ever says \"no helmet\" "
-            f"any more: it found {b['right']} of {b['missing']} cases, a passer-by on the road, and {site['right_calls_on_the_site']['second_version']} of the "
-            f"{site['cases_on_the_site']} on the site.")
+def other() -> str:
+    """Everything that was measured besides accuracy, one line each."""
+    d, al, h, t, m = (load(n) for n in ("stream_drops.json", "alerts.json", "headcheck_speed.json", "training.json", "mutation_check.json"))
+    if not (d and al and h and t and m):
+        return "* **Pending.**"
+    slow = max(x["seconds_to_recover"] for x in d["drops"].values())
+    n = {k: sum(f[k]["helmet"] for f in al["films"].values()) for k in ("every_frame", "timer", "tracked")}
+    fast = min(h["runs"].items(), key=lambda x: x[1]["median_ms"])
+    cpu = h["runs"]["onnxruntime on the processor"]["median_ms"]
+    return "\n".join([
+        f"* **Stream drops.** The stream was broken in {len(d['drops'])} ways, once each. The program recovered every time, at the latest {slow} seconds after the stream was back (mark: {d['pass_mark_s']:.0f} seconds)." if d["passed"] else
+        f"* **Stream drops.** Not every one of the {len(d['drops'])} forced drops was recovered in time.",
+        f"* **Fewer repeats.** On three films of the first site the first version gave {n['every_frame']:,} \"no helmet\" alarms frame by frame, {n['timer']} with a 10-second timer and {n['tracked']} with tracking "
+        "and 3 seconds in a row (mark: at most a tenth of the first number). This counts alerts, not how many are right.",
+        f"* **Speed of the second step.** {cpu:.0f} ms per head on the processor and {fast[1]['median_ms']:.0f} ms on the built-in graphics of one laptop. " +
+        ("The speed of the detector is in the full results." if load("speed.json") else "The speed of the detector itself is **not measured yet**."),
+        f"* **Tests.** {m['caught']} of {m['planted']} mistakes planted in the code on purpose were caught."])
 
 
 def state() -> str:
-    t, one = load("training.json"), load("site_frames.json")
-    if not (t and one):
+    one, b, r = load("site_frames.json"), load("site_frames_2_v2.json"), load("third_version.json")
+    if not (one and b):
         return "**Pending.**"
-    heads = [json.loads((LABELS / f"author_check{x}.json").read_text(encoding="utf-8"))["heads"] for x in ("", "_2")]
-    frames = 2 * one["labelling"]["frames"]
+    m, x = one["scores"]["all"][K], b["scores"]["all"][K]
+    first = "both marks **missed**" if m["precision"] < .5 and m["recall"] < .5 else "see below"
     return table(["Part", "State"], [
-        ["Reading the stream, reconnecting, tracking, rule, event page, CSV record", "works, tested"],
-        ["First version, trained on 800 public pictures",
-         f"done: {t['epochs']} epochs in {t['minutes_in_epochs']:.0f} minutes, epoch {t['best_epoch']} kept (`results/training.json`)"],
-        ["Second version, with 100 labelled frames of the site", "done: 40 more epochs, last epoch used"],
-        [f"{frames} test frames from real site video", "labels drafted by an AI assistant and checked by a second AI pass; the author looked only at the "
-         f"\"no helmet\" heads ({heads[0]} and {heads[1]})"],
-        ["Accuracy on real site video", "first version: **pass mark missed**. Second version: too few cases for a verdict; close to never alerting"],
-        ["Third version, a second look at every head", "built and tested, see below" if load("third_version.json") else
-         "built and trained; the figures so far are from its own development. **The three tests are drawn but not scored**"],
-        ["Alert counts on the full films", "measured with the first version"],
-        ["Speed of the detector", "measured" if load("speed.json") else "**pending**, needs an idle computer"]])
+        ["Reading the stream, reconnecting, tracking, event page, CSV record", "works, tested"],
+        ["First version: trained on public pictures", f"found {m['right']} of {m['missing']} heads without a helmet, with {m['wrong']} false calls: {first}"],
+        ["Second version: plus 100 labelled frames of the site", f"{x['wrong']} false calls, but found {x['right']} of {x['missing']}: too few cases for a verdict, close to never alerting"],
+        ["Third version: a second look at every head", f"tested once: {third_verdict(r)}; **the two on the Malta films missed**" if r and not (
+            r["marks"]["A_finds_60_percent"] or r["marks"]["A_15_points_more_than_version_3"]) else f"tested once: {third_verdict(r)}" if r else
+         "built and trained. **Its three tests are not scored yet**"],
+        ["Vote over 3 seconds on video", "built, **not tested**"],
+        ["Speed of the detector", "measured" if load("speed.json") else "**not measured yet**"]])
 
 
 def photos() -> str:
     review = json.loads((DATA / "openimages_review.json").read_text(encoding="utf-8"))
     drawn = json.loads((DATA / "openimages_drawn.json").read_text(encoding="utf-8"))["pictures"]
     used = json.loads((DATA / "rival_pictures.json").read_text(encoding="utf-8"))["open_images_pictures"]
-    c = json.loads((DATA / "frames_manifest_3c.json").read_text(encoding="utf-8"))["frames"]
-    return (f"- **Photos for the third version:** {used} pictures from [Open Images V7](https://storage.googleapis.com/openimages/web/index.html), by Flickr users, listed as "
-            f"CC BY 2.0. {len(drawn):,} were drawn at random by their checked labels (hard hat, turban, bandana, cap, knit cap); not all of them still exist. The detector found "
+    c, r = json.loads((DATA / "frames_manifest_3c.json").read_text(encoding="utf-8"))["frames"], load("third_version.json")
+    return (f"- **Public photos, for training the third version:** {used} pictures from [Open Images V7](https://storage.googleapis.com/openimages/web/index.html) by Flickr users, listed as "
+            f"CC BY 2.0. {len(drawn):,} were drawn at random by their checked labels (hard hat, turban, bandana, baseball cap, knit cap, beanie); not all of them still exist. The detector found "
             f"{review['heads']:,} heads in them. An AI assistant looked at every one and removed {len(review['removed']):,}, among them everybody who might be under 18.\n"
-            f"- **Test C:** {len(c)} photos of {len(c)} adults with a cloth head covering, from Wikimedia Commons, by {len({r['uploader'] for r in c})} uploaders.")
+            f"- **Public photos, for test C:** {len(c)} photos of people with a cloth head covering, by {len({x['uploader'] for x in c})} uploaders on Wikimedia Commons, each under a free licence" +
+            (f"; {r['C']['photos']} were scored." if r else "."))
 
 
 def left_out() -> str:
-    u, one, a, b = (load(n) for n in ("unclear_heads.json", "site_frames.json", "site_frames_2_v1.json", "site_frames_2_v2.json"))
-    if not (u and one and a and b):
+    u, one, a, b, r = (load(n) for n in ("unclear_heads.json", "site_frames.json", "site_frames_2_v1.json", "site_frames_2_v2.json", "third_version.json"))
+    e = review_of_third_test(r)
+    if not (u and one and a and b and e):
         return "- **Pending.**"
-    p, q = u["first_test_first_version"], u["second_test_first_version"]
-    total = lambda x: x["people_judged"] + x["people_with_unclear_head"]
-    seen = lambda r, g: pct(r["scores"][g]["boxes"]["Person"]["recall"])
+    p, q, x, y = u["first_test_first_version"], u["second_test_first_version"], e["A"], e["B"]
+    total = lambda z: z["people_judged"] + z["people_with_unclear_head"]
+    seen = lambda z, g: pct(z["scores"][g]["boxes"]["Person"]["recall"])
     every, tall = "drawn_from_all_seconds", "drawn_with_person_detector"
-    return (f"- People whose head could not be judged are left out: {p['people_with_unclear_head']} of {total(p)} in the first test, "
-            f"{q['people_with_unclear_head']} of {total(q)} in the second. The first version called {p['called_no_helmet_with_unclear_head']} of them \"no helmet\" "
-            "in the first test. Nobody knows how many of those calls were right. Apart from the \"no helmet\" heads, no person checked the labels, so recall may "
-            "look too high.\n"
-            "- Most frames of both tests were drawn from seconds in which a stock person detector saw somebody. That can make recall look better than it is. "
-            f"Share of people found in those frames and in the 20 or so drawn without it: first test {seen(one, tall)} and {seen(one, every)}; second test "
-            f"{seen(a, tall)} and {seen(a, every)} (first version), {seen(b, tall)} and {seen(b, every)} (second version).")
+    return (f"- **People whose head could not be judged are left out:** {p['people_with_unclear_head']} of {total(p)} in the first test, {q['people_with_unclear_head']} of {total(q)} in the second, "
+            f"{x['people_with_unclear_head']} of {x['people_labelled']} in test A and {y['people_with_unclear_head']} of {y['people_labelled']} in test B. The first version called "
+            f"{p['called_no_helmet_with_unclear_head']} of them \"no helmet\" in the first test; the second step called {x['called_with_unclear_head']} in A and {y['called_with_unclear_head']} in B. "
+            "Nobody knows how many of those calls were right.\n"
+            "- **Only heads without a hard hat were checked by a person.** All other labels rest on AI assistants alone, so recall may look too high.\n"
+            "- **How frames were drawn.** Most frames of the first two tests come from seconds in which a stock person detector saw somebody. That can make recall look better than it is. "
+            f"Share of people found in those frames and in the 20 or so drawn without it: first test {seen(one, tall)} and {seen(one, every)}; second test {seen(b, tall)} and {seen(b, every)} "
+            "(second version). The frames of A and B were drawn without any detector.")
 
 
 def to_fetch() -> str:
@@ -342,22 +472,26 @@ def to_fetch() -> str:
 
 
 def zh() -> str:
-    one, a, b, u = (load(n) for n in ("site_frames.json", "site_frames_2_v1.json", "site_frames_2_v2.json", "unclear_heads.json"))
-    if not (one and a and b and u):
+    one, y, z, u, r = (load(n) for n in ("site_frames.json", "site_frames_2_v1.json", "site_frames_2_v2.json", "unclear_heads.json", "third_version.json"))
+    e = review_of_third_test(r)
+    if not (one and y and z and u and e):
         return "**Pending.**"
-    x, y, z = (r["scores"]["all"][K] for r in (one, a, b))
-    n = u["second_test_second_version"]["called_no_helmet_in_total"]
+    x, y, z = (k["scores"]["all"][K] for k in (one, y, z))
+    a, b = r["A"]["second_step"], r["B"]["second_step"]
+    lead = 100 * (a["found"] - r["A"]["detector_version_3"]["found"]) / a["cases"]
     return "\n".join([
-        "1. 这个程序看工地摄像头的视频流，发现有人几秒钟都没戴安全帽或没穿反光衣，就记一条，附时间和打了码的截图，由人来确认。",
-        "2. 断线重连、跟踪、报警规则、网页、导出记录都已做好并测过。模型训练了两版：第一版只用公开图片，第二版加了同一工地的 100 张画面。"
-        "第三版让检测模型只负责找头，另一个小模型判断是不是安全帽；" + ("三组新测试的结果见上文。" if load("third_version.json") else "三组新测试的画面已抽好，还没打分。"),
-        f"3. 两次测试各 100 张，标注由 AI 起草、另一遍 AI 复查，作者只看了所有“没戴安全帽”的头（{one['labelling']['author_looked_at']} 个和 {b['labelling']['author_looked_at']} 个）。",
-        f"4. 第一次测试“没戴帽”准确率 {pct(x['precision'])}、找出率 {pct(x['recall'])}，没达标。第二次测试误报从 {y['wrong']} 次降到 {z['wrong']} 次，"
-        f"但第二版 100 张里只说过 {n} 次“没戴帽”，{z['missing']} 例里两版都只找到 {z['right']} 例，还不能用来找没戴帽的人。",
-        "5. 训练图来自 Construction-PPE（CC BY 4.0，部分是生成的图），第三版另加 Open Images 的照片（CC BY 2.0）；视频来自 Wikimedia Commons（作者 Acabashi 和 Frank Vincentz，CC BY-SA）。"])
+        "1. 这个程序看工地摄像头的视频流，发现有人没戴安全帽或没穿反光衣，就记一条，附时间和打了码的截图，由人来确认。它还不能放心用来找没戴帽的人。",
+        f"2. 第一版只用公开图片训练：在真实工地画面上，报出来的只有 {pct(x['precision'])} 是对的，该找的只找到 {pct(x['recall'])}，两条线都没到。第二版加了同一工地的 100 张画面：误报从 {y['wrong']} 次降到 {z['wrong']} 次，"
+        f"但 {z['missing']} 例里只找到 {z['right']} 例。",
+        "3. 第三版让检测模型只负责找头，另一个小模型判断是不是安全帽。"
+        f"马耳他影片里 {a['cases']} 个没戴安全帽的头找到 {a['found']} 个（{pct(a['found'] / a['cases'])}），没到事先定的 60%；比重新训练的检测模型高 {lead:.0f} 个百分点，也没到 15 个。"
+        f"原工地的新画面里，{b['helmet_wearers']} 个戴帽的错报 {b['wearers_called']} 个，{b['cases']} 个没戴的找到 {b['found']} 个，但其中 {e['B']['cases_of_the_first_person']} 个是同一个人。",
+        "4. 标注由 AI 起草、另一遍 AI 复查，作者只看了没戴安全帽的头。测的是单张画面，视频上“3 秒内多数决定”这一步还没测过。",
+        "5. 训练图来自 Construction-PPE（CC BY 4.0，部分是生成的图）和 Open Images（CC BY 2.0），视频来自 Wikimedia Commons（作者 Acabashi 和 Frank Vincentz，CC BY-SA）。图片、视频和训练好的模型都不在仓库里。"])
 
 
-BLOCKS = {f.__name__: f for f in (intro, state, photos, left_out, to_fetch, zh, validation, site_frames, second_test, third, headcheck_speed, alerts, drops, speed, training, videos, tests)}
+BLOCKS = {f.__name__: f for f in (intro, state, third_marks, third_methods, third_notes, early, other, photos, left_out, zh, to_fetch, videos,
+                                  validation, site_frames, second_test, third_development, headcheck_speed, alerts, drops, speed, training, tests)}
 
 
 def render(text: str) -> str:
@@ -365,12 +499,14 @@ def render(text: str) -> str:
 
 
 def main() -> None:
-    p = ROOT / "README.md"
-    old = p.read_text(encoding="utf-8")
-    new = render(old)
-    if "--check" in sys.argv:
-        raise SystemExit(0 if new == old else "README.md does not match results/; run python -m tools.update_readme")
-    p.write_text(new, encoding="utf-8", newline="\n")
+    for name in PAGES:
+        p = ROOT / name
+        old = p.read_text(encoding="utf-8")
+        new = render(old)
+        if "--check" not in sys.argv:
+            p.write_text(new, encoding="utf-8", newline="\n")
+        elif new != old:
+            raise SystemExit(f"{name} does not match results/; run python -m tools.update_readme")
 
 
 if __name__ == "__main__":
