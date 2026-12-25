@@ -32,7 +32,7 @@ MUTATIONS = [
     ("sitecam/associate.py", "        if d < best_d:", "        if best is None:", "first person wins instead of the nearest", "associate"),
     ("sitecam/associate.py", "    if w >= 0.8 * h:", "    if False:", "bent-over people not handled", "associate"),
     ("sitecam/scoring.py", '    for j, g in enumerate(gt):\n        if not g["scored"] or g[part] == UNKNOWN:', '    for j, g in enumerate(gt):\n        if not g["scored"]:', "people with an unclear head are scored", "associate"),
-    ("sitecam/scoring.py", 'out["missed"] += not flagged and g[part] == MISSING', 'out["missed"] += j in said and not flagged and g[part] == MISSING', "people never found are not counted as missed", "associate"),
+    ("sitecam/scoring.py", '"missed": len(missing) - right', '"missed": sum(c["found"] and not c["flagged"] for c in missing)', "people never found are not counted as missed", "associate"),
     ("sitecam/scoring.py", 'elif states[i][part] == MISSING and not any', 'elif False and not any', "flags on things that are not people are forgotten", "associate"),
     ("sitecam/scoring.py", 'enough_cases=t["missing"] >= MIN_CASES', "enough_cases=True", "percentages from too few cases", "associate"),
     ("sitecam/scoring.py", "groups[b].append(t)", "groups[len(groups)].append(t)", "neighbouring frames treated as independent", "associate"),

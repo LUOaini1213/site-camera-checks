@@ -28,6 +28,8 @@ def check(label: dict) -> dict:
         boxes.append({"id": int(b["id"]), "cls": b["cls"], "box": [x1, y1, x2, y2], "person": b.get("person")})
         if b["cls"] == "person":
             people.add(int(b["id"]))
+            if b.get("who") is not None:            # number of this person over all frames, only in the tests that count people
+                boxes[-1]["who"] = int(b["who"])
     if len({b["id"] for b in boxes}) != len(boxes):
         raise LabelError("two boxes have the same id")
     for part in (HEAD, BODY):

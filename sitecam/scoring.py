@@ -21,7 +21,7 @@ def people_of(label: dict) -> list[dict]:
     out = []
     for p in (b for b in label["boxes"] if b["cls"] == "person"):
         mine = [b["cls"] for b in label["boxes"] if b["person"] == p["id"]]
-        out.append({"box": p["box"], "scored": height(p["box"]) >= MIN_PERSON_PX,
+        out.append({"box": p["box"], "who": p.get("who"), "scored": height(p["box"]) >= MIN_PERSON_PX,
                     "helmet": next((STATE[c] for c in mine if c in ("helmet", "no_helmet")), UNKNOWN),
                     "vest": next((STATE[c] for c in mine if c in ("vest", "no_vest")), UNKNOWN)})
     return out
@@ -31,17 +31,16 @@ def ignore_areas(label: dict) -> list[list[float]]:
     return [b["box"] for b in label["boxes"] if b["cls"] == "ignore"]
 
 
-def person_table(label: dict, people: Detections, states: list[dict[str, str]], part: str) -> dict[str, int]:
-    """Right, wrong and missed "missing <part>" calls in one frame; wearers_called is the part of the wrong calls that is
-    about a labelled person who wears the item (the rest is about things that are not people).
+def person_calls(label: dict, people: Detections, states: list[dict[str, str]], part: str) -> tuple[list[dict], int]:
+    """What the system says about every labelled person whose head (or chest) could be judged, and the number of "missing"
+    calls about things that are not labelled people.
 
     people: predicted person boxes (already above the score limit); states: what the system says about each.
     """
     gt, areas = people_of(label), ignore_areas(label)
     big = [i for i, b in enumerate(people.boxes) if height(b) >= MIN_PERSON_PX]
     ious = iou_matrix(people.boxes, [g["box"] for g in gt])
-    said, taken = {}, set()
-    out = {"right": 0, "wrong": 0, "missed": 0, "people": 0, "missing": 0, "wearers_called": 0}
+    said, taken, elsewhere, out = {}, set(), 0, []
     for i in sorted(big, key=lambda i: -people.scores[i]):
         free = [j for j in range(len(gt)) if j not in taken and ious[i, j] >= IOU_BIG]
         if free:
@@ -49,18 +48,22 @@ def person_table(label: dict, people: Detections, states: list[dict[str, str]], 
             taken.add(j)
             said[j] = states[i][part]
         elif states[i][part] == MISSING and not any(inside(centre(people.boxes[i]), a) for a in areas):
-            out["wrong"] += 1
+            elsewhere += 1
     for j, g in enumerate(gt):
         if not g["scored"] or g[part] == UNKNOWN:
             continue
-        flagged = said.get(j) == MISSING
-        out["people"] += 1
-        out["missing"] += g[part] == MISSING
-        out["right"] += flagged and g[part] == MISSING
-        out["wrong"] += flagged and g[part] == OK
-        out["wearers_called"] += flagged and g[part] == OK
-        out["missed"] += not flagged and g[part] == MISSING
-    return out
+        out.append({"who": g["who"], "missing": g[part] == MISSING, "flagged": said.get(j) == MISSING, "found": j in said})
+    return out, elsewhere
+
+
+def person_table(label: dict, people: Detections, states: list[dict[str, str]], part: str) -> dict[str, int]:
+    """Right, wrong and missed "missing <part>" calls in one frame; wearers_called is the part of the wrong calls that is
+    about a labelled person who wears the item (the rest is about things that are not people)."""
+    calls, elsewhere = person_calls(label, people, states, part)
+    missing, worn = [c for c in calls if c["missing"]], [c for c in calls if not c["missing"]]
+    right, called = sum(c["flagged"] for c in missing), sum(c["flagged"] for c in worn)
+    return {"right": right, "wrong": called + elsewhere, "missed": len(missing) - right, "people": len(calls), "missing": len(missing),
+            "wearers_called": called}
 
 
 def box_matches(label: dict, det: Detections, person_limit: float = 0.0) -> dict[str, Matched]:

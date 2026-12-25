@@ -9,6 +9,8 @@
 All coordinates are pixels of the 1920 x 1080 frame. A draft is {"unusable": false, "people": [{"box": [x1,y1,x2,y2],
 "head": "helmet" | "no_helmet" | null, "head_box": [...] | null, "body": "vest" | "no_vest" | null, "body_box": [...] | null}],
 "ignore": [[x1,y1,x2,y2]]}. null means "cannot tell". The tested model is never loaded here.
+In the Malta frames (test A) every person also gets "who": a number for the same person in all frames of both films, going by clothing,
+build and place; the same number when in doubt. In the photos of test C only the main person is drawn.
 """
 from __future__ import annotations
 
@@ -34,7 +36,7 @@ def font(size: int):
 
 
 def store() -> LabelStore:
-    rows = [r for k in (1, 2) if (DATA / f"frames_manifest{tag(k)}.json").exists() for r in manifest(k)]
+    rows = [r for k in (1, 2, "3a", "3b", "3c") if (DATA / f"frames_manifest{tag(k)}.json").exists() for r in manifest(k)]
     return LabelStore(DRAFTS, rows)
 
 
@@ -100,6 +102,8 @@ def to_label(draft: dict) -> dict:
 
     for p in draft.get("people", []):
         owner = add("person", p["box"])
+        if p.get("who") is not None:
+            boxes[-1]["who"] = int(p["who"])
         for part in ("head", "body"):
             if p.get(part):
                 if not p.get(f"{part}_box"):

@@ -2,6 +2,7 @@
 
     python -m tools.check_sheet          # var/draft/check_sheet.jpg and data/labels/check_sheet.json (number -> frame and box)
     python -m tools.check_sheet 2        # the same for the second test: check_sheet_2
+    python -m tools.check_sheet 3a       # test A: one picture (the largest head) of every person without a hard hat; also 3b and 3c
 """
 from __future__ import annotations
 
@@ -18,13 +19,28 @@ from tools.draft_labels import DRAFTS, font
 COLUMNS, TILE, GAP = 5, 300, 8
 
 
+def largest_per_person(found: list[dict]) -> list[dict]:
+    """One head for every person number, the tallest; a head without a number stays."""
+    best = {}
+    for i, h in enumerate(found):
+        key = h.get("who", f"head {i}")
+        if key not in best or h["box"][3] - h["box"][1] > best[key]["box"][3] - best[key]["box"][1]:
+            best[key] = h
+    return list(best.values())
+
+
 def main() -> None:
-    k = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+    k = sys.argv[1] if len(sys.argv) > 1 else 1
+    k = int(k) if str(k).isdigit() else k
     store, found = LabelStore(DRAFTS, manifest(k)), []
     for f in store.active():
         label = store.load(f["name"])
         if not label["unusable"]:
-            found += [{"frame": f["name"], "id": b["id"], "box": b["box"]} for b in label["boxes"] if b["cls"] == "no_helmet"]
+            who = {b["id"]: b.get("who") for b in label["boxes"]}
+            found += [{"frame": f["name"], "id": b["id"], "box": b["box"]} | ({"who": who[b["person"]]} if who.get(b["person"]) is not None else {})
+                      for b in label["boxes"] if b["cls"] == "no_helmet"]
+    if k == "3a":
+        found = largest_per_person(found)
     lines = -(-len(found) // COLUMNS)
     sheet = Image.new("RGB", (COLUMNS * (TILE + GAP) + GAP, lines * (TILE + GAP) + GAP), "white")
     for i, h in enumerate(found):
