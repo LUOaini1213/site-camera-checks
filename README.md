@@ -191,6 +191,10 @@ python -m sitecam.run                  # or: only the events already recorded, n
 ## Limits
 
 - Not a safety system. It can miss people, and it only looks for two things.
+- "No helmet" does not mean "breaks a rule". Most of the people without a helmet in these films wear a cloth head covering.
+  In Great Britain, turban-wearing Sikhs are [exempt from the duty to wear head protection at work](https://www.hse.gov.uk/contact/faqs/sikhs-head-protection.htm).
+  The program cannot tell who is exempt and must not guess. This is one more reason why a person decides on every alert.
+- The "no helmet" cases come from a handful of people who appear in many frames, so they say little about people in general.
 - Three films, one site, daylight, one country. A fixed wide-angle camera would show people much smaller.
 - The films cut and fade between scenes. Each cut ends every track, which a real fixed camera would not do.
 - People under 80 px in a 1080p picture are not judged. Gloves, boots and goggles are not judged on video.
