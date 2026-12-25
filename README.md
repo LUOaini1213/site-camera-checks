@@ -102,6 +102,15 @@ Boxes per class:
 * What went wrong: 16 of the 29 false calls are black or dark hard hats taken for hair. 8 of the 18 missed cases are one person whose dark blue cloth head covering was taken for a helmet.
 <!-- /auto -->
 
+### Does it help to label some pictures of your own site first?
+
+The 100 frames above were cut into windows and used to train on, together with the public pictures. The result was tested
+on 100 frames from three other films of the same site ([`docs/design.md`](docs/design.md), "Second version of the detector").
+
+<!-- auto:second_test -->
+**Pending.** The second version is not trained or not scored yet.
+<!-- /auto -->
+
 ### Alerts on the full films: frame by frame, with a timer, with tracking
 
 <!-- auto:alerts -->

@@ -87,6 +87,33 @@ def site_frames() -> str:
     return "\n".join(out)
 
 
+def second_test() -> str:
+    """Both versions of the detector on the same 100 new frames. Which numbers are shown was fixed before scoring."""
+    old, new, public = load("site_frames_2_v1.json"), load("site_frames_2_v2.json"), load("validation_2.json")
+    if not (old and new and public):
+        return "**Pending.** The second version is not trained or not scored yet."
+    a, b, lab = old["scores"]["all"], new["scores"]["all"], new["labelling"]
+    k = "missing_helmet_per_person"
+    out = [f"{lab['frames']} new frames, labelled in the same way. The author looked at all {lab['author_looked_at']} \"no helmet\" cases and found "
+           f"{lab['author_named_wrong']} wrong.", "",
+           table(["People without a helmet", "People judged", "Really without", "Right", "Wrong", "Missed"],
+                 [[n, *(s[c] for c in ("people", "missing", "right", "wrong", "missed"))] for n, s in
+                  (("First version, public pictures only", a[k]), ("Second version, with 100 frames of this site", b[k]),
+                   ("Colour rule (simple method)", b["simple_colour_rule"]))]), "",
+           table(["Boxes", "Labelled", "First: precision", "First: recall", "Second: precision", "Second: recall"],
+                 [[n, a["boxes"][n]["labelled"], *rate_cells(a["boxes"][n]), *rate_cells(b["boxes"][n])] for n in a["boxes"]]), ""]
+    if not b[k]["enough_cases"]:
+        out.append(f"* There are only {b[k]['missing']} people without a helmet in these frames, fewer than the 20 asked for in advance. So the "
+                   "pass mark for \"no helmet\" gets no verdict, and the table gives counts only.")
+    h = b["boxes"]["helmet"]
+    out.append(f"* \"Helmet\" boxes of the second version, precision at least 80% and recall at least 60%: {pct(h['precision'])}, "
+               f"{verdict(h['precision'] >= .8)}, and {pct(h['recall'])}, {verdict(h['recall'] >= .6)}.")
+    v = load("validation.json")
+    out.append(f"* On the 200 public pictures, AP50 went from {v['classes']['helmet']['ap50']:.2f} to {public['classes']['helmet']['ap50']:.2f} for helmet and from "
+               f"{v['classes']['no_helmet']['ap50']:.2f} to {public['classes']['no_helmet']['ap50']:.2f} for no_helmet.")
+    return "\n".join(out)
+
+
 def alerts() -> str:
     r = load("alerts.json")
     if not r or len(r["films"]) < len(FILMS):
@@ -143,7 +170,7 @@ def tests() -> str:
     return f"{r['caught']} of {r['planted']} deliberate mistakes planted in the code were caught by the tests (`results/mutation_check.json`)."
 
 
-BLOCKS = {f.__name__: f for f in (validation, site_frames, alerts, drops, speed, training, videos, tests)}
+BLOCKS = {f.__name__: f for f in (validation, site_frames, second_test, alerts, drops, speed, training, videos, tests)}
 
 
 def render(text: str) -> str:
