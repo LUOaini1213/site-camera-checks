@@ -14,7 +14,7 @@ def test_readme_numbers_come_from_results():
 
 def test_missing_results_read_pending(tmp_path, monkeypatch):
     monkeypatch.setattr(update_readme, "RESULTS", tmp_path)
-    for block in ("validation", "site_frames", "second_test", "alerts", "drops", "speed", "training", "tests"):
+    for block in ("validation", "site_frames", "second_test", "alerts", "drops", "speed", "training", "tests", "intro", "state", "left_out", "zh"):
         assert "**Pending.**" in update_readme.BLOCKS[block]()
 
 
@@ -43,3 +43,13 @@ def test_drop_result_is_consistent():
     assert r["passed"] == all(d["recovered"] and d["seconds_to_recover"] <= r["pass_mark_s"] for d in r["drops"].values())
     for d in r["drops"].values():
         assert d["seconds_without_picture"] > d["seconds_to_recover"]
+
+
+def test_what_was_judged_by_eye_is_only_shown_for_the_counts_it_was_written_for():
+    now = json.loads((RESULTS / "site_frames_2_v2.json").read_text(encoding="utf-8"))["scores"]["all"]["missing_helmet_per_person"]
+    assert update_readme.review_of_second_test(now)
+    assert update_readme.review_of_second_test(now | {"missed": now["missed"] + 1}) is None
+
+
+def test_hand_drawn_or_hand_labelled_is_not_claimed():
+    assert "hand-labelled" not in (ROOT / "README.md").read_text(encoding="utf-8").lower()

@@ -59,6 +59,7 @@ MUTATIONS = [
     ("sitecam/api.py", 'if request.method != "GET" and origin and origin !=', "if False and origin !=", "foreign pages may post decisions", "events"),
     ("sitecam/label_store.py", "        if len(owners) != len(set(owners)):", "        if False:", "one person with helmet and no helmet", "labels"),
     ("sitecam/label_store.py", 'if lab["done"] and not lab["unusable"]', 'if lab["done"] or lab["boxes"]', "unfinished frames are scored", "labels"),
+    ("tools/unclear_heads.py", 'b["id"] not in judged', 'b["id"] in judged', "clear heads counted as unclear ones", "associate"),
     ("sitecam/baseline.py", "(hue < 35) | (hue > 90)", "(hue >= 0)", "green leaves pass as helmets", "tools"),
 ]
 

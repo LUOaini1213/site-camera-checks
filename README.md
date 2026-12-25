@@ -2,21 +2,26 @@
 
 This program watches a building-site camera stream and points out people who seem to have no helmet or high-visibility
 vest, with a time and a face-blurred picture, so that a person can confirm or reject each case. **It is not
-ready to find people without a helmet.** Trained on public pictures only, most of its "no helmet" calls on real site video were
-wrong, because it took black hard hats for hair. After 100 labelled frames of the same site were added, the false calls on
-new frames fell from 14 to 0 and it recognised more helmets and vests, but it still took cloth head coverings for helmets.
-The test videos are edited films shot from outside the site with a zoom camera,
-not fixed site cameras, and most people in them wear a helmet.
+ready to find people without a helmet.**
 
+<!-- auto:intro -->
+Trained on public pictures only, the first version found 12 of 30 such cases on real site video and raised 29 false ones, mostly because it took black hard hats for hair. After 100 labelled frames of the same site were added to the training, the second version raised 0 false calls on 100 new frames instead of 14, but it hardly ever says "no helmet" any more: it found 1 of 11 cases, a passer-by on the road, and 0 of the 10 on the site.
+<!-- /auto -->
+
+The test videos are edited films shot from outside the site with a zoom camera, not fixed site cameras, and most people in
+them wear a helmet.
+
+<!-- auto:state -->
 | Part | State |
 |---|---|
 | Reading the stream, reconnecting, tracking, rule, event page, CSV record | works, tested |
-| Training on 800 public pictures | done: 100 epochs in 76 minutes, epoch 85 kept (`results/training.json`) |
-| Second training with 100 labelled frames of the site | done: 40 epochs, last epoch used |
-| 100 test frames from real site video | labels drafted by an AI assistant, checked by a second AI pass; the author checked the 30 "no helmet" cases |
-| Accuracy on real site video | first version: **pass mark missed**. Second version: fewer false calls, still misses most cases |
-| Alert counts on the full films | measured |
+| First version, trained on 800 public pictures | done: 100 epochs in 76 minutes, epoch 85 kept (`results/training.json`) |
+| Second version, with 100 labelled frames of the site | done: 40 more epochs, last epoch used |
+| 200 test frames from real site video | labels drafted by an AI assistant and checked by a second AI pass; the author looked only at the "no helmet" heads (30 and 11) |
+| Accuracy on real site video | first version: **pass mark missed**. Second version: too few cases for a verdict; close to never alerting |
+| Alert counts on the full films | measured with the first version |
 | Speed | **pending**, needs an idle computer |
+<!-- /auto -->
 
 ## How it works
 
@@ -39,7 +44,8 @@ flowchart LR
 
 ## Results
 
-Every number below is written by a program from the files in `results/`. A test fails if they differ.
+Every result in this file is written by a program from the files in `results/` and `data/`. A test fails if they differ.
+What caused an error and how many different people there are was judged by eye by an AI assistant (`data/error_review.json`).
 
 ### Three forced stream drops
 
@@ -117,7 +123,8 @@ on 100 frames from three other films of the same site ([`docs/design.md`](docs/d
 |---|---|---|---|---|---|
 | First version, public pictures only | 204 | 11 | 1 | 14 | 10 |
 | Second version, with 100 frames of this site | 204 | 11 | 1 | 0 | 10 |
-| Colour rule (simple method) | 204 | 11 | 6 | 46 | 5 |
+| Never alert (simple method) | 204 | 11 | 0 | 0 | 11 |
+| Colour rule (simple method, on the second version's person boxes) | 204 | 11 | 6 | 46 | 5 |
 
 | Boxes | Labelled | First: precision | First: recall | Second: precision | Second: recall |
 |---|---|---|---|---|---|
@@ -128,15 +135,19 @@ on 100 frames from three other films of the same site ([`docs/design.md`](docs/d
 | no_vest | 3 | too few cases | too few cases | too few cases | too few cases |
 
 * There are only 11 people without a helmet in these frames, fewer than the 20 asked for in advance. So the pass mark for "no helmet" gets no verdict, and the table gives counts only.
-* **Half repaired.** False "no helmet" calls fell from 14 to 0: black hard hats are now recognised. But both versions found only 1 of the 11 cases. 9 of the 10 missed cases are a cloth head covering or bare head that the second version calls a helmet. The 11 cases are 5 people.
+* **Fewer false calls, not better at finding people.** False calls fell from 14 to 0, but the second version said "no helmet" only 3 times in 100 frames, close to never alerting. The single correct call of both versions is a passer-by on the road. Of the 10 cases on the site, the first version found 0 and the second 0. The colour rule found 6 of 11, with 46 false calls.
+* 6 of the 14 false calls of the first version were black hard hats, apparently one worker who is also in the training frames. So this does not show that black hats are recognised on other people.
+* 9 of the 10 cases that the second version missed are a cloth head covering that it calls a helmet. The 11 cases are 5 people; 7 of them are one worker within about a minute of film.
 * By the rule set in advance, the second version does not count as better at finding people without a helmet: that needed more correct calls as well as fewer false ones.
-* "Helmet" boxes of the second version, precision at least 80% and recall at least 60%: 81%, pass, and 92%, pass.
+* "Helmet" boxes, precision at least 80% and recall at least 60%: first version 85% and 80%, pass; second version 81% and 92%, pass. Wrong helmet boxes went from 27 to 42 and wrong Person boxes from 20 to 42.
 * On the 200 public pictures, AP50 went from 0.81 to 0.80 for helmet and from 0.63 to 0.63 for no_helmet.
 <!-- /auto -->
 
 ### Alerts on the full films: frame by frame, with a timer, with tracking
 
 <!-- auto:alerts -->
+Counted with the first version on films 09, 16 and 20. The table shows how many alerts there are, not how many are right.
+
 | Item | Every frame | Timer, no tracking | Tracking and 3 s in a row | At most 10% of the first? |
 |---|---|---|---|---|
 | no helmet | 4710 | 154 | 58 | pass |
@@ -152,7 +163,7 @@ on 100 frames from three other films of the same site ([`docs/design.md`](docs/d
 ### Training time
 
 <!-- auto:training -->
-Batch size 8, 100 epochs, at most 2.2 GB of the 4 GB card.
+First version: 100 epochs with batch size 8 took 76 minutes and used at most 2.3 GB of a 4 GB graphics card.
 <!-- /auto -->
 
 ### Do the tests notice mistakes?
@@ -168,7 +179,7 @@ Batch size 8, 100 epochs, at most 2.2 GB of the 4 GB card.
   combines human-collected and generated pictures. It does not say which are which, so validation numbers partly
   describe artificial pictures. One validation picture shows the same scene as a training picture with another person in it
   (`results/split_check.json`); it is kept, because the split is the authors'.
-- **Test videos:** three films of a building site in London by Acabashi on Wikimedia Commons, CC BY-SA 4.0:
+- **Videos:** six films of a building site in London by Acabashi on Wikimedia Commons, CC BY-SA 4.0:
 
 <!-- auto:videos -->
 | Film | Filmed | Length | Used for | Sampled frames with a person 120 px or taller |
@@ -181,9 +192,10 @@ Batch size 8, 100 epochs, at most 2.2 GB of the 4 GB card.
 | [19](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_19.webm) | 14 May 2025 | 13 min | second test | 43% |
 <!-- /auto -->
 
-The other five films that were measured are in `results/video_choice.csv`. None of the films is used for training or for
-choosing any setting. Pictures and films are not in this repository; `tools/fetch_data.py` downloads them and checks
-their SHA-256. Full credits: [ATTRIBUTION.md](ATTRIBUTION.md).
+The other two films that were measured are in `results/video_choice.csv`. Films 09, 16 and 20 were the first test and were
+then used to train the second version. Films 11, 12 and 19 were used only for the second test. No film was used to choose a
+score limit. Pictures and films are not in this repository; `tools/fetch_data.py` downloads them and checks their SHA-256.
+Full credits: [ATTRIBUTION.md](ATTRIBUTION.md).
 
 ## Run it
 
@@ -196,11 +208,28 @@ pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorc
 pip install -r requirements.txt
 python -m pytest                       # tests, no downloads needed
 
-python -m tools.fetch_data             # about 2.5 GB
+python -m tools.fetch_data             # pictures and films
 python -m tools.pick_frames --extract  # the 115 pictures for labelling
-python -m tools.label                  # labelling page
+python -m tools.label                  # page for checking and correcting labels
 python -m tools.train                  # continues by itself after an interruption
-python -m tools.run_all                # export, all results, README numbers
+python -m tools.run_all                # export, results of the first version, README numbers
+```
+
+<!-- auto:to_fetch -->
+`tools.fetch_data` downloads about 3.5 GB. The trained weights are not in this repository; training the first version took 76 minutes on a 4 GB graphics card.
+<!-- /auto -->
+
+`run_all` covers the first version only. The second version and the second test:
+
+```bash
+python -m tools.pick_frames --round 2 --extract
+python -m tools.site_windows
+python -m tools.train --name ppe_y11n_640_site --epochs 40 --data data/ppe2/train.yaml --start runs/ppe_y11n_640/weights/best.pt
+python -m tools.export_model --run ppe_y11n_640_site --weights last.pt --out ppe2.onnx
+python -m tools.eval_validation --run ppe_y11n_640_site --weights last.pt --version 2
+python -m tools.eval_site_frames --round 2
+python -m tools.eval_site_frames --round 2 --model models/ppe2.onnx --version 2
+python -m tools.unclear_heads
 ```
 
 Watch a stream (two terminals), then open http://127.0.0.1:8080:
@@ -211,6 +240,9 @@ python -m sitecam.run --source rtsp://127.0.0.1:8554/site
 python -m sitecam.run                  # or: only the events already recorded, no camera
 ```
 
+`sitecam.run` uses the first version unless told otherwise. For the second one add
+`--model models/ppe2.onnx --thresholds data/thresholds_2.json`.
+
 ## Limits
 
 - Not a safety system. It can miss people, and it only looks for two things.
@@ -218,11 +250,14 @@ python -m sitecam.run                  # or: only the events already recorded, n
   In Great Britain, turban-wearing Sikhs are [exempt from the duty to wear head protection at work](https://www.hse.gov.uk/contact/faqs/sikhs-head-protection.htm).
   The program cannot tell who is exempt and must not guess. This is one more reason why a person decides on every alert.
 - The "no helmet" cases come from a handful of people who appear in many frames, so they say little about people in general.
-- Three films, one site, daylight, one country. A fixed wide-angle camera would show people much smaller.
+- Six films, one site, daylight, one country. A fixed wide-angle camera would show people much smaller.
 - The films cut and fade between scenes. Each cut ends every track, which a real fixed camera would not do.
 - People under 80 px in a 1080p picture are not judged. Gloves, boots and goggles are not judged on video.
-- The 100 frames were mostly drawn from seconds in which a stock person detector saw somebody. That makes recall look
-  better than it is; 20 frames were drawn without it to show how much.
+<!-- auto:left_out -->
+- People whose head could not be judged are left out: 113 of 383 in the first test, 50 of 254 in the second. The first version called 15 of them "no helmet" in the first test. Nobody knows how many of those calls were right. Apart from the "no helmet" heads, no person checked the labels, so recall may look too high.
+- Most frames of both tests were drawn from seconds in which a stock person detector saw somebody. That can make recall look better than it is. Share of people found in those frames and in the 20 or so drawn without it: first test 66% and 56%; second test 64% and 65% (first version), 80% and 77% (second version).
+<!-- /auto -->
+- The blur sometimes hides the helmet as well as the face. Then the picture does not help the person who has to decide.
 - A real site would also need rules on who may see the pictures and how long they are kept.
 
 ## Licence
@@ -232,8 +267,10 @@ Code: [AGPL-3.0](LICENSE), because it uses the Ultralytics library, which has th
 
 ## 中文摘要
 
+<!-- auto:zh -->
 1. 这个程序看工地摄像头的视频流，发现有人几秒钟都没戴安全帽或没穿反光衣，就记一条，附时间和打了码的截图，由人来确认。
-2. 断线重连、跟踪、报警规则、网页、导出记录、标注页和评分程序都已做好并测过；识别模型还没训练，所以现在没有任何准确率数字。
-3. 100 张测试图已按事先写好的规则选好，等人亲手标注；标注页不显示模型结果。
-4. 测试视频是别人在工地外用变焦镜头拍的剪辑片，不是固定摄像头，里面大多数人戴着安全帽，“没戴帽”的样本可能很少，少于 20 个就只报个数。
+2. 断线重连、跟踪、报警规则、网页、导出记录都已做好并测过。模型训练了两版：第一版只用公开图片，第二版加了同一工地的 100 张画面。
+3. 两次测试各 100 张，标注由 AI 起草、另一遍 AI 复查，作者只看了所有“没戴安全帽”的头（30 个和 11 个）。
+4. 第一次测试“没戴帽”准确率 29%、找出率 40%，没达标。第二次测试误报从 14 次降到 0 次，但第二版 100 张里只说过 3 次“没戴帽”，11 例里两版都只找到 1 例，还不能用来找没戴帽的人。
 5. 训练图来自 Construction-PPE（CC BY 4.0，部分是生成的图），视频来自 Wikimedia Commons 的 Acabashi（CC BY-SA 4.0）。
+<!-- /auto -->

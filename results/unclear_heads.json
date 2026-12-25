@@ -1,0 +1,29 @@
+{
+ "first_test_first_version": {
+  "right": 12,
+  "wrong": 29,
+  "missed": 18,
+  "people_judged": 270,
+  "people_with_unclear_head": 113,
+  "called_no_helmet_in_total": 56,
+  "called_no_helmet_with_unclear_head": 15
+ },
+ "second_test_first_version": {
+  "right": 1,
+  "wrong": 14,
+  "missed": 10,
+  "people_judged": 204,
+  "people_with_unclear_head": 50,
+  "called_no_helmet_in_total": 17,
+  "called_no_helmet_with_unclear_head": 2
+ },
+ "second_test_second_version": {
+  "right": 1,
+  "wrong": 0,
+  "missed": 10,
+  "people_judged": 204,
+  "people_with_unclear_head": 50,
+  "called_no_helmet_in_total": 3,
+  "called_no_helmet_with_unclear_head": 2
+ }
+}

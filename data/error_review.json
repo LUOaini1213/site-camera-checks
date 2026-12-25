@@ -27,6 +27,20 @@
    "missed_because_called_a_helmet": 9,
    "missed_because_person_not_found": 1
   },
-  "people_without_helmet_by_eye": 5
+  "people_without_helmet_by_eye": 5,
+  "independent_review": {
+   "looked_at_by": "another AI assistant that had not worked on the project, 25 December 2026",
+   "cases_on_the_site": 10,
+   "cases_off_the_site": 1,
+   "right_calls_on_the_site": {
+    "first_version": 0,
+    "second_version": 0
+   },
+   "the_right_call_of_both_versions": "a passer-by on the public road (m12_0225)",
+   "missed_because_called_a_helmet_with_cloth_head_covering": 9,
+   "cases_of_the_most_frequent_person": 7,
+   "false_calls_of_the_first_version_on_black_hard_hats": 6,
+   "those_black_hard_hats": "by clothing one worker in film 19; a worker dressed the same way is in at least 11 training frames from film 20"
+  }
  }
 }

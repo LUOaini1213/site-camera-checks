@@ -158,3 +158,13 @@ def test_block_ranges():
 def test_box_rows_hide_rates_when_few():
     rows = box_rows([box_matches(LAB, det((PERSON, .9, P)))], dict.fromkeys([HELMET, VEST, PERSON, NO_HELMET, NO_VEST], .5))
     assert rows["Person"] == {"labelled": 2, "right": 1, "wrong": 0, "missed": 1, "enough_cases": False}
+
+
+def test_calls_about_unclear_heads_are_counted_apart():
+    from tools.unclear_heads import count
+    # P is a labelled bare head, Q has no judgement about the head; both are called "no helmet"
+    lab = label(("person", P, None), ("no_helmet", HEAD_P, 1), ("person", Q, None))
+    d = det((PERSON, .9, P), (NO_HELMET, .9, HEAD_P), (PERSON, .9, Q), (NO_HELMET, .9, HEAD_Q))
+    c = count([({}, lab)], [d], {PERSON: .5, NO_HELMET: .5})
+    assert (c["right"], c["wrong"], c["people_judged"]) == (1, 0, 1)
+    assert (c["people_with_unclear_head"], c["called_no_helmet_in_total"], c["called_no_helmet_with_unclear_head"]) == (1, 2, 1)

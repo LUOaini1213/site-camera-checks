@@ -41,7 +41,7 @@ The limits are my own judgement (assumption), not a standard.
 | # | Measured on | Pass mark |
 |---|---|---|
 | 1 | 200 validation pictures of the dataset | Every one of the 12 classes is reported. AP50 (average precision at 50% box overlap) at least 0.60 for helmet, vest and Person, and at least 0.40 for no_helmet and no_vest. |
-| 2 | 100 hand-labelled frames of real site video | "No helmet" per person: precision at least 0.50 and recall at least 0.50. "Helmet" boxes: precision at least 0.80 and recall at least 0.60. |
+| 2 | 100 labelled frames of real site video | "No helmet" per person: precision at least 0.50 and recall at least 0.50. "Helmet" boxes: precision at least 0.80 and recall at least 0.60. |
 | 3 | the full test videos | Tracking gives at most 10% of the alerts that a frame-by-frame rule gives. |
 | 4 | three forced stream drops of different kinds | All three recover without help, each within 15 s after the stream is back. |
 | 5 | speed on the processor and on the built-in graphics | At least 5 frames per second, including reading the output, at 1280 x 736. |
@@ -60,7 +60,7 @@ The limits are my own judgement (assumption), not a standard.
   a helmet if enough pixels are white, yellow, orange, red or blue. Its limit is set on the training pictures.
 - If a simple method does as well, the README says so.
 
-### Scoring rules for the hand-labelled frames
+### Scoring rules for the labelled frames
 
 - *Per person*: a predicted person is matched to a labelled person at 50% box overlap or more. The helmet state the
   system gives is compared with the labelled one. A labelled person whose head cannot be judged is left out.
@@ -196,3 +196,20 @@ workers can appear. So the test answers: "does it help to label some pictures of
 well the program does on another site.
 
 If the second version misses the marks as well, the README says so. There is no third version on these frames.
+
+## Notes added after an independent review
+
+Written on 25 December 2026, after both tests. An AI assistant that had not worked on the project scored both tests again with
+its own program and got the same counts. These points were missing above. They change no number.
+
+- **Which helmet belongs to which person** was only in the code (`sitecam/associate.py`). The centre of a helmet or head box
+  must lie in the top 35% of the person box, or up to 10% above it, and at most 10% of the width beside it. For a person who is
+  bent over (box nearly as wide as tall) the whole box counts. If two people qualify, the one whose head is expected closer
+  gets it. If one person has several head boxes, the strongest decides.
+- **Labels were not always made from one picture alone.** For a few heads (frames m16_0202, m20_0606, m09_0516 and m09_0428)
+  the AI passes also looked at frames a few seconds earlier or later. The detector sees only the one frame.
+- **Gaps in the training windows of the second version.** 21 partly visible people at the edge of a window have no label there. 138 of
+  the 471 person boxes have no head label, because the head could not be judged. The training treats such heads as background,
+  which teaches the detector to stay silent about unclear heads.
+- **Heads that cannot be judged** are left out of the scores. `tools/unclear_heads.py` counts how often each version said
+  "no helmet" about them.
