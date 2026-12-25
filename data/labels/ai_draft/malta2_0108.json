@@ -149,17 +149,6 @@
    "who": 144
   },
   {
-   "id": 14,
-   "cls": "no_helmet",
-   "box": [
-    114.0,
-    373.0,
-    139.0,
-    402.0
-   ],
-   "person": 13
-  },
-  {
    "id": 15,
    "cls": "no_vest",
    "box": [
@@ -312,5 +301,5 @@
  "unusable": false,
  "seconds": 0.0,
  "frame": "malta2_0108",
- "saved_utc": "2026-12-25T13:53:53Z"
+ "saved_utc": "2026-12-25T14:06:05Z"
 }
