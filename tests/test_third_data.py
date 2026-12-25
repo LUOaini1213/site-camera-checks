@@ -101,7 +101,7 @@ def test_a_picture_without_credit_or_with_another_licence_is_left_out():
 
 def test_addresses_in_names_and_titles_are_masked():
     pic = f"{7:016x}"
-    line = f'{pic},train,u,https://flickr.example/1,{oi.LICENCE},https://flickr.example/p,Ann ann.lee+x@mail.example.org,"write to a_b@x.co, please",1,x,t,0.0\n'
+    line = f'{pic},train,u,https://flickr.example/1,{oi.LICENCE},https://flickr.example/p,Ann ann.lee+x@mail.example.org,"write to a_b@example.com, please",1,x,t,0.0\n'
     row = oi.credit_rows(iter([line.encode()]), {pic: "turban"})[0]
     assert row["author"] == "Ann [e-mail address removed]" and row["title"] == "write to [e-mail address removed], please"
     assert fetch_commons.candidate(page(meta={"Artist": "Bo (bo@x.example)"}), "turban")["author"] == "Bo ([e-mail address removed])"
