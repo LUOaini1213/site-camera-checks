@@ -491,6 +491,8 @@ def test_the_time_of_the_export_leaves_the_file(tmp_path):
 def test_speed_summary():
     r = bench_program.summary([(t, 100 + 8 * t) for t in range(61)] + [(t, 580 + 4 * (t - 60)) for t in range(61, 121)])
     assert r == {"minutes": 2.0, "pictures": 720, "pictures_per_second": 6.0, "by_minute": [8.0, 4.0]}
+    just_missed = bench_program.summary([(0, 0), (600.5, 3000)])              # 4.996 per second is not five
+    assert just_missed["pictures_per_second"] < e.FPS and just_missed["minutes"] >= e.MINUTES
 
 
 # ---- the stored development results

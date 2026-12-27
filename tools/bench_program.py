@@ -37,7 +37,7 @@ def summary(samples: list[tuple[float, int]]) -> dict:
         if t - last[0] >= 60 - .5:
             parts.append(round((n - last[1]) / (t - last[0]), 2))
             last = (t, n)
-    return {"minutes": round((t1 - t0) / 60, 2), "pictures": n1 - n0, "pictures_per_second": round((n1 - n0) / (t1 - t0), 2), "by_minute": parts}
+    return {"minutes": round((t1 - t0) / 60, 2), "pictures": n1 - n0, "pictures_per_second": round((n1 - n0) / (t1 - t0), 4), "by_minute": parts}
 
 
 def ask() -> dict | None:
