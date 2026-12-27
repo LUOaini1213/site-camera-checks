@@ -278,6 +278,12 @@ def test_the_sheet_cannot_change_under_the_answer_of_the_author(tmp_path, monkey
     check_sheet.unchanged(seen)                                        # the same list again, for example for new pictures
     with pytest.raises(SystemExit, match="new answer"):
         check_sheet.unchanged(more)
+    monkeypatch.setattr(check_sheet, "manifest", lambda k: [row("a", 0)])
+    monkeypatch.setattr(e, "label_or_none", lambda name: label(person(1, 0, "no_helmet", 7), person(3, 100, "no_helmet", 8)))
+    monkeypatch.setattr(e, "enough", lambda c: True)
+    with pytest.raises(SystemExit, match="new answer"):
+        check_sheet.round_4()
+    assert json.loads((tmp_path / "check_sheet_4.json").read_text(encoding="utf-8")) == check_sheet.numbered(seen)
 
 
 @pytest.fixture
