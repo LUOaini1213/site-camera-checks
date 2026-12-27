@@ -1,6 +1,6 @@
 {
- "planted": 178,
- "caught": 178,
+ "planted": 201,
+ "caught": 201,
  "mistakes": [
   {
    "file": "sitecam/rules.py",
@@ -774,7 +774,7 @@
   },
   {
    "file": "tools/eval_fifth.py",
-   "mistake": "a test on too few places",
+   "mistake": "a film without a single usable frame counts as a place",
    "caught": true
   },
   {
@@ -875,6 +875,121 @@
   {
    "file": "tools/draw_frames_5.py",
    "mistake": "a fade is drawn",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "a photo without its grey surround is too close to judge",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "the photos stop when a head is not judged",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "a crash with the photos loses the main result",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "a second start after a crash goes unnoticed",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "labels may change between a crash and the repeat",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "deleting the note of the start hides a crash",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "the photos are scored twice",
+   "caught": true
+  },
+  {
+   "file": "tools/draw_frames_5.py",
+   "mistake": "a short film gives no frames",
+   "caught": true
+  },
+  {
+   "file": "tools/draw_frames_5.py",
+   "mistake": "the plan asks a short film for 20 frames",
+   "caught": true
+  },
+  {
+   "file": "tools/draw_frames_5.py",
+   "mistake": "the written place of a moved frame in a short film is wrong",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "a label that nobody finished counts",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "an empty picture passes as usable",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "a frame is dropped without a reason",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "a film that lost frames is not named",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "the result does not name films that lost frames",
+   "caught": true
+  },
+  {
+   "file": "tools/three_looks.py",
+   "mistake": "behind a gap every picture gets the wrong place",
+   "caught": true
+  },
+  {
+   "file": "tools/three_looks.py",
+   "mistake": "a decoder that stops looks like a gap",
+   "caught": true
+  },
+  {
+   "file": "tools/three_looks.py",
+   "mistake": "people are followed across a gap",
+   "caught": true
+  },
+  {
+   "file": "tools/draw_frames_5.py",
+   "mistake": "the middle picture may be another one",
+   "caught": true
+  },
+  {
+   "file": "tools/draw_frames_5.py",
+   "mistake": "a gap is not written down",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "frames whose middle picture is another one are scored",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "the old way of counting hides the calls that fit nobody",
+   "caught": true
+  },
+  {
+   "file": "tools/three_looks.py",
+   "mistake": "two people share the looks of one track",
    "caught": true
   },
   {

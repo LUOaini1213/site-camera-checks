@@ -382,5 +382,5 @@ First version: 100 epochs with batch size 8 took 76 minutes and used at most 2.3
 <!-- /auto -->
 
 <!-- auto:tests -->
-178 of 178 deliberate mistakes planted in the code were caught by the tests (`results/mutation_check.json`).
+201 of 201 deliberate mistakes planted in the code were caught by the tests (`results/mutation_check.json`).
 <!-- /auto -->
