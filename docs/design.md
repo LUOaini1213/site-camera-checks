@@ -482,3 +482,48 @@ army engineers building a road and foundations in the Philippines (2025, public 
 (2015, CC BY-SA 3.0) and the concreting of a bridge in the Netherlands (2018, CC BY 3.0). The barn, the site in China and the
 station in Japan stay. The rules for frames, labels, numbers of people and pass marks are unchanged. All six files match the
 checksums that Commons gives.
+
+### Notes while building the fourth version
+
+Written on 27 December 2026, before the trial is repeated with the code of this repository, before the second step is trained again and
+before any new frame is labelled or scored. The changes, the rule for the limit and the pass marks above are unchanged. These notes only
+say how a sentence is read where it leaves something open.
+
+**Finder**
+
+- **The same person in both networks.** A person of detector version 2 (its own limit of 0.38) is added if the box overlaps no box of the
+  pose network by 45% or more (shared area divided by total area) and if less than three quarters of the smaller box lie inside the other.
+- **Which person the points belong to.** The head of a person may be placed from the best-fitting person of the pose network (overlap at least
+  40%), even if that one has a score of only 0.10 to 0.35.
+- **Seen from behind** there may be no sure face point. If both shoulders have a score of at least 0.5, the head is placed above their
+  middle. The text above does not say this, but the figures of 317 and 23 were reached with it, so it belongs to the design.
+- **Size and height of the placed head** follow from the distance between face and shoulders and from the size of the person box. The
+  numbers were fitted in the trial on films 09, 16 and 20 only, with two larger networks of the same family, and are now fixed.
+- **On video** boxes from 0.10 up may continue a track but not start one, as before. A person of detector version 2 between 0.35 and its own
+  limit of 0.38 counts as such a weak box.
+
+**Second step**
+
+- **Eight groups** are left out one at a time: films 09, 11, 12, 16, 19 and 20, Malta, and film 35. "At most 5%" is taken over all
+  helmet wearers of the eight groups together whose head the new finder cut out, as in the third version.
+- The new finder cuts out the heads in the number format of the test (next point).
+
+**Test**
+
+- **Number format of the program:** OpenVINO on the built-in graphics, because the speed mark is set for it: 16-bit numbers for both
+  finders, 32-bit for the second step. Every entry is scored this way, also version 3.
+- **"Always alert"** reports every person the new finder sees.
+- **Frames.** The 20 more frames per film count only if the first 20 give too few cases. Then all of them count. A frame that the labeller
+  marks as unusable is left out and not replaced.
+- **"Enough cases" is one condition.** If any of its four numbers is not reached, marks 1 to 3 get no verdict. Marks 4 and 5 do not
+  depend on it.
+- **Every person counts once:** the average, over the people, of the share of their frames in which they were called. A person is a number within
+  one film. If one person makes up more than 20% of the heads without a hard hat, this share decides marks 1 and 3; if one makes up more than 20% of the
+  helmet wearers, it decides mark 2. Both shares are always given.
+- **The 95% range** comes from 2,000 draws in two steps: six films with replacement, and in each of them stretches of 30 seconds with
+  replacement. Both entries of a comparison are drawn together. This is the stricter reading. The range from drawing stretches alone
+  is given next to it.
+- **Calls that fit nobody** are counted as before: a person of at least 80 px who is called, overlaps no labelled person by 50% and does
+  not lie in an area marked "ignore".
+- **Speed.** The program normally takes five pictures per second and no more. For mark 5 this brake is taken off. A used film (Malta 1) is
+  played as a camera stream in a loop, and everything runs: reading, both finders, tracking, second step, blurring and storing.
