@@ -267,6 +267,28 @@ By the rule written down first none of (a) to (c) could be taken, because each f
 * With the limit for each place chosen on the other places, without heads that are too close: 346 of 521 (66%) found, 48 of 1181 (4%) helmet wearers wrongly called, 37 calls that fit nobody on 494 frames.
 <!-- /auto -->
 
+## Fifth version: one more round on the second step
+
+<!-- auto:fifth_round -->
+**Development only, not a test.** Every place was judged by classifiers that had seen nothing from it. The limit was chosen on the other places so that every variant finds as many heads there as the fifth version. Each cell: helmet wearers wrongly called / heads without a hard hat found / calls that fit nobody. Heads that are too close are left out.
+
+| Place left out | Fifth version | Training with changed cut-outs | Larger picture network | Average with the old second step |
+|---|---|---|---|---|
+| London, seven films | 31 of 638 / 56 of 60 / 15 | 23 of 638 / 54 of 60 / 13 | 14 of 638 / 46 of 60 / 10 | 36 of 638 / 55 of 60 / 19 |
+| Malta, both films | 1 of 50 / 257 of 413 / 15 | 2 of 50 / 287 of 413 / 16 | 2 of 50 / 281 of 413 / 17 | 1 of 50 / 249 of 413 / 14 |
+| Barn, Germany | 0 of 0 / 13 of 20 / 2 | 0 of 0 / 13 of 20 / 2 | 0 of 0 / 16 of 20 / 2 | 0 of 0 / 14 of 20 / 2 |
+| Building site, China | 4 of 35 / 3 of 4 / 1 | 3 of 35 / 3 of 4 / 1 | 1 of 35 / 1 of 4 / 0 | 3 of 35 / 3 of 4 / 1 |
+| Station, Japan | 3 of 400 / 0 of 0 / 2 | 6 of 400 / 0 of 0 / 2 | 7 of 400 / 0 of 0 / 3 | 2 of 400 / 0 of 0 / 2 |
+| Army engineers, Philippines | 2 of 19 / 2 of 3 / 0 | 2 of 19 / 2 of 3 / 0 | 3 of 19 / 2 of 3 / 0 | 1 of 19 / 2 of 3 / 0 |
+| Citadel of Bam, Iran | 1 of 5 / 12 of 18 / 0 | 0 of 5 / 12 of 18 / 0 | 1 of 5 / 12 of 18 / 1 | 0 of 5 / 12 of 18 / 0 |
+| Bridge, Netherlands | 5 of 34 / 1 of 3 / 2 | 4 of 34 / 1 of 3 / 2 | 3 of 34 / 1 of 3 / 1 | 4 of 34 / 1 of 3 / 2 |
+| **all** | 47 of 1181 / 344 of 521 / 37 | 40 of 1181 / 372 of 521 / 36 | 31 of 1181 / 359 of 521 / 34 | 47 of 1181 / 336 of 521 / 40 |
+| mean share of wearers called per place | 7.4% | 6.7% | 5.9% | 5.6% |
+| worst place | Bridge, Netherlands: 15% | Bridge, Netherlands: 12% | Army engineers, Philippines: 16% | Bridge, Netherlands: 12% |
+
+None met the rule that was written down first, so the second step stays.
+<!-- /auto -->
+
 ## Speed
 
 Time per head for the second step:

@@ -452,9 +452,9 @@ def state() -> str:
             r["marks"]["A_finds_60_percent"] or r["marks"]["A_15_points_more_than_version_3"]) else f"tested once: {third_verdict(r)}" if r else
          "built and trained. **Its three tests are not scored yet**"],
         ["Fourth version: a second network looks for people and heads", fourth_state()],
-        ["Fifth version: fewer false calls", "development only, **not tested on new films**" if load("fifth_dev.json") else "**not built yet**"],
+        ["Fifth version: fewer false calls", "built and fixed, development figures only. **Its test on new films is planned, not done**" if load("fifth_dev.json") else "**not built yet**"],
         ["Vote over 3 seconds on video", "built, **not tested**. A still object that is taken for a person can pass it"],
-        ["Speed of the whole program", program_speed()]])
+        ["Speed of the whole program", program_speed()], ["Speed of the fifth version", program_speed("program_speed_5.json")]])
 
 
 # ---- fourth version
@@ -551,7 +551,39 @@ def fifth() -> str:
               [row("Six newer films: fourth version, as tested", add_up(before, new)), row("Six newer films: fifth version, all heads", add_up(after, new)), row("Six newer films: fifth version, without heads that are too close", add_up(scope, new)),
                row(f"All {add_up(scope)['frames']} frames: fifth version, without heads that are too close", add_up(scope))]), "",
         "* **The price is fewer heads found.** A higher limit misses more, and people in close-ups are no longer judged at all. That fits a fixed camera high above a site, not a film with interviews.",
-        "* The rule for choosing the second step had to be changed after the first numbers were seen. How and why is in [docs/design.md](docs/design.md). Only new films can show whether this version is better. Every table is in [docs/results.md](docs/results.md)."])
+        "* The rule for choosing the second step had to be changed after the first numbers were seen. How and why is in [docs/design.md](docs/design.md). Only new films can show whether this version is better. Every table is in [docs/results.md](docs/results.md).",
+        *round_line()])
+
+
+VARIANTS = {"version_5": "Fifth version", "A_changed_cut_outs": "Training with changed cut-outs", "B_larger_network": "Larger picture network", "C_average_with_the_old_recipe": "Average with the old second step"}
+
+
+def round_line() -> list[str]:
+    r = load("fifth_round_2.json")
+    if not r:
+        return []
+    s, taken = r["sums"], r["choice_before_the_speed_is_measured"]
+    return [f"* **Three more ideas were tried and {'none' if taken == 'version_5' else 'one'} was taken:** training with darker, blurred, grey and turned cut-outs ({s['A_changed_cut_outs']['wearers_called']} wrong calls on helmet wearers instead of "
+            f"{s['version_5']['wearers_called']}), a larger picture network ({s['B_larger_network']['wearers_called']}, but worse in the worst place) and the average with the old second step ({s['C_average_with_the_old_recipe']['wearers_called']}). "
+            "The version is fixed now. The plan of its test, on at least 12 films from 12 new places, is written down in [docs/design.md](docs/design.md); no film for it has been fetched yet."]
+
+
+def fifth_round() -> str:
+    r = load("fifth_round_2.json")
+    if not r:
+        return "**Pending.**"
+    name = lambda p: {"london": "London, seven films"}.get(p, FILM.get(p, p))
+    cell = lambda t: f"{t['wearers_called']} of {t['helmet_wearers']} / {t['found']} of {t['heads_without']} / {t['calls_that_fit_nobody']}"
+    names = [k for k in VARIANTS if k in r["sums"]]
+    places = list(r["tables"]["version_5"])
+    return "\n".join([
+        "**Development only, not a test.** Every place was judged by classifiers that had seen nothing from it. The limit was chosen on the other places so that every variant finds as many heads there as the fifth version. "
+        "Each cell: helmet wearers wrongly called / heads without a hard hat found / calls that fit nobody. Heads that are too close are left out.", "",
+        table(["Place left out", *(VARIANTS[k] for k in names)], [
+            *([name(p), *(cell(r["tables"][k][p]) for k in names)] for p in places), ["**all**", *(cell(r["sums"][k]) for k in names)],
+            ["mean share of wearers called per place", *(f"{100 * r['sums'][k]['mean_share_of_wearers_called_per_place']:.1f}%" for k in names)],
+            ["worst place", *(f"{name(r['sums'][k]['worst_place'])}: {100 * r['sums'][k]['worst_share']:.0f}%" for k in names)]]), "",
+        "None met the rule that was written down first, so the second step stays." if r["choice_before_the_speed_is_measured"] == "version_5" else f"Taken: {VARIANTS.get(r['choice_before_the_speed_is_measured'])}."])
 
 
 def fifth_development() -> str:
@@ -586,8 +618,8 @@ def fifth_development() -> str:
 FINDERS = {"version_3": "Third version", "version_3_lower_limits": "Third version with lower finder limits", "new_finder_old_step": "New finder, second step of the third version"}
 
 
-def program_speed() -> str:
-    r = load("program_speed.json")
+def program_speed(name: str = "program_speed.json") -> str:
+    r = load(name)
     return f"{r['pictures_per_second']:.1f} pictures per second over {r['minutes']:.0f} minutes" if r else "**not measured yet**"
 
 
@@ -782,7 +814,7 @@ def zh() -> str:
 
 
 BLOCKS = {f.__name__: f for f in (intro, state, third_marks, third_methods, third_notes, early, other, photos, left_out, zh, to_fetch, videos,
-                                  validation, site_frames, second_test, third_development, fourth, fourth_marks, fourth_methods, fourth_notes, fourth_films, fourth_development, fifth, fifth_development, headcheck_speed, alerts, drops, speed, training, tests)}
+                                  validation, site_frames, second_test, third_development, fourth, fourth_marks, fourth_methods, fourth_notes, fourth_films, fourth_development, fifth, fifth_development, fifth_round, headcheck_speed, alerts, drops, speed, training, tests)}
 
 
 def render(text: str) -> str:

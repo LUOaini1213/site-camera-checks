@@ -45,9 +45,10 @@ flowchart LR
 | Second version: plus 100 labelled frames of the site | 0 false calls, but found 1 of 11: too few cases for a verdict, close to never alerting |
 | Third version: a second look at every head | tested once: four of six pass marks met; **the two on the Malta films missed** |
 | Fourth version: a second network looks for people and heads | tested once: **missed: wrong calls on helmet wearers and calls that fit nobody**; the other marks met, speed not measured yet |
-| Fifth version: fewer false calls | development only, **not tested on new films** |
+| Fifth version: fewer false calls | built and fixed, development figures only. **Its test on new films is planned, not done** |
 | Vote over 3 seconds on video | built, **not tested**. A still object that is taken for a person can pass it |
 | Speed of the whole program | **not measured yet** |
+| Speed of the fifth version | **not measured yet** |
 <!-- /auto -->
 
 The questions, the pass marks and the way the test pictures were drawn were written down first, before training and before scoring:
@@ -107,6 +108,7 @@ What went wrong and what the tables do not show:
 
 * **The price is fewer heads found.** A higher limit misses more, and people in close-ups are no longer judged at all. That fits a fixed camera high above a site, not a film with interviews.
 * The rule for choosing the second step had to be changed after the first numbers were seen. How and why is in [docs/design.md](docs/design.md). Only new films can show whether this version is better. Every table is in [docs/results.md](docs/results.md).
+* **Three more ideas were tried and none was taken:** training with darker, blurred, grey and turned cut-outs (40 wrong calls on helmet wearers instead of 47), a larger picture network (31, but worse in the worst place) and the average with the old second step (47). The version is fixed now. The plan of its test, on at least 12 films from 12 new places, is written down in [docs/design.md](docs/design.md); no film for it has been fetched yet.
 <!-- /auto -->
 
 ## Third version: a second look at every head
