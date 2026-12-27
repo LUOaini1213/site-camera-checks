@@ -52,7 +52,7 @@ def person_calls(label: dict, people: Detections, states: list[dict[str, str]], 
     for j, g in enumerate(gt):
         if not g["scored"] or g[part] == UNKNOWN:
             continue
-        out.append({"who": g["who"], "missing": g[part] == MISSING, "flagged": said.get(j) == MISSING, "found": j in said})
+        out.append({"who": g["who"], "missing": g[part] == MISSING, "flagged": said.get(j) == MISSING, "found": j in said, "said": said.get(j)})
     return out, elsewhere
 
 

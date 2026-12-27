@@ -14,7 +14,7 @@ import numpy as np
 
 from .associate import MISSING, OK, Part
 from .config import CUT_ABOVE, CUT_PX, CUT_SIDE, FRAME_H, MIN_HEAD_PX
-from .paths import VAR
+from .detector import load_network
 
 MEAN, STD = np.array([.485, .456, .406], np.float32), np.array([.229, .224, .225], np.float32)     # red, green, blue
 
@@ -54,25 +54,8 @@ class Features:
     """The exported DINOv2-small file. runtime: "onnxruntime-cpu" or "openvino-<device>", as for the detector."""
 
     def __init__(self, model_path, runtime: str = "onnxruntime-cpu", threads: int = 0):
-        if runtime == "onnxruntime-cpu":
-            import onnxruntime as ort
-            o = ort.SessionOptions()
-            if threads:
-                o.intra_op_num_threads = threads
-            s = ort.InferenceSession(str(model_path), o, providers=["CPUExecutionProvider"])
-            name = s.get_inputs()[0].name
-            self._run = lambda x: s.run(None, {name: x})[0]
-        elif runtime.startswith("openvino-"):
-            import openvino as ov
-            core = ov.Core()
-            core.set_property({"CACHE_DIR": str(VAR / "openvino_cache")})
-            # 32-bit numbers: with OpenVINO's default of 16 bits this network gives wrong results on the built-in graphics
-            settings = {"PERFORMANCE_HINT": "LATENCY", "INFERENCE_PRECISION_HINT": "f32"}
-            settings |= {"INFERENCE_NUM_THREADS": threads} if threads and runtime.endswith("CPU") else {}
-            m = core.compile_model(str(model_path), runtime.split("-", 1)[1], settings)
-            self._run = lambda x: m(x)[0]
-        else:
-            raise ValueError(f"unknown runtime {runtime}")
+        # 32-bit numbers: with OpenVINO's default of 16 bits this network gives wrong results on the built-in graphics
+        self._run = load_network(model_path, runtime, threads, exact=True)
 
     def __call__(self, cuts: list[np.ndarray]) -> np.ndarray:
         """One head at a time: the exported file takes one picture, and there are rarely more than a few per second."""

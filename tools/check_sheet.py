@@ -3,6 +3,10 @@
     python -m tools.check_sheet          # var/draft/check_sheet.jpg and data/labels/check_sheet.json (number -> frame and box)
     python -m tools.check_sheet 2        # the same for the second test: check_sheet_2
     python -m tools.check_sheet 3a       # test A: one picture (the largest head) of every person without a hard hat; also 3b and 3c
+    python -m tools.check_sheet 4        # new test of the fourth version: every such person of every film once, on at most two sheets
+
+In round 4 the JSON file also lists all heads of each person, because the answer to one picture counts for all of them. Only frames that will be
+scored are used, and only people tall enough to be scored.
 """
 from __future__ import annotations
 
@@ -11,6 +15,8 @@ import sys
 
 from PIL import Image, ImageDraw
 
+from sitecam.boxes import height
+from sitecam.config import MIN_PERSON_PX
 from sitecam.label_store import LabelStore
 from sitecam.paths import FRAMES, LABELS, VAR
 from tools.common import manifest, tag
@@ -29,8 +35,62 @@ def largest_per_person(found: list[dict]) -> list[dict]:
     return list(best.values())
 
 
+def people_of_round_4(frames: list[tuple[dict, dict]]) -> list[dict]:
+    """The largest bare head of every (film, number), with the list of all bare heads of that person."""
+    out: dict[tuple, dict] = {}
+    for row, label in frames:
+        people = {b["id"]: b for b in label["boxes"] if b["cls"] == "person"}
+        for b in label["boxes"]:
+            if b["cls"] == "no_helmet" and b["person"] in people:
+                who, tall = people[b["person"]].get("who"), height(people[b["person"]]["box"]) >= MIN_PERSON_PX
+                p = out.setdefault((row["film"], who), {"film": row["film"], "who": who, "frame": None, "heads": []})
+                p["heads"].append({"frame": row["name"], "id": b["id"], "box": b["box"]})
+                if tall and (p["frame"] is None or height(b["box"]) > height(p["box"])):
+                    p |= {"frame": row["name"], "id": b["id"], "box": b["box"]}
+    return [p for p in out.values() if p["frame"]]
+
+
+def round_4() -> None:
+    from tools.eval_fourth import frames_to_score, label_or_none
+    frames, _, missing = frames_to_score(manifest(4), label_or_none)
+    if missing:
+        raise SystemExit("\n".join(missing))
+    found, columns = people_of_round_4(frames), 6
+    page = max(30, -(-len(found) // 2))
+    for i in range(0, len(found), page):
+        out = VAR / "draft" / f"check_sheet_4_{i // page + 1}.jpg"
+        picture(found[i:i + page], columns, i + 1).save(out, quality=90)
+        print("sheet:", out.relative_to(VAR.parent))
+    write_list(4, found)
+    print(len(found), "people,", sum(len(p["heads"]) for p in found), "heads")
+
+
+def write_list(k, found: list[dict]) -> None:
+    (LABELS / f"check_sheet{tag(k)}.json").write_text(json.dumps({i + 1: h for i, h in enumerate(found)}, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+def picture(found: list[dict], columns: int = COLUMNS, first: int = 1) -> Image.Image:
+    """The heads in a grid, numbered from `first`."""
+    lines = -(-len(found) // columns)
+    sheet = Image.new("RGB", (columns * (TILE + GAP) + GAP, lines * (TILE + GAP) + GAP), "white")
+    for i, h in enumerate(found):
+        im = Image.open(FRAMES / f"{h['frame']}.jpg").convert("RGB")
+        x1, y1, x2, y2 = h["box"]
+        side = max(x2 - x1, y2 - y1) * 2.4
+        left, top = (x1 + x2) / 2 - side / 2, y1 - side * .18
+        tile = im.crop(tuple(round(v) for v in (left, top, left + side, top + side))).resize((TILE, TILE), Image.LANCZOS)
+        d, z = ImageDraw.Draw(tile), TILE / side
+        d.rectangle([(x1 - left) * z, (y1 - top) * z, (x2 - left) * z, (y2 - top) * z], outline="#ff3b3b", width=2)
+        d.rectangle([0, 0, 58, 42], fill="black")
+        d.text((29, 21), str(i + first), fill="white", font=font(32), anchor="mm")
+        sheet.paste(tile, (GAP + i % columns * (TILE + GAP), GAP + i // columns * (TILE + GAP)))
+    return sheet
+
+
 def main() -> None:
     k = sys.argv[1] if len(sys.argv) > 1 else 1
+    if str(k) == "4":
+        return round_4()
     k = int(k) if str(k).isdigit() else k
     store, found = LabelStore(DRAFTS, manifest(k)), []
     for f in store.active():
@@ -41,22 +101,10 @@ def main() -> None:
                       for b in label["boxes"] if b["cls"] == "no_helmet"]
     if k == "3a":
         found = largest_per_person(found)
-    lines = -(-len(found) // COLUMNS)
-    sheet = Image.new("RGB", (COLUMNS * (TILE + GAP) + GAP, lines * (TILE + GAP) + GAP), "white")
-    for i, h in enumerate(found):
-        im = Image.open(FRAMES / f"{h['frame']}.jpg").convert("RGB")
-        x1, y1, x2, y2 = h["box"]
-        side = max(x2 - x1, y2 - y1) * 2.4
-        left, top = (x1 + x2) / 2 - side / 2, y1 - side * .18
-        tile = im.crop(tuple(round(v) for v in (left, top, left + side, top + side))).resize((TILE, TILE), Image.LANCZOS)
-        d, z = ImageDraw.Draw(tile), TILE / side
-        d.rectangle([(x1 - left) * z, (y1 - top) * z, (x2 - left) * z, (y2 - top) * z], outline="#ff3b3b", width=2)
-        d.rectangle([0, 0, 58, 42], fill="black")
-        d.text((29, 21), str(i + 1), fill="white", font=font(32), anchor="mm")
-        sheet.paste(tile, (GAP + i % COLUMNS * (TILE + GAP), GAP + i // COLUMNS * (TILE + GAP)))
+    sheet = picture(found)
     out = VAR / "draft" / f"check_sheet{tag(k)}.jpg"
     sheet.save(out, quality=90)
-    (LABELS / f"check_sheet{tag(k)}.json").write_text(json.dumps({i + 1: h for i, h in enumerate(found)}, indent=1) + "\n", encoding="utf-8", newline="\n")
+    write_list(k, found)
     print(len(found), "heads ->", out, sheet.size)
 
 

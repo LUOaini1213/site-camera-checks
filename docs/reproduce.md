@@ -4,7 +4,7 @@ Install as in the [README](../README.md). Run all commands from the folder of th
 they stopped. Downloads happen only where a line says so.
 
 <!-- auto:to_fetch -->
-`tools.fetch_data` downloads about 4.0 GB. The trained weights are not in this repository; training the first version took 76 minutes on a 4 GB graphics card.
+`tools.fetch_data` downloads about 4.8 GB. The trained weights are not in this repository; training the first version took 76 minutes on a 4 GB graphics card.
 <!-- /auto -->
 
 ## First version and first test
@@ -73,10 +73,16 @@ their authors take down later are missing.
 | [11](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_11.webm) | Acabashi | 24 Apr 2025 | 13 min | second test, then training of the third version | 40% |
 | [12](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_12.webm) | Acabashi | 6 May 2025 | 15 min | second test, then training of the third version | 51% |
 | [19](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_19.webm) | Acabashi | 14 May 2025 | 13 min | second test, then training of the third version | 43% |
-| [malta1](https://commons.wikimedia.org/wiki/File:Malta_-_Mdina_-_Lorenzo_Calleja_ditch_-_Il-Foss_tal-Imdina_%28construction%29_01_%281%29_ies.webm) | Frank Vincentz | not stated | 2 min | test A of the third version | not measured |
-| [malta2](https://commons.wikimedia.org/wiki/File:Malta_-_Mdina_-_Lorenzo_Calleja_ditch_-_Il-Foss_tal-Imdina_%28construction%29_02_%281%29_ies.webm) | Frank Vincentz | not stated | 2 min | test A of the third version | not measured |
-| [35a](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_35_-_part_one.webm) | Acabashi | 20 May 2025 | 14 min | test B of the third version | not measured |
-| [35b](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_35_-_part_two.webm) | Acabashi | 20 May 2025 | 12 min | test B of the third version | not measured |
+| [malta1](https://commons.wikimedia.org/wiki/File:Malta_-_Mdina_-_Lorenzo_Calleja_ditch_-_Il-Foss_tal-Imdina_%28construction%29_01_%281%29_ies.webm) | Frank Vincentz | not stated | 2 min | test A of the third version, then training of the fourth | not measured |
+| [malta2](https://commons.wikimedia.org/wiki/File:Malta_-_Mdina_-_Lorenzo_Calleja_ditch_-_Il-Foss_tal-Imdina_%28construction%29_02_%281%29_ies.webm) | Frank Vincentz | not stated | 2 min | test A of the third version, then training of the fourth | not measured |
+| [35a](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_35_-_part_one.webm) | Acabashi | 20 May 2025 | 14 min | test B of the third version, then training of the fourth | not measured |
+| [35b](https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_35_-_part_two.webm) | Acabashi | 20 May 2025 | 12 min | test B of the third version, then training of the fourth | not measured |
+| [barn](https://commons.wikimedia.org/wiki/File:Fach-Werk._Bau_der_Scheune_aus_Oberbreisig.webm) | Berthold Heizmann, Arpad Konovaloff / LVR-Institut für Landeskunde und Regionalgeschichte | 1997 | 18 min | new test of the fourth version | not measured |
+| [shijiazhuang](https://commons.wikimedia.org/wiki/File:2021%E5%B9%B41%E6%9C%8815%E6%97%A5_%E5%B0%8F%E6%96%B0%E7%9A%84Vlog_%E8%B5%B0%E8%BF%9B%E7%9F%B3%E5%AE%B6%E5%BA%84%E9%9B%86%E4%B8%AD%E9%9A%94%E7%A6%BB%E7%82%B9_%E5%9C%A8%E8%BF%99%E9%87%8C%E5%8F%88%E8%A7%81%E2%80%9C%E4%B8%AD%E5%9B%BD%E9%80%9F%E5%BA%A6%E2%80%9D.webm) | 中国新闻网 | 15 Jan 2021 | 4 min | new test of the fourth version | not measured |
+| [shibuya](https://commons.wikimedia.org/wiki/File:JR%E6%B8%8B%E8%B0%B7%E9%A7%85%E5%B1%B1%E6%89%8B%E7%B7%9A2%E7%95%AA%E7%B7%9A%E3%83%9B%E3%83%BC%E3%83%A0%E6%8B%A1%E5%BC%B5%E5%B7%A5%E4%BA%8B.webm) | RuinDig/Yuki Uchida | 24 Oct 2021 | 4 min | new test of the fourth version | not measured |
+| [philippines](https://commons.wikimedia.org/wiki/File:Salaknib_25_-_U_S_Army_Engineers_Construction_Projects_%28958292%29.webm) | U.S. Army 8TSC by Staff Sgt. Tristan Moore | 31 Mar 2025 | 3 min | new test of the fourth version | not measured |
+| [bam](https://commons.wikimedia.org/wiki/File:Reconstruction_of_Arg-e_Bam_Citadel_%E2%80%A2_A_City_Reborn_%E2%80%A2_Bam_%E2%80%A2_IRAN.webm) | Oxlaey | 10 Oct 2015 | 5 min | new test of the fourth version | not measured |
+| [netherlands](https://commons.wikimedia.org/wiki/File:Hoogtepunt_Boekelosebrug_Beton_Storten_-_N18_Drone_Projects.webm) | N18 Drone Projects - Stichting | 30 Apr 2018 | 4 min | new test of the fourth version | not measured |
 <!-- /auto -->
 
 Two more films of the London site were measured before the choice (`results/video_choice.csv`). No film was used to choose a score limit of the first two

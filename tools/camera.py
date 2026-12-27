@@ -8,13 +8,14 @@ MEDIAMTX, in var/bin/ and on the PATH. On Windows: winget install bluenviron.med
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
 import time
 from pathlib import Path
 
-from sitecam.paths import RAW, VAR
+from sitecam.paths import DATA, RAW, VAR
 
 PORT = 8554
 URL = f"rtsp://127.0.0.1:{PORT}/site"
@@ -42,13 +43,14 @@ def server_program() -> str:
 def stream_copy(film: str) -> Path:
     """H.264 copy of the film at up to 8 Mbit/s with one key frame per second, as a site camera would send it.
     Made once; takes a few minutes."""
-    out = VAR / "stream" / f"moira_{film}.mp4"
+    file = {v["film"]: v["file"] for v in json.loads((DATA / "sources.json").read_text(encoding="utf-8"))["videos"]}[film]
+    out = VAR / "stream" / f"{Path(file).stem}.mp4"
     if out.exists():
         return out
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".part.mp4")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(RAW / "video" / f"moira_{film}.webm"), "-an",
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-maxrate", "8M", "-bufsize", "8M",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(RAW / "video" / file), "-an",
+                    "-threads", "2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-maxrate", "8M", "-bufsize", "8M",
                     "-pix_fmt", "yuv420p", "-g", "30", "-bf", "0", str(tmp)], check=True)
     tmp.replace(out)
     return out

@@ -1,8 +1,8 @@
 """Watch one stream and serve the event page.
 
-    python -m sitecam.run --source rtsp://127.0.0.1:8554/site --model models/ppe.onnx
-    python -m sitecam.run --source ... --model models/ppe2.onnx --thresholds data/thresholds_2.json --headcheck models/headcheck.json
-                                             # with the second look at every head (third version)
+    python -m sitecam.run --source rtsp://127.0.0.1:8554/site --runtime openvino-GPU.0      # the fourth version
+    python -m sitecam.run --source ... --finder old --headcheck models/headcheck.json       # the third version
+    python -m sitecam.run --source ... --finder old --headcheck none                        # the second version: the detector decides alone
     python -m sitecam.run                    # no camera: only look through the events already recorded
 
 Page: http://127.0.0.1:8080
@@ -14,11 +14,12 @@ import json
 import threading
 from pathlib import Path
 
-from .config import PERSON
+from .config import PERSON, POSE_PERSON, PROCESS_FPS
 from .detector import Detector
 from .events import EventStore
-from .paths import DATA, MODELS, VAR
+from .finder import PoseNet, WideFinder
 from .headcheck import HeadCheck
+from .paths import DATA, MODELS, VAR
 from .pipeline import Pipeline
 from .stream import StreamReader
 from .tracker import PersonTracker
@@ -36,18 +37,25 @@ def watch(reader: StreamReader, pipe: Pipeline) -> None:
             print(f"{a['ts']:8.1f} s  person {a['track']}: no {a['missing']}", flush=True)
 
 
-def main() -> None:
+def arguments() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", help="rtsp:// address; leave out to open the record without a camera")
-    ap.add_argument("--model", type=Path, default=MODELS / "ppe.onnx")
-    ap.add_argument("--thresholds", type=Path, default=DATA / "thresholds.json")
+    ap.add_argument("--model", type=Path, default=MODELS / "ppe2.onnx", help="the detector")
+    ap.add_argument("--thresholds", type=Path, default=DATA / "thresholds_2.json", help="its score limits")
+    ap.add_argument("--finder", choices=["wide", "old"], default="wide", help="wide: a second network adds people and heads; old: the detector alone finds them")
+    ap.add_argument("--pose", type=Path, default=MODELS / "yolo11n_pose.onnx", help="the second network of the wide finder")
     ap.add_argument("--runtime", default="onnxruntime-cpu", help="or openvino-GPU.0")
-    ap.add_argument("--headcheck", type=Path, help="file of the second step, for example models/headcheck.json; without it the detector decides alone")
+    ap.add_argument("--headcheck", type=Path, default=MODELS / "headcheck_4.json", help="file of the second step; none: the detector decides alone, only with --finder old")
     ap.add_argument("--features", type=Path, default=MODELS / "dinov2_small.onnx", help="picture network of the second step")
+    ap.add_argument("--fps", type=float, default=PROCESS_FPS, help="pictures per second taken from the stream; other values are for measuring the speed")
     ap.add_argument("--store", type=Path, default=VAR / "events")
     ap.add_argument("--run", default="live", help="label written into every event")
     ap.add_argument("--port", type=int, default=8080)
-    a = ap.parse_args()
+    return ap
+
+
+def main() -> None:
+    a = arguments().parse_args()
     import uvicorn
 
     from .api import create_app
@@ -60,13 +68,24 @@ def main() -> None:
         reader.stop()
 
 
+def build(a, store: EventStore | None) -> Pipeline:
+    """Everything behind the stream, from the arguments of main()."""
+    limits, wide, second = load_thresholds(a.thresholds), a.finder == "wide", str(a.headcheck) != "none"
+    if wide and not second:
+        raise SystemExit("--headcheck none needs --finder old: the wide finder does not say what is on a head")
+    needed = [a.model, *([a.pose] if wide else []), *([a.headcheck, a.features] if second else [])]
+    if missing := [Path(p).name for p in needed if not Path(p).exists()]:
+        raise SystemExit(f"not found: {', '.join(missing)}. docs/reproduce.md says how to make these files.")
+    return Pipeline(Detector(a.model, a.runtime), PersonTracker(high=POSE_PERSON if wide else limits[PERSON]), limits,
+                    source=a.source.rsplit("/", 1)[-1], run=a.run, store=store,
+                    headcheck=HeadCheck.load(a.headcheck, a.features, a.runtime) if second else None,
+                    finder=WideFinder(PoseNet(a.pose, a.runtime), limits[PERSON]) if wide else None)
+
+
 def start_camera(a, store: EventStore):
     """Start reading and checking the stream in the background -> (reader, function for the page header)."""
-    limits = load_thresholds(a.thresholds)
-    second = HeadCheck.load(a.headcheck, a.features, a.runtime) if a.headcheck else None
-    pipe = Pipeline(Detector(a.model, a.runtime), PersonTracker(high=limits[PERSON]), limits,
-                    source=a.source.rsplit("/", 1)[-1], run=a.run, store=store, headcheck=second)
-    reader = StreamReader(a.source).start()
+    pipe = build(a, store)
+    reader = StreamReader(a.source, a.fps).start()
     threading.Thread(target=watch, args=(reader, pipe), daemon=True).start()
     status = lambda: {"connected": reader.connected, "drops": len(reader.outages), "frames": pipe.counts.frames}
     return reader, status

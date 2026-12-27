@@ -1,0 +1,381 @@
+{
+ "what": "development, not a test: one film left out at a time (both Malta films together, both parts of film 35 together); the limit is chosen on the same scores",
+ "training_heads": {
+  "films": {
+   "hard_hat": 694,
+   "no_hard_hat": 479
+  },
+  "Construction-PPE": {
+   "hard_hat": 1154,
+   "no_hard_hat": 442
+  },
+  "Open Images": {
+   "hard_hat": 916,
+   "no_hard_hat": 1145
+  }
+ },
+ "copies_per_head": 3,
+ "C": 10.0,
+ "film_weight": 3.0,
+ "limit": 0.36,
+ "most_wrong_allowed": 0.05,
+ "helmet_wearers_with_a_judged_head": {
+  "09": 59,
+  "11": 61,
+  "12": 42,
+  "16": 49,
+  "19": 62,
+  "20": 117,
+  "35": 193,
+  "malta": 39
+ },
+ "new_second_step": {
+  "09": {
+   "right": 21,
+   "wrong": 15,
+   "missed": 1,
+   "people": 85,
+   "missing": 22,
+   "wearers_called": 6
+  },
+  "11": {
+   "right": 6,
+   "wrong": 5,
+   "missed": 2,
+   "people": 81,
+   "missing": 8,
+   "wearers_called": 1
+  },
+  "12": {
+   "right": 2,
+   "wrong": 2,
+   "missed": 0,
+   "people": 48,
+   "missing": 2,
+   "wearers_called": 1
+  },
+  "16": {
+   "right": 6,
+   "wrong": 5,
+   "missed": 2,
+   "people": 61,
+   "missing": 8,
+   "wearers_called": 5
+  },
+  "19": {
+   "right": 1,
+   "wrong": 6,
+   "missed": 0,
+   "people": 75,
+   "missing": 1,
+   "wearers_called": 5
+  },
+  "20": {
+   "right": 0,
+   "wrong": 7,
+   "missed": 0,
+   "people": 124,
+   "missing": 0,
+   "wearers_called": 6
+  },
+  "35": {
+   "right": 23,
+   "wrong": 10,
+   "missed": 2,
+   "people": 236,
+   "missing": 25,
+   "wearers_called": 4
+  },
+  "malta": {
+   "right": 301,
+   "wrong": 23,
+   "missed": 112,
+   "people": 463,
+   "missing": 413,
+   "wearers_called": 3
+  }
+ },
+ "all_films": {
+  "right": 360,
+  "wrong": 73,
+  "missed": 119,
+  "people": 1173,
+  "missing": 479,
+  "wearers_called": 31
+ },
+ "why_missed": {
+  "09": {
+   "person_not_found": 0,
+   "head_not_judged": 0,
+   "judged_a_hard_hat": 1
+  },
+  "11": {
+   "person_not_found": 0,
+   "head_not_judged": 0,
+   "judged_a_hard_hat": 2
+  },
+  "12": {
+   "person_not_found": 0,
+   "head_not_judged": 0,
+   "judged_a_hard_hat": 0
+  },
+  "16": {
+   "person_not_found": 0,
+   "head_not_judged": 0,
+   "judged_a_hard_hat": 2
+  },
+  "19": {
+   "person_not_found": 0,
+   "head_not_judged": 0,
+   "judged_a_hard_hat": 0
+  },
+  "20": {
+   "person_not_found": 0,
+   "head_not_judged": 0,
+   "judged_a_hard_hat": 0
+  },
+  "35": {
+   "person_not_found": 0,
+   "head_not_judged": 0,
+   "judged_a_hard_hat": 2
+  },
+  "malta": {
+   "person_not_found": 52,
+   "head_not_judged": 5,
+   "judged_a_hard_hat": 55
+  }
+ },
+ "with_the_limit_from_the_other_films": {
+  "limits": {
+   "09": 0.33,
+   "11": 0.38,
+   "12": 0.38,
+   "16": 0.34,
+   "19": 0.34,
+   "20": 0.33,
+   "35": 0.53,
+   "malta": 0.35
+  },
+  "counts": {
+   "09": {
+    "right": 21,
+    "wrong": 16,
+    "missed": 1,
+    "people": 85,
+    "missing": 22,
+    "wearers_called": 6
+   },
+   "11": {
+    "right": 6,
+    "wrong": 5,
+    "missed": 2,
+    "people": 81,
+    "missing": 8,
+    "wearers_called": 1
+   },
+   "12": {
+    "right": 2,
+    "wrong": 2,
+    "missed": 0,
+    "people": 48,
+    "missing": 2,
+    "wearers_called": 1
+   },
+   "16": {
+    "right": 6,
+    "wrong": 5,
+    "missed": 2,
+    "people": 61,
+    "missing": 8,
+    "wearers_called": 5
+   },
+   "19": {
+    "right": 1,
+    "wrong": 6,
+    "missed": 0,
+    "people": 75,
+    "missing": 1,
+    "wearers_called": 5
+   },
+   "20": {
+    "right": 0,
+    "wrong": 10,
+    "missed": 0,
+    "people": 124,
+    "missing": 0,
+    "wearers_called": 9
+   },
+   "35": {
+    "right": 23,
+    "wrong": 8,
+    "missed": 2,
+    "people": 236,
+    "missing": 25,
+    "wearers_called": 2
+   },
+   "malta": {
+    "right": 302,
+    "wrong": 23,
+    "missed": 111,
+    "people": 463,
+    "missing": 413,
+    "wearers_called": 3
+   }
+  }
+ },
+ "found_and_wrong_by_limit": {
+  "0.05": [
+   407,
+   120
+  ],
+  "0.1": [
+   399,
+   88
+  ],
+  "0.15": [
+   391,
+   63
+  ],
+  "0.2": [
+   382,
+   55
+  ],
+  "0.25": [
+   374,
+   44
+  ],
+  "0.3": [
+   367,
+   38
+  ],
+  "0.35": [
+   361,
+   32
+  ],
+  "0.4": [
+   360,
+   28
+  ],
+  "0.45": [
+   357,
+   27
+  ],
+  "0.5": [
+   351,
+   25
+  ],
+  "0.55": [
+   347,
+   22
+  ],
+  "0.6": [
+   336,
+   19
+  ],
+  "0.65": [
+   328,
+   18
+  ],
+  "0.7": [
+   325,
+   13
+  ],
+  "0.75": [
+   320,
+   10
+  ],
+  "0.8": [
+   312,
+   8
+  ],
+  "0.85": [
+   298,
+   6
+  ],
+  "0.9": [
+   285,
+   5
+  ],
+  "0.95": [
+   259,
+   4
+  ]
+ },
+ "old_second_step": {
+  "note": "trained on films 09, 11, 12, 16, 19 and 20, so its figures there say little",
+  "limit": 0.2,
+  "counts": {
+   "09": {
+    "right": 22,
+    "wrong": 9,
+    "missed": 0,
+    "people": 85,
+    "missing": 22,
+    "wearers_called": 2
+   },
+   "11": {
+    "right": 8,
+    "wrong": 3,
+    "missed": 0,
+    "people": 81,
+    "missing": 8,
+    "wearers_called": 0
+   },
+   "12": {
+    "right": 2,
+    "wrong": 2,
+    "missed": 0,
+    "people": 48,
+    "missing": 2,
+    "wearers_called": 1
+   },
+   "16": {
+    "right": 8,
+    "wrong": 3,
+    "missed": 0,
+    "people": 61,
+    "missing": 8,
+    "wearers_called": 3
+   },
+   "19": {
+    "right": 1,
+    "wrong": 6,
+    "missed": 0,
+    "people": 75,
+    "missing": 1,
+    "wearers_called": 4
+   },
+   "20": {
+    "right": 0,
+    "wrong": 3,
+    "missed": 0,
+    "people": 124,
+    "missing": 0,
+    "wearers_called": 2
+   },
+   "35": {
+    "right": 23,
+    "wrong": 13,
+    "missed": 2,
+    "people": 236,
+    "missing": 25,
+    "wearers_called": 6
+   },
+   "malta": {
+    "right": 312,
+    "wrong": 27,
+    "missed": 101,
+    "people": 463,
+    "missing": 413,
+    "wearers_called": 4
+   }
+  }
+ },
+ "public_validation_pictures": {
+  "hard_hats": 264,
+  "hard_hats_called": 9,
+  "without": 140,
+  "without_found": 132
+ },
+ "model_sha256": "99fdd2a4f4226db5146628386d31a7bcc82e0af605d488a91d871bf43fa1f151"
+}

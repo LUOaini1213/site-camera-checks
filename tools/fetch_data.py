@@ -1,4 +1,4 @@
-"""Download the training images, start weights and site videos named in data/sources.json.
+"""Download the training images, the weights published by Ultralytics and the site videos named in data/sources.json.
 
     python -m tools.fetch_data                 # everything that is missing
     python -m tools.fetch_data --check         # only re-check SHA-256 of files already here
@@ -30,7 +30,7 @@ def sha256(path: Path) -> str:
 
 def items(src: dict) -> list[tuple[Path, dict]]:
     out = [(RAW / src["training_images"]["file"], src["training_images"]),
-           (RAW / "weights" / src["start_weights"]["file"], src["start_weights"])]
+           *((RAW / "weights" / src[k]["file"], src[k]) for k in ("start_weights", "pose_weights"))]
     return out + [(RAW / "video" / v["file"], v) for v in src.get("videos", [])]
 
 

@@ -58,30 +58,45 @@ def decode(raw: np.ndarray, scale: float, left: float, top: float, shape: tuple[
     return Detections(b[keep], score[keep].astype(float), cls[keep].astype(int))
 
 
+def load_network(model_path, runtime: str, threads: int = 0, exact: bool = False):
+    """Function that takes the input array and returns the first output of an ONNX file.
+
+    runtime: "onnxruntime-cpu" or "openvino-<device>", for example "openvino-GPU.0". exact: 32-bit numbers on OpenVINO, which uses 16 bits
+    on the built-in graphics by default. ONNX Runtime always uses 32 bits.
+    """
+    if runtime == "onnxruntime-cpu":
+        import onnxruntime as ort
+        o = ort.SessionOptions()
+        if threads:
+            o.intra_op_num_threads = threads
+        s = ort.InferenceSession(str(model_path), o, providers=["CPUExecutionProvider"])
+        name = s.get_inputs()[0].name
+        return lambda x: s.run(None, {name: x})[0]
+    if runtime.startswith("openvino-"):
+        import openvino as ov
+        core = ov.Core()
+        core.set_property({"CACHE_DIR": str(VAR / "openvino_cache")})   # building for the GPU is slow once
+        settings = {"PERFORMANCE_HINT": "LATENCY"} | ({"INFERENCE_PRECISION_HINT": "f32"} if exact else {})
+        settings |= {"INFERENCE_NUM_THREADS": threads} if threads and runtime.endswith("CPU") else {}
+        m = core.compile_model(str(model_path), runtime.split("-", 1)[1], settings)
+        return lambda x: m(x)[0]
+    raise ValueError(f"unknown runtime {runtime}")
+
+
+def net_input(bgr: np.ndarray, size: tuple[int, int]) -> tuple[np.ndarray, float, float, float]:
+    """Picture -> (1, 3, height, width) numbers from 0 to 1, red first, with scale and padding."""
+    img, s, left, top = letterbox(bgr, size)
+    return np.ascontiguousarray(img[None, :, :, ::-1].transpose(0, 3, 1, 2), np.float32) / 255, s, left, top
+
+
 class Detector:
-    """runtime: "onnxruntime-cpu" or "openvino-<device>", for example "openvino-GPU.0"."""
+    """runtime and exact: see load_network."""
 
     def __init__(self, model_path, runtime: str = "onnxruntime-cpu", size: tuple[int, int] = SITE_INPUT,
-                 threads: int = 0):
+                 threads: int = 0, exact: bool = False):
         self.size, self.runtime = size, runtime
-        if runtime == "onnxruntime-cpu":
-            import onnxruntime as ort
-            o = ort.SessionOptions()
-            if threads:
-                o.intra_op_num_threads = threads
-            s = ort.InferenceSession(str(model_path), o, providers=["CPUExecutionProvider"])
-            name = s.get_inputs()[0].name
-            self._run = lambda x: s.run(None, {name: x})[0]
-        elif runtime.startswith("openvino-"):
-            import openvino as ov
-            core = ov.Core()
-            core.set_property({"CACHE_DIR": str(VAR / "openvino_cache")})   # building for the GPU is slow once
-            m = core.compile_model(str(model_path), runtime.split("-", 1)[1], {"PERFORMANCE_HINT": "LATENCY"})
-            self._run = lambda x: m(x)[0]
-        else:
-            raise ValueError(f"unknown runtime {runtime}")
+        self._run = load_network(model_path, runtime, threads, exact)
 
     def __call__(self, bgr: np.ndarray, conf: float = LOW_CONF) -> Detections:
-        img, s, left, top = letterbox(bgr, self.size)
-        x = np.ascontiguousarray(img[None, :, :, ::-1].transpose(0, 3, 1, 2), np.float32) / 255
+        x, s, left, top = net_input(bgr, self.size)
         return decode(self._run(x), s, left, top, bgr.shape[:2], conf)

@@ -13,6 +13,7 @@ import json
 import re
 import sys
 from datetime import date
+from urllib.parse import quote
 
 from sitecam.config import NAMES
 from sitecam.paths import DATA, LABELS, RESULTS, ROOT
@@ -354,11 +355,12 @@ def training() -> str:
 def videos() -> str:
     rows = {r["video"]: r for r in csv.DictReader((RESULTS / "video_choice.csv").open())}
     src = json.loads((DATA / "sources.json").read_text(encoding="utf-8"))["videos"]
-    day = lambda v: "not stated" if not v["filmed"] else FILMS.get(v["film"]) or f"{date.fromisoformat(v['filmed']):%d %b %Y}".lstrip("0")
-    use = {1: "first test, then training", 2: "second test, then training of the third version", 3: "test {} of the third version"}
+    day = lambda v: "not stated" if not v["filmed"] else v["filmed"] if len(v["filmed"]) < 10 else FILMS.get(v["film"]) or f"{date.fromisoformat(v['filmed']):%d %b %Y}".lstrip("0")
+    use = {1: "first test, then training", 2: "second test, then training of the third version", 3: "test {} of the third version, then training of the fourth",
+           4: "new test of the fourth version"}
     tall = lambda f: pct(int(rows[f]["frames_with_person_ge_120px"]) / int(rows[f]["sampled_frames"])) if f in rows else "not measured"
     return table(["Film", "By", "Filmed", "Length", "Used for", "Sampled frames with a person 120 px or taller"],
-                 [[f"[{v['film']}]({v['page'].replace('(', '%28').replace(')', '%29')})", v["author"], day(v), f"{v['seconds'] / 60:.0f} min", use[v.get("round", 1)].format(v.get("test")),
+                 [[f"[{v['film']}]({quote(v['page'], safe=':/')})", v["author"], day(v), f"{v['seconds'] / 60:.0f} min", use[v.get("round", 1)].format(v.get("test")),
                    tall(v["film"])] for v in src])
 
 
@@ -465,7 +467,7 @@ def left_out() -> str:
 
 def to_fetch() -> str:
     s = json.loads((DATA / "sources.json").read_text(encoding="utf-8"))
-    gb = sum(x["bytes"] for x in [s["training_images"], s["start_weights"], *s["videos"]]) / 1e9
+    gb = sum(x["bytes"] for x in [s["training_images"], s["start_weights"], s["pose_weights"], *s["videos"]]) / 1e9
     t = load("training.json")
     return (f"`tools.fetch_data` downloads about {gb:.1f} GB. The trained weights are not in this repository; training the first version took "
             f"{t['minutes_in_epochs']:.0f} minutes on a 4 GB graphics card." if t else f"`tools.fetch_data` downloads about {gb:.1f} GB.")

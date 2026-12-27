@@ -1,0 +1,12 @@
+{
+ "network": "YOLO11n-pose",
+ "licence": "AGPL-3.0",
+ "weights_sha256": "869e83fcdffdc7371fa4e34cd8e51c838cc729571d1635e5141e3075e9319dc0",
+ "file_sha256": "36eab0dae28bdad33d617c44490dd3613aaf63a9cb4be86bb46f59e8ba1abf80",
+ "megabytes": 12.2,
+ "input": [
+  736,
+  1280
+ ],
+ "largest_difference_from_pytorch": 0.00177001953125
+}

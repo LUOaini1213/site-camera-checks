@@ -2,6 +2,9 @@
 
 With a second look at heads (sitecam/headcheck.py) the detector only says where a head is. One head per person is judged once
 per second, and the majority of the last seconds decides instead of an unbroken run.
+
+With the wider finder (sitecam/finder.py) a second network adds people and heads. It needs the second look, because it does not say
+what is on a head.
 """
 from __future__ import annotations
 
@@ -36,10 +39,12 @@ def to_jpeg(img: np.ndarray) -> bytes:
 
 class Pipeline:
     def __init__(self, detector, tracker, thresholds: dict[int, float], source: str, run: str,
-                 store: EventStore | None = None, parts=("helmet", "vest"), headcheck=None):
+                 store: EventStore | None = None, parts=("helmet", "vest"), headcheck=None, finder=None):
+        if finder and not headcheck:
+            raise ValueError("the wider finder needs the second look at heads")
         self.detect, self.tracker, self.thresholds = detector, tracker, thresholds
         self.source, self.run, self.store, self.parts = source, run, store, parts
-        self.rule, self.votes, self.headcheck = HoldRule(), VoteRule(), headcheck
+        self.rule, self.votes, self.headcheck, self.finder = HoldRule(), VoteRule(), headcheck, finder
         self.timers = {p: TimerRule() for p in parts}
         self.counts = Counts()
         self.session: int | None = None
@@ -53,12 +58,15 @@ class Pipeline:
         self.session = session
         self.counts.frames += 1
         weak = self.detect(frame)
-        people = weak.of(PERSON)
+        people = self.finder.people(frame, weak) if self.finder else weak.of(PERSON)
         tracks = self.tracker.update(people.boxes, people.scores, frame.shape[:2])
         smallest = MIN_PERSON_PX * frame.shape[0] / FRAME_H
         tracks = [t for t in tracks if height(t[1]) >= smallest]
         sure = weak.of(HELMET, NO_HELMET, VEST, NO_VEST).above(self.thresholds)
         states = judge([b for _, b, _ in tracks], sure.boxes, sure.cls, sure.scores)
+        if self.finder:
+            for s, head in zip(states, self.finder.heads([b for _, b, _ in tracks], weak)):
+                s["helmet"] = head
         if self.headcheck:
             self.second_look(ts, frame, [t for t, *_ in tracks], states)
         alerts = []

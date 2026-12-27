@@ -3,6 +3,7 @@
     python -m tools.head_features films         # labelled heads of films 09 to 20, and the heads the finder cuts out there
     python -m tools.head_features ppe           # labelled heads of the Construction-PPE training and validation pictures
     python -m tools.head_features openimages    # heads found in the Open Images pictures, after the sheets were looked at
+    python -m tools.head_features films_4       # fourth version: the same for all ten used films, with the heads the new finder cuts out
 
 Writes data/heads/<name>.npz (git-ignored). Uses the graphics card if there is one. The pictures of the new tests are never read.
 """
@@ -16,8 +17,9 @@ import numpy as np
 
 from sitecam.associate import judge
 from sitecam.boxes import height
-from sitecam.config import CUT_PX, CUT_SIDE, HELMET, MIN_PERSON_PX, NO_HELMET, NO_VEST, PERSON, VEST
+from sitecam.config import CUT_PX, CUT_SIDE, HELMET, MIN_HEAD_PX, MIN_PERSON_PX, NO_HELMET, NO_VEST, PERSON, VEST
 from sitecam.detector import Detector
+from sitecam.finder import heads, sure_people
 from sitecam.headcheck import cut, head_size, to_input
 from sitecam.label_store import LabelStore
 from sitecam.paths import DATA, FRAMES, LABELS, MODELS, PPE
@@ -27,6 +29,7 @@ from tools.common import imread, manifest
 OUT = DATA / "heads"
 SEED, SMALLEST, LARGEST, MOVE = 20261227, 20, 120, 0.10
 ROUNDS = (1, 2)                          # films 09, 16, 20 and 11, 12, 19; the new tests are not listed here
+USED_UP = (*ROUNDS, "3a", "3b")          # plus Malta and film 35, which are training material since the fourth version
 
 
 def moved(box, rng) -> list[float]:
@@ -57,7 +60,7 @@ class Numbers:
         import torch
 
         from tools.export_features import network
-        torch.set_num_threads(3)
+        torch.set_num_threads(2)
         self.torch, self.device = torch, "cuda" if torch.cuda.is_available() else "cpu"
         self.net = network().to(self.device)
 
@@ -110,6 +113,24 @@ def found_heads(frames, numbers: Numbers) -> dict[str, np.ndarray]:
             "found_has_head": np.array(has), "found_x": numbers(cuts)}
 
 
+def found_by_the_new_finder(frames, numbers: Numbers) -> dict[str, np.ndarray]:
+    """The same for the finder of the fourth version, in the number format of the program. "found_has_head": the head is judged, so it was
+    placed and is at least 12 px wide."""
+    from tools.eval_fourth import Methods
+    m, frame, film, people, scores, has, cuts = Methods.load(new=False), [], [], [], [], [], []
+    for row, _ in frames:
+        img = imread(FRAMES / f"{row['name']}.jpg")
+        det, pose = m.detect(img), m.pose(img)
+        p = sure_people(det, pose, m.limits[PERSON])
+        for box, score, part in zip(p.boxes, p.scores, heads(p.boxes, det, pose)):
+            frame.append(row["name"]), film.append(row["film"]), people.append(box), scores.append(score)
+            has.append(part.box is not None and head_size(part.box) >= MIN_HEAD_PX)
+            if has[-1]:
+                cuts.append(cut(img, part.box))
+    return {"found_frame": np.array(frame), "found_film": np.array(film), "found_person": np.array(people), "found_score": np.array(scores),
+            "found_has_head": np.array(has), "found_x": numbers(cuts)}
+
+
 def ppe_heads(split: str):
     from sitecam.boxes import from_yolo
     from tools.found_heads import MIN_PUBLIC_PX
@@ -138,6 +159,9 @@ def main() -> None:
     if what == "films":
         frames = [f for r in ROUNDS for f in LabelStore(LABELS / "ai_draft", manifest(r)).usable()]
         out = collect(film_heads(frames), numbers, public=False) | found_heads(frames, numbers)
+    elif what == "films_4":
+        frames = [f for r in USED_UP for f in LabelStore(LABELS / "ai_draft", manifest(r)).usable()]
+        out = collect(film_heads(frames), numbers, public=False) | found_by_the_new_finder(frames, numbers)
     elif what == "ppe":
         out = {k: v for s in ("train", "val") for k, v in ((f"{s}_{a}", b) for a, b in collect(ppe_heads(s), numbers, public=True).items())}
     elif what == "openimages":
