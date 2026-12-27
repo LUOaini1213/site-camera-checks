@@ -58,6 +58,24 @@ python -m tools.eval_third                 # stops while results/third_version.j
 python -m tools.update_readme              # writes the numbers into the pages
 ```
 
+## Fourth version and its new test
+
+```bash
+python -m tools.export_pose            # YOLO11n-pose as one ONNX file; stops if the weights are not the published ones
+python -m tools.develop_fourth         # the new finder on the used films, with 32-bit numbers and as the program runs
+python -m tools.head_features films_4
+python -m tools.train_headcheck_4      # the second step again, its limit, the development table
+
+python -m tools.draw_frames_4 draw     # frames of the new test
+python -m tools.check_sheet 4          # sheets for the author's check of the labels
+python -m tools.bench_program          # speed of the whole program, 10 minutes, nothing else running
+python -m tools.eval_fourth --check    # what is still missing
+python -m tools.eval_fourth            # scores once; stops if a result exists or ever existed
+python -m tools.update_readme
+```
+
+These commands use the built-in graphics of an Intel processor as `GPU.0`, because the test is scored in the number format of the program.
+
 Two things will not come out exactly the same. The stored reviews of the public heads (`data/openimages_review.json`) belong to the
 author's own weights: another training run finds slightly other heads, and the program then stops and says so. And photos that
 their authors take down later are missing.

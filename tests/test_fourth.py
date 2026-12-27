@@ -68,6 +68,14 @@ def test_nothing_is_counted_while_labels_are_missing():
     assert e.frames_to_score([], {}.get)[2]
 
 
+def test_a_call_about_a_boxed_person_who_is_too_small_to_score_is_no_false_call():
+    lab = label(person(1, 0, "no_helmet", 1, tall=79), person(3, 100, "helmet", 2))
+    lab["boxes"].append({"id": 9, "cls": "ignore", "box": [280, 0, 360, 200], "person": None})
+    found = Detections(np.array([[0, 0, 40, 81], [100, 0, 140, 200], [300, 0, 340, 200], [500, 0, 540, 200]], float), np.full(4, .9), np.full(4, PERSON))
+    calls, nobody = e.person_calls(lab, found, [{"helmet": MISSING}] * 4, "helmet")
+    assert nobody == 1 and [(c["who"], c["flagged"]) for c in calls] == [(2, True)]            # only the one at 500 fits nobody
+
+
 # ---- shares
 def call(missing, flagged, who=1, found=True, said=None):
     return {"who": who, "missing": missing, "flagged": flagged, "found": found, "said": said or (MISSING if flagged else OK)}

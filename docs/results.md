@@ -137,6 +137,53 @@ Helmet wearers wrongly called "no hard hat":
 * On the 200 public validation pictures it finds 135 of 140 heads without a helmet and wrongly calls 11 of 264 helmets.
 <!-- /auto -->
 
+## Fourth version: development
+
+<!-- auto:fourth_development -->
+**Development only, not a test.**
+
+**The new finder with the second step of the third version.** Its limits were chosen on these frames in a trial before. The code of this repository gives the same counts as the trial.
+
+With 32-bit numbers:
+
+|  | Malta: heads without a hard hat found | Film 35: found | Malta: helmet wearers wrongly called | Film 35: wrongly called | Calls that fit no labelled person |
+|---|---|---|---|---|---|
+| Third version | 239 of 413 (58%) | 20 of 25 (80%) | 4 of 50 (8%) | 5 of 211 (2%) | 17 + 3 |
+| Third version with lower finder limits | 283 of 413 (69%) | 22 of 25 (88%) | 5 of 50 (10%) | 7 of 211 (3%) | 22 + 8 |
+| New finder, second step of the third version | 317 of 413 (77%) | 23 of 25 (92%) | 4 of 50 (8%) | 7 of 211 (3%) | 21 + 6 |
+
+In the number format of the program (16 bits for both finders on the built-in graphics):
+
+|  | Malta: heads without a hard hat found | Film 35: found | Malta: helmet wearers wrongly called | Film 35: wrongly called | Calls that fit no labelled person |
+|---|---|---|---|---|---|
+| Third version | 235 of 413 (57%) | 20 of 25 (80%) | 4 of 50 (8%) | 5 of 211 (2%) | 18 + 3 |
+| Third version with lower finder limits | 279 of 413 (68%) | 22 of 25 (88%) | 4 of 50 (8%) | 7 of 211 (3%) | 25 + 8 |
+| New finder, second step of the third version | 312 of 413 (76%) | 23 of 25 (92%) | 4 of 50 (8%) | 6 of 211 (3%) | 23 + 7 |
+
+In Malta 79 of the 498 heads were placed from the points of the second network, 11 of them from the shoulders only. Without the shoulders 316 heads would be found.
+
+**The second step, trained again.** One film at a time was left out (both Malta films together, both parts of film 35 together). A classifier trained on everything else judged the heads that the new finder cut out of it.
+
+| Film | Heads without a hard hat | Old second step: found | New: found | Limit the other films would give | Helmet wearers | With a judged head | Old: wrongly called | New: wrongly called |
+|---|---|---|---|---|---|---|---|---|
+| 09 | 22 | 22\* | 21 | 0.33 | 63 | 59 | 2\* | 6 |
+| 11 | 8 | 8\* | 6 | 0.38 | 73 | 61 | 0\* | 1 |
+| 12 | 2 | 2\* | 2 | 0.38 | 46 | 42 | 1\* | 1 |
+| 16 | 8 | 8\* | 6 | 0.34 | 53 | 49 | 3\* | 5 |
+| 19 | 1 | 1\* | 1 | 0.34 | 74 | 62 | 4\* | 5 |
+| 20 | 0 | 0\* | 0 | 0.33 | 124 | 117 | 2\* | 6 |
+| 35, both parts | 25 | 23 | 23 | 0.53 | 211 | 193 | 6 | 4 |
+| Malta, both films | 413 | 312 | 301 | 0.35 | 50 | 39 | 4 | 3 |
+| all | 479 | 376\* | 360 |  | 694 | 622 | 22\* | 31 |
+
+\* The old second step was trained on films 09 to 20, so its figures there, and in its total, say little.
+
+* The limit is 0.36: the lowest one at which at most 5% of the 622 helmet wearers with a judged head are wrongly called. It was chosen on these same scores. With the limit for each film chosen on the other films, 361 of 479 heads are found and 32 helmet wearers wrongly called.
+* Of the 112 misses in Malta 52 are people the finder did not see, 5 are heads it did not place, and 55 were judged to be hard hats.
+* Trained on 694 heads with and 479 without a hard hat from the films, 1154 and 442 from Construction-PPE, and 916 and 1145 from Open Images.
+* On the 200 public validation pictures it finds 132 of 140 heads without a helmet and wrongly calls 9 of 264 helmets.
+<!-- /auto -->
+
 ## Speed
 
 Time per head for the second step:

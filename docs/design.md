@@ -527,3 +527,27 @@ say how a sentence is read where it leaves something open.
   not lie in an area marked "ignore".
 - **Speed.** The program normally takes five pictures per second and no more. For mark 5 this brake is taken off. A used film (Malta 1) is
   played as a camera stream in a loop, and everything runs: reading, both finders, tracking, second step, blurring and storing.
+
+### Notes after the second step was trained
+
+Written on 27 December 2026, while the new frames were being labelled by another AI assistant. Whoever wrote the programs had seen none of those
+frames and none of the labels, and nothing of the new test had been scored. No rule and no mark was changed.
+
+- **The trial came out exactly the same** with the code of this repository: with 32-bit numbers 317 of 413 heads and 4 of 50 helmet wearers in
+  Malta, 23 of 25 and 7 of 211 on film 35. In the number format of the program it is 312 of 413 and 4 of 50, 23 of 25 and 6 of 211.
+  Placing heads from the shoulders matters little: without it, 316 instead of 317.
+- **The second step, trained again, has the limit 0.36** (0.20 before). With one film left out at a time it finds 301 of 413 heads in Malta, fewer than
+  the old one with its limit (312), and wrongly calls 3 instead of 4 of 50 wearers there and 4 instead of 6 of 211 on film 35. So the gain
+  over the third version comes from the finder. The main entry stays the new finder with the new second step, as fixed above. The file
+  is locked by its SHA-256 in `results/headcheck_dev_4.json`.
+- **The author's check.** The sheets show every person without a hard hat once, with the largest head. The answer counts for all heads of that
+  person. A head named wrong or unclear must be corrected in the labels before anything is scored.
+- **People of 70 to 79 px** are boxed by the labeller but not scored. A call about one of them does not count as a call that fits nobody.
+- **Blur.** A head that was placed from body points is blurred completely, because its box is less exact. The reviewer then sees
+  the person, but not whether there is a hard hat.
+
+**Proposal, not part of the test: still objects.** A post or a machine part that is taken for a person passes the vote over 3 seconds, because it looks
+the same every time. A cheap repair for a fixed camera: at every judgement keep a small grey copy of the person box (16 x 32). An alert is held back
+while the box has moved by less than 2% of its height and all copies of the last 10 seconds differ by no more than the noise of the camera. People breathe, turn and
+shift their weight; a post does not. The open risk is a person who really stands still. So the case should be shown as "nothing moves" instead of
+being dropped. The numbers would have to be set on the used films, and the repair would need its own test on video.

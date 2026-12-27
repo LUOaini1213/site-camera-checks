@@ -2,6 +2,7 @@
 
     python -m tools.mutation_check             # writes results/mutation_check.json
     python -m tools.mutation_check --no-save
+    python -m tools.mutation_check --only finder fourth      # the mistakes that these test files should notice; saves nothing
 
 Each mistake replaces one exact piece of text, which must occur exactly once. The damaged copy lives in a
 temporary folder; the files in the repository are never touched. Exit code 1 if a mistake gets through.
@@ -94,6 +95,52 @@ MUTATIONS = [
     ("tools/check_sheet.py", "if key not in best or", "if True or", "the sheet shows the last picture of a person, not the largest", "third_tools"),
     ("tools/unclear_heads.py", 'b["id"] not in judged', 'b["id"] in judged', "clear heads counted as unclear ones", "associate"),
     ("sitecam/baseline.py", "(hue < 35) | (hue > 90)", "(hue >= 0)", "green leaves pass as helmets", "tools"),
+    ("sitecam/finder.py", "p = p[p[:, 4] >= conf]", "p = p[p[:, 4] >= 0]", "every cell of the pose network is a person", "finder"),
+    ("sitecam/finder.py", "(points[..., 1] - top) / scale", "points[..., 1] / scale", "padding forgotten for the body points", "finder"),
+    ("sitecam/finder.py", ">= SAME_INSIDE).any()", ">= 9).any()", "one person twice when one box lies inside the other", "finder"),
+    ("sitecam/finder.py", "(iou_matrix([box], people)[0] >= SAME_IOU).any() or ", "", "one person twice when the boxes overlap", "finder"),
+    ("sitecam/finder.py", "return join(split(pose.people, POSE_PERSON)[0], split(det.of(PERSON), limit)[0])", "return split(pose.people, POSE_PERSON)[0]", "people that only the detector sees are lost", "finder"),
+    ("sitecam/finder.py", "np.minimum(out.scores[n:], POSE_PERSON - 1e-3)", "out.scores[n:]", "a weak box may start a track", "finder"),
+    ("sitecam/finder.py", "np.maximum(out.scores[:n], POSE_PERSON)", "out.scores[:n]", "a sure person of the detector may not start a track", "finder"),
+    ("sitecam/finder.py", ">= POSE_POINT] for part", ">= 0] for part", "unsure points place heads", "finder"),
+    ("sitecam/finder.py", "y - FACE_BELOW_TOP * size", "y", "head placed below the eyes", "finder"),
+    ("sitecam/finder.py", "    elif both:  ", "    elif False:  ", "nobody has a head from behind", "finder"),
+    ("sitecam/finder.py", "if out[i].box is None and fits[j] >= POSE_FITS", "if fits[j] >= POSE_FITS", "body points replace a head the detector saw", "finder"),
+    ("sitecam/finder.py", "if out[i].box is None and fits[j] >= POSE_FITS", "if out[i].box is None", "a person gets the head of the neighbour", "finder"),
+    ("sitecam/finder.py", "{HELMET: WIDE_HEAD, NO_HELMET: WIDE_HEAD}", "{HELMET: 0, NO_HELMET: 0}", "any weak box is a head", "finder"),
+    ("sitecam/finder.py", 'Part(box=s["helmet"].box', 'Part(s["helmet"].status, box=s["helmet"].box', "the detector's opinion about a head survives", "finder"),
+    ("sitecam/pipeline.py", "if finder and not headcheck:", "if False:", "wide finder without a second step", "finder"),
+    ("sitecam/pipeline.py", 's["helmet"] = head', "pass", "heads of the wide finder are not used", "finder"),
+    ("sitecam/run.py", "high=POSE_PERSON if wide else limits[PERSON]", "high=limits[PERSON]", "tracker keeps the limit of the old finder", "finder"),
+    ("tools/train_headcheck_4.py", "return TOGETHER.get(film, film)", "return film", "one part of a site is judged by a classifier that has seen the other", "fourth"),
+    ("tools/train_headcheck_4.py", "k = trained_on != g", 'k = trained_on != ""', "a film is judged by a classifier that has seen it (fourth version)", "fourth"),
+    ("tools/eval_fourth.py", "if enough(cases(first)):", "if True:", "too few cases go unnoticed", "fourth"),
+    ("tools/eval_fourth.py", 'if lab is not None and not lab["unusable"]]', "if lab is not None]", "unusable frames are scored", "fourth"),
+    ("tools/eval_fourth.py", 'if p["scored"] and p["helmet"] != UNKNOWN]', 'if p["helmet"] != UNKNOWN]', "people too small to score count as cases", "fourth"),
+    ("tools/eval_fourth.py", 'len({(p["film"], p["who"]) for p in x})', 'len({p["who"] for p in x})', "number 1 of every film is one person", "fourth"),
+    ("tools/eval_fourth.py", "part > ONE_PERSON", "part > 1", "one person may decide the result", "fourth"),
+    ("tools/eval_fourth.py", 'int(r["second"] // STRETCH_S)', 'r["second"]', "neighbouring frames are drawn one by one", "fourth"),
+    ("tools/eval_fourth.py", "for f in rng.integers(0, len(films), len(films))]", "for f in range(len(films))]", "the range ignores that films differ", "fourth"),
+    ("tools/eval_fourth.py", "lead >= AHEAD - 1e-9 and lo > 0", "lead >= AHEAD - 1e-9", "a lead by chance passes", "fourth"),
+    ("tools/eval_fourth.py", "wrong <= WRONG + 1e-9", "wrong <= 2 * WRONG", "mark for wrongly called wearers doubled", "fourth"),
+    ("tools/eval_fourth.py", "fit_nobody <= NOBODY + 1e-9", "fit_nobody <= 2 * NOBODY", "mark for calls that fit nobody doubled", "fourth"),
+    ("tools/eval_fourth.py", 'r["minutes"] >= MINUTES', 'r["minutes"] > 0', "a short run counts as the speed test", "fourth"),
+    ("tools/eval_fourth.py", "self.limits | LOWER, self.old)", "self.limits, self.old)", "the cheap repair is not tried", "fourth"),
+    ("tools/eval_fourth.py", '"version_4": said(self.new)', '"version_4": said(self.old)', "the main entry uses the old second step", "fourth"),
+    ("tools/eval_fourth.py", ' or bool(git("log", "--all", "--format=%h", "--", f"results/{RESULT}"))', "", "deleting the result opens the lock", "fourth"),
+    ("tools/eval_fourth.py", " or sha(MODELS / n) != want]", "]", "another model file is scored", "fourth"),
+    ("tools/eval_fourth.py", 'if git("status", "--porcelain", "sitecam", "tools", "data", "results", "docs/design.md"):', "if False:", "scored with changes nobody can see later", "fourth"),
+    ("tools/eval_fourth.py", """ or sha(FRAMES / f"{r['name']}.jpg") != r["sha256"]]""", "]", "other pictures than the labelled ones are scored", "fourth"),
+    ("tools/eval_fourth.py", 'if p["who"] is None]', "if False]", "people without a number are scored", "fourth"),
+    ("tools/eval_fourth.py", "if place(n) & now]", "if False]", "a head the author named wrong is scored", "fourth"),
+    ("tools/eval_fourth.py", "if unseen else []", "if False else []", "heads the author never saw are scored", "fourth"),
+    ("tools/eval_fourth.py", "shown = lambda s: s if ok else", "shown = lambda s: s if True else", "percentages from too few cases (fourth version)", "fourth"),
+    ("tools/check_sheet.py", 'height(b["box"]) > height(p["box"])', "False", "the sheet shows the first head, not the largest", "fourth"),
+    ("tools/check_sheet.py", "if tall and (", "if (", "the sheet shows people who are not scored", "fourth"),
+    ("tools/bench_program.py", "round((n1 - n0) / (t1 - t0), 2)", "round(n1 / t1, 2)", "pictures of the warm-up count for the speed", "fourth"),
+    ("tools/export_pose.py", 'if p.key != "date"]', "]", "no two exports are the same", "fourth"),
+    ("tools/export_pose.py", "if (got := sha(weights)) != want:", "if False:", "other weights are exported", "fourth"),
+    ("tools/update_readme.py", 'v["pictures_per_second"] >= 5 if speed else None', 'v["pictures_per_second"] >= 5 if v else None', "a short run is shown as a met speed mark", "readme"),
 ]
 
 # compares README.md with results/, which this program is about to change; it says nothing about the code
@@ -131,14 +178,16 @@ def caught(m: tuple) -> bool:
 def main() -> None:
     if not tests_pass(None, "", "test_*.py"):
         raise SystemExit("the tests already fail on an undamaged copy; fix that first")
+    only = sys.argv[sys.argv.index("--only") + 1:] if "--only" in sys.argv else None
+    chosen = [m for m in MUTATIONS if not only or m[4] in only]
     with ThreadPoolExecutor(2) as pool:
-        got = list(pool.map(caught, MUTATIONS))
-    rows = [{"file": m[0], "mistake": m[3], "caught": ok} for m, ok in zip(MUTATIONS, got)]
+        got = list(pool.map(caught, chosen))
+    rows = [{"file": m[0], "mistake": m[3], "caught": ok} for m, ok in zip(chosen, got)]
     for r in rows:
         if not r["caught"]:
             print("NOT CAUGHT:", r["file"], "-", r["mistake"])
     print(f"{sum(got)} of {len(got)} caught")
-    if "--no-save" not in sys.argv:
+    if "--no-save" not in sys.argv and not only:
         write_result("mutation_check.json", {"planted": len(got), "caught": sum(got), "mistakes": rows})
     raise SystemExit(0 if all(got) else 1)
 

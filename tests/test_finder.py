@@ -72,6 +72,7 @@ def test_two_boxes_show_one_person_when_they_overlap_or_one_lies_inside_the_othe
     assert not f.is_there([75, 0, 175, 160], there)                    # a neighbour: a quarter of the smaller box is shared
     assert f.is_there([20, 0, 120, 160], there) and not f.is_there([30, 0, 130, 160], there)      # 80% and 70% inside
     assert not f.is_there([0, 0, 9, 9], np.zeros((0, 4)))
+    assert f.is_there([0, 150, 100, 550], there) and not f.is_there([0, 160, 100, 560], there)    # overlap 0.455 and 0.43, only 62% and 60% inside
 
 
 def test_tracker_gets_weak_boxes_too_but_none_that_may_start_a_track():

@@ -257,11 +257,11 @@ def photo_check(frames, m: Methods) -> dict[str, int]:
 
 # ---- lock
 def git(*args: str) -> str:
-    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, check=True).stdout.decode("utf-8", "replace").strip()
 
 
 def scored_before() -> bool:
-    return (RESULTS / RESULT).exists() or bool(git("log", "--all", "--oneline", "--", f"results/{RESULT}"))
+    return (RESULTS / RESULT).exists() or bool(git("log", "--all", "--format=%h", "--", f"results/{RESULT}"))
 
 
 def locked_files() -> dict[str, str]:

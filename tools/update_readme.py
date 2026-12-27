@@ -217,7 +217,7 @@ def intro() -> str:
     a, b, m = r["A"], r["B"], r["marks"]
     s, v3, w = a["second_step"], a["detector_version_3"], b["second_step"]
     handed = s["found"] + e["A"]["missed_judged_a_hard_hat"]
-    return (f"In the latest, third version a second small program judges every head that the detector finds. On two short films from another site, in Malta, with at "
+    return (f"In the third version, the last one that was tested, a second small program judges every head that the detector finds. On two short films from another site, in Malta, with at "
             f"least {s['people_without']} people without a hard hat, it found {of(s['found'], s['cases'], 'such heads')}. "
             f"That {'meets' if m['A_finds_60_percent'] else 'misses'} the 60% set in advance. Its lead of {100 * (s['found'] - v3['found']) / s['cases']:.0f} points over a "
             f"detector retrained on the same pictures {'meets' if m['A_15_points_more_than_version_3'] else 'misses'} the 15 asked for. Most misses are people or heads that the "
@@ -430,8 +430,100 @@ def state() -> str:
         ["Third version: a second look at every head", f"tested once: {third_verdict(r)}; **the two on the Malta films missed**" if r and not (
             r["marks"]["A_finds_60_percent"] or r["marks"]["A_15_points_more_than_version_3"]) else f"tested once: {third_verdict(r)}" if r else
          "built and trained. **Its three tests are not scored yet**"],
-        ["Vote over 3 seconds on video", "built, **not tested**"],
-        ["Speed of the detector", "measured" if load("speed.json") else "**not measured yet**"]])
+        ["Fourth version: a second network looks for people and heads", "tested once, see below" if load("fourth_version.json") else
+         "built and trained. **Its new test is not scored yet**" if load("headcheck_dev_4.json") else "**not trained yet**"],
+        ["Vote over 3 seconds on video", "built, **not tested**. A still object that is taken for a person can pass it"],
+        ["Speed of the whole program", program_speed()]])
+
+
+# ---- fourth version
+FINDERS = {"version_3": "Third version", "version_3_lower_limits": "Third version with lower finder limits", "new_finder_old_step": "New finder, second step of the third version"}
+
+
+def program_speed() -> str:
+    r = load("program_speed.json")
+    return f"{r['pictures_per_second']:.1f} pictures per second over {r['minutes']:.0f} minutes" if r else "**not measured yet**"
+
+
+def finder_rows(d: dict) -> list[list[str]]:
+    a, b = d["Malta"], d["film 35"]
+    return [[n, of(a[k]["found"], a[k]["heads_without"]), of(b[k]["found"], b[k]["heads_without"]), of(a[k]["wearers_called"], a[k]["helmet_wearers"]),
+             of(b[k]["wearers_called"], b[k]["helmet_wearers"]), f"{a[k]['calls_that_fit_nobody']} + {b[k]['calls_that_fit_nobody']}"] for k, n in FINDERS.items()]
+
+
+FINDER_HEAD = ["", "Malta: heads without a hard hat found", "Film 35: found", "Malta: helmet wearers wrongly called", "Film 35: wrongly called", "Calls that fit no labelled person"]
+
+
+def fourth() -> str:
+    """What is known before the new test is scored."""
+    f, r = load("finder_dev_4.json"), load("headcheck_dev_4.json")
+    if not (f and r):
+        return "**Pending.** The fourth version is not trained yet."
+    m, l, old = r["new_second_step"]["malta"], r["new_second_step"]["35"], f["number_format_of_the_program"]["Malta"]["new_finder_old_step"]
+    row = ["**New finder, second step trained again**, each film judged by a classifier that has not seen it", of(m["right"], m["missing"]), of(l["right"], l["missing"]),
+           of(m["wearers_called"], m["people"] - m["missing"]), of(l["wearers_called"], l["people"] - l["missing"]),
+           f"{m['wrong'] - m['wearers_called']} + {l['wrong'] - l['wearers_called']}"]
+    compare = "fewer" if m["right"] < old["found"] else "more" if m["right"] > old["found"] else "as many"
+    return "\n".join([
+        "**Development figures, not a test.** The limits of the new finder were chosen on these same frames.", "",
+        table(FINDER_HEAD, [*finder_rows(f["number_format_of_the_program"]), row]), "",
+        f"* The new finder is what helps. The second step that was trained again finds {compare} heads in Malta than the old one ({m['right']} against {old['found']}); its limit, {r['limit']:.2f}, follows from the rule "
+        f"that at most {pct(r['most_wrong_allowed'])} of the helmet wearers of all used films may be wrongly called.",
+        "* The main entry of the new test was fixed before: new finder and new second step, whatever the others reach."])
+
+
+def fourth_marks() -> str:
+    """The five marks of the new test, each next to its result."""
+    r, v = load("fourth_version.json"), load("program_speed.json")
+    if not r:
+        return "**Pending.** The new test is not scored yet: 20 frames from each of six films from six places, chosen from still previews only."
+    m, e, met = r["marks"], r["entries"]["version_4"], lambda v: "no verdict" if v is None else "met" if v else "**missed**"
+    enough, say = r["enough_cases"], {"all_heads": "", "every_person_once": ", every person counted once"}
+    span = lambda k: f", 95% range {100 * m[k][0]:.0f} to {100 * m[k][1]:.0f}"
+    found, called = (f"{e[a]} of {e[b]}" + (f"; {pct(m[c])}{say[m[d]]}{span(c + '_range95')}%" if enough else "") for a, b, c, d in
+                     (("found", "heads_without", "found", "found_counts"), ("wearers_called", "helmet_wearers", "wearers_called", "wearers_count")))
+    speed = v and v["minutes"] >= 10
+    return table(["Mark, set in advance", "Result", ""], [
+        ["at least 60% of the heads without a hard hat found", found, met(m["1_finds_60_percent"])],
+        ["at most 5% of the helmet wearers wrongly called", called, met(m["2_at_most_5_percent_of_wearers"])],
+        ["at least 10 points more found than the third version, 95% range above zero",
+         f"{100 * m['lead']:.0f} points{span('lead_range95')}" if enough else f"{e['found']} against {r['entries']['version_3']['found']}", met(m["3_ten_points_more_than_version_3"])],
+        ["at most 10 calls per 100 frames that fit no labelled person", f"{m['calls_per_100_frames_that_fit_nobody']:.1f}", met(m["4_at_most_10_calls_per_100_frames_that_fit_nobody"])],
+        ["at least 5 pictures per second for the whole program over 10 minutes", program_speed(), met(v["pictures_per_second"] >= 5 if speed else None)]])
+
+
+def fourth_development() -> str:
+    """Every development table of the fourth version."""
+    f, r = load("finder_dev_4.json"), load("headcheck_dev_4.json")
+    if not (f and r):
+        return "**Pending.** The fourth version is not trained yet."
+    new, old, cut, why, fair, t, v = (r[k] for k in ("new_second_step", "old_second_step", "helmet_wearers_with_a_judged_head", "why_missed", "with_the_limit_from_the_other_films",
+                                                     "training_heads", "public_validation_pictures"))
+    old, name = old["counts"], lambda g: {"malta": "Malta, both films", "35": "35, both parts"}.get(g, g)
+    seen, h = lambda g: "\\*" if g not in ("malta", "35") else "", f["32_bit"]["Malta"]["heads"]
+    row = lambda g: [name(g), new[g]["missing"], f"{old[g]['right']}{seen(g)}", new[g]["right"], fair["limits"][g], new[g]["people"] - new[g]["missing"], cut[g],
+                     f"{old[g]['wearers_called']}{seen(g)}", new[g]["wearers_called"]]
+    add = lambda d, k: sum(x[k] for x in d.values())
+    total = ["all", add(new, "missing"), f"{add(old, 'right')}\\*", add(new, "right"), "", add(new, "people") - add(new, "missing"), sum(cut.values()), f"{add(old, 'wearers_called')}\\*", add(new, "wearers_called")]
+    c, w = fair["counts"], why["malta"]
+    return "\n".join([
+        "**Development only, not a test.**", "",
+        "**The new finder with the second step of the third version.** Its limits were chosen on these frames in a trial before. The code of this repository gives the same counts as the trial.", "",
+        "With 32-bit numbers:", "", table(FINDER_HEAD, finder_rows(f["32_bit"])), "",
+        "In the number format of the program (16 bits for both finders on the built-in graphics):", "", table(FINDER_HEAD, finder_rows(f["number_format_of_the_program"])), "",
+        f"In Malta {h['points']} of the {h['points'] + h['detector']} heads were placed from the points of the second network, {h['of_these_from_the_shoulders']} of them from the shoulders only. Without the shoulders "
+        f"{h['without_the_shoulders']['found']} heads would be found.", "",
+        "**The second step, trained again.** One film at a time was left out (both Malta films together, both parts of film 35 together). A classifier trained on everything else judged the heads that the new finder "
+        "cut out of it.", "",
+        table(["Film", "Heads without a hard hat", "Old second step: found", "New: found", "Limit the other films would give", "Helmet wearers", "With a judged head", "Old: wrongly called", "New: wrongly called"],
+              [*map(row, new), total]), "",
+        "\\* The old second step was trained on films 09 to 20, so its figures there, and in its total, say little.", "",
+        f"* The limit is {r['limit']:.2f}: the lowest one at which at most {pct(r['most_wrong_allowed'])} of the {sum(cut.values())} helmet wearers with a judged head are wrongly called. It was chosen on these same scores. With the limit for each "
+        f"film chosen on the other films, {add(c, 'right')} of {add(c, 'missing')} heads are found and {add(c, 'wearers_called')} helmet wearers wrongly called.",
+        f"* Of the {new['malta']['missed']} misses in Malta {w['person_not_found']} are people the finder did not see, {w['head_not_judged']} are heads it did not place, and {w['judged_a_hard_hat']} were judged to be hard hats.",
+        f"* Trained on {t['films']['hard_hat']} heads with and {t['films']['no_hard_hat']} without a hard hat from the films, {t['Construction-PPE']['hard_hat']} and {t['Construction-PPE']['no_hard_hat']} from Construction-PPE, and "
+        f"{t['Open Images']['hard_hat']} and {t['Open Images']['no_hard_hat']} from Open Images.",
+        f"* On the 200 public validation pictures it finds {v['without_found']} of {v['without']} heads without a helmet and wrongly calls {v['hard_hats_called']} of {v['hard_hats']} helmets."])
 
 
 def photos() -> str:
@@ -439,7 +531,7 @@ def photos() -> str:
     drawn = json.loads((DATA / "openimages_drawn.json").read_text(encoding="utf-8"))["pictures"]
     used = json.loads((DATA / "rival_pictures.json").read_text(encoding="utf-8"))["open_images_pictures"]
     c, r = json.loads((DATA / "frames_manifest_3c.json").read_text(encoding="utf-8"))["frames"], load("third_version.json")
-    return (f"- **Public photos, for training the third version:** {used} pictures from [Open Images V7](https://storage.googleapis.com/openimages/web/index.html) by Flickr users, listed as "
+    return (f"- **Public photos, for training the third and fourth version:** {used} pictures from [Open Images V7](https://storage.googleapis.com/openimages/web/index.html) by Flickr users, listed as "
             f"CC BY 2.0. {len(drawn):,} were drawn at random by their checked labels (hard hat, turban, bandana, baseball cap, knit cap, beanie); not all of them still exist. The detector found "
             f"{review['heads']:,} heads in them. An AI assistant looked at every one and removed {len(review['removed']):,}, among them everybody who might be under 18.\n"
             f"- **Public photos, for test C:** {len(c)} photos of people with a cloth head covering, by {len({x['uploader'] for x in c})} uploaders on Wikimedia Commons, each under a free licence" +
@@ -489,11 +581,12 @@ def zh() -> str:
         f"马耳他影片里 {a['cases']} 个没戴安全帽的头找到 {a['found']} 个（{pct(a['found'] / a['cases'])}），没到事先定的 60%；比重新训练的检测模型高 {lead:.0f} 个百分点，也没到 15 个。"
         f"原工地的新画面里，{b['helmet_wearers']} 个戴帽的错报 {b['wearers_called']} 个，{b['cases']} 个没戴的找到 {b['found']} 个，但其中 {e['B']['cases_of_the_first_person']} 个是同一个人。",
         "4. 标注由 AI 起草、另一遍 AI 复查，作者只看了没戴安全帽的头。测的是单张画面，视频上“3 秒内多数决定”这一步还没测过。",
-        "5. 训练图来自 Construction-PPE（CC BY 4.0，部分是生成的图）和 Open Images（CC BY 2.0），视频来自 Wikimedia Commons（作者 Acabashi 和 Frank Vincentz，CC BY-SA）。图片、视频和训练好的模型都不在仓库里。"])
+        "5. 第四版多用一个小模型找人和脸，好把漏掉的人和头补回来，另一个小模型也重新训练了。" + ("结果见上面的表。" if load("fourth_version.json") else "它的新测试还没有打分，所以现在没有结果可说。"),
+        "6. 训练图来自 Construction-PPE（CC BY 4.0，部分是生成的图）和 Open Images（CC BY 2.0），视频来自 Wikimedia Commons（作者 Acabashi 和 Frank Vincentz，CC BY-SA）。图片、视频和训练好的模型都不在仓库里。"])
 
 
 BLOCKS = {f.__name__: f for f in (intro, state, third_marks, third_methods, third_notes, early, other, photos, left_out, zh, to_fetch, videos,
-                                  validation, site_frames, second_test, third_development, headcheck_speed, alerts, drops, speed, training, tests)}
+                                  validation, site_frames, second_test, third_development, fourth, fourth_marks, fourth_development, headcheck_speed, alerts, drops, speed, training, tests)}
 
 
 def render(text: str) -> str:

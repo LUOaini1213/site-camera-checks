@@ -5,7 +5,7 @@ vest. Each case comes with a time and a face-blurred picture, and a person confi
 people without a helmet.**
 
 <!-- auto:intro -->
-In the latest, third version a second small program judges every head that the detector finds. On two short films from another site, in Malta, with at least 50 people without a hard hat, it found 239 of 413 such heads (58%). That misses the 60% set in advance. Its lead of 13 points over a detector retrained on the same pictures misses the 15 asked for. Most misses are people or heads that the detector never found: of the 265 such heads it handed over, 239 were judged correctly (90%). On 100 new frames of the first site, in London, it wrongly called 5 of 211 helmet wearers (2%) and found 20 of 25 heads without a hard hat, against 5 for the second version. But 23 of those 25 show one man.
+In the third version, the last one that was tested, a second small program judges every head that the detector finds. On two short films from another site, in Malta, with at least 50 people without a hard hat, it found 239 of 413 such heads (58%). That misses the 60% set in advance. Its lead of 13 points over a detector retrained on the same pictures misses the 15 asked for. Most misses are people or heads that the detector never found: of the 265 such heads it handed over, 239 were judged correctly (90%). On 100 new frames of the first site, in London, it wrongly called 5 of 211 helmet wearers (2%) and found 20 of 25 heads without a hard hat, against 5 for the second version. But 23 of those 25 show one man.
 <!-- /auto -->
 
 The test videos are edited films, not fixed site cameras. In the London films most people wear a helmet, in the Malta films most
@@ -16,7 +16,7 @@ do not.
 ```mermaid
 flowchart LR
   A[Camera stream] --> B[Reader: 5 frames per second, reconnects]
-  B --> C[Detector finds people, heads, vests]
+  B --> C[Two networks find people, heads, vests]
   C --> D[Second step judges each head: hard hat or not]
   C --> E[Tracking gives each person a number]
   D --> F{No hard hat in most looks of 3 s?}
@@ -28,10 +28,12 @@ flowchart LR
 
 - The stream is **RTSP** (Real Time Streaming Protocol), which most site cameras speak. The detector is **YOLO11n**, a small
   object-detection network. **ByteTrack** follows each person from frame to frame.
+- Since the fourth version **YOLO11n-pose**, a published network that finds people and points on their bodies, looks at the same picture. It
+  adds people the detector misses. Where the detector sees no head, the points of the face or the shoulders say where it is.
 - The second step cuts out each head. **DINOv2-small**, a general picture network that is used unchanged, turns the cut-out into numbers,
-  and a simple trained classifier decides "hard hat" or "no hard hat". It is an option; without it the detector decides alone.
+  and a simple trained classifier decides "hard hat" or "no hard hat".
 - If no head is found, the state is "unknown", never "missing". A vest counts as missing only after 3 seconds in a row without one.
-- Pictures are blurred before they are written to disk. The blur depends on the detector: a person it misses stays sharp.
+- Pictures are blurred before they are written to disk. The blur depends on the two networks: a person both miss stays sharp.
 
 ## State
 
@@ -42,12 +44,36 @@ flowchart LR
 | First version: trained on public pictures | found 12 of 30 heads without a helmet, with 29 false calls: both marks **missed** |
 | Second version: plus 100 labelled frames of the site | 0 false calls, but found 1 of 11: too few cases for a verdict, close to never alerting |
 | Third version: a second look at every head | tested once: four of six pass marks met; **the two on the Malta films missed** |
-| Vote over 3 seconds on video | built, **not tested** |
-| Speed of the detector | **not measured yet** |
+| Fourth version: a second network looks for people and heads | built and trained. **Its new test is not scored yet** |
+| Vote over 3 seconds on video | built, **not tested**. A still object that is taken for a person can pass it |
+| Speed of the whole program | **not measured yet** |
 <!-- /auto -->
 
 The questions, the pass marks and the way the test pictures were drawn were written down first, before training and before scoring:
 [docs/design.md](docs/design.md).
+
+## Fourth version: finding more people and more heads
+
+In the third version most misses were people or heads that the detector never found. So a second network now looks for them, and the second step was
+trained again with the heads of the Malta films and of film 35. These films are therefore no test any more. Six new films from six other places are.
+
+<!-- auto:fourth_marks -->
+**Pending.** The new test is not scored yet: 20 frames from each of six films from six places, chosen from still previews only.
+<!-- /auto -->
+
+<!-- auto:fourth -->
+**Development figures, not a test.** The limits of the new finder were chosen on these same frames.
+
+|  | Malta: heads without a hard hat found | Film 35: found | Malta: helmet wearers wrongly called | Film 35: wrongly called | Calls that fit no labelled person |
+|---|---|---|---|---|---|
+| Third version | 235 of 413 (57%) | 20 of 25 (80%) | 4 of 50 (8%) | 5 of 211 (2%) | 18 + 3 |
+| Third version with lower finder limits | 279 of 413 (68%) | 22 of 25 (88%) | 4 of 50 (8%) | 7 of 211 (3%) | 25 + 8 |
+| New finder, second step of the third version | 312 of 413 (76%) | 23 of 25 (92%) | 4 of 50 (8%) | 6 of 211 (3%) | 23 + 7 |
+| **New finder, second step trained again**, each film judged by a classifier that has not seen it | 301 of 413 (73%) | 23 of 25 (92%) | 3 of 50 (6%) | 4 of 211 (2%) | 20 + 6 |
+
+* The new finder is what helps. The second step that was trained again finds fewer heads in Malta than the old one (301 against 312); its limit, 0.36, follows from the rule that at most 5% of the helmet wearers of all used films may be wrongly called.
+* The main entry of the new test was fixed before: new finder and new second step, whatever the others reach.
+<!-- /auto -->
 
 ## Third version: a second look at every head
 
@@ -147,10 +173,12 @@ scoring. With the models in `models/`, play a film as a camera and watch it:
 
 ```bash
 python -m tools.camera --film 16
-python -m sitecam.run --source rtsp://127.0.0.1:8554/site --model models/ppe2.onnx --thresholds data/thresholds_2.json --headcheck models/headcheck.json
+python -m sitecam.run --source rtsp://127.0.0.1:8554/site --runtime openvino-GPU.0
 ```
 
-Leave out `--headcheck` for the second version, and `--model` and `--thresholds` too for the first.
+`--runtime openvino-GPU.0` uses the built-in graphics of an Intel processor; without it everything runs on the processor, which is slower. This
+is the fourth version. For the third, add `--finder old --headcheck models/headcheck.json`. For the second, add `--finder old --headcheck none`,
+and for the first also `--model models/ppe.onnx --thresholds data/thresholds.json`.
 
 ## Data
 
@@ -159,11 +187,13 @@ No picture and no film is in this repository. The tools download them; the train
 - **Training pictures:** [Construction-PPE](https://docs.ultralytics.com/datasets/detect/construction-ppe/) by the Ultralytics team,
   CC BY 4.0: 800 pictures for training, 200 for validation. The authors say that some of them are generated, but not which ones.
 - **London films:** eight films of one building site by Acabashi, Wikimedia Commons, CC BY-SA 4.0. Films 09, 16 and 20 were the first test, films 11, 12
-  and 19 the second; all six were then used for training. The two parts of film 35 are test B.
-- **Malta films:** two films of building work in Mdina by Frank Vincentz, Wikimedia Commons, CC BY-SA 3.0. They are test A.
+  and 19 the second; all six were then used for training. The two parts of film 35 were test B, then training for the fourth version.
+- **Malta films:** two films of building work in Mdina by Frank Vincentz, Wikimedia Commons, CC BY-SA 3.0. They were test A, then training for the
+  fourth version.
+- **Six films for the new test,** from Germany, China, Japan, the Philippines, Iran and the Netherlands, all from Wikimedia Commons.
 
 <!-- auto:photos -->
-- **Public photos, for training the third version:** 812 pictures from [Open Images V7](https://storage.googleapis.com/openimages/web/index.html) by Flickr users, listed as CC BY 2.0. 1,500 were drawn at random by their checked labels (hard hat, turban, bandana, baseball cap, knit cap, beanie); not all of them still exist. The detector found 2,695 heads in them. An AI assistant looked at every one and removed 634, among them everybody who might be under 18.
+- **Public photos, for training the third and fourth version:** 812 pictures from [Open Images V7](https://storage.googleapis.com/openimages/web/index.html) by Flickr users, listed as CC BY 2.0. 1,500 were drawn at random by their checked labels (hard hat, turban, bandana, baseball cap, knit cap, beanie); not all of them still exist. The detector found 2,695 heads in them. An AI assistant looked at every one and removed 634, among them everybody who might be under 18.
 - **Public photos, for test C:** 60 photos of people with a cloth head covering, by 54 uploaders on Wikimedia Commons, each under a free licence; 58 were scored.
 <!-- /auto -->
 
@@ -186,6 +216,7 @@ Links, dates and lengths of the films are in [docs/reproduce.md](docs/reproduce.
 - **Only heads without a hard hat were checked by a person.** All other labels rest on AI assistants alone, so recall may look too high.
 - **How frames were drawn.** Most frames of the first two tests come from seconds in which a stock person detector saw somebody. That can make recall look better than it is. Share of people found in those frames and in the 20 or so drawn without it: first test 66% and 56%; second test 80% and 77% (second version). The frames of A and B were drawn without any detector.
 <!-- /auto -->
+- A head that was placed from body points is blurred completely.
 - The blur sometimes hides the helmet as well as the face. Then the picture does not help the person who has to decide.
 - A real site would also need rules on who may see the pictures and how long they are kept.
 
@@ -202,5 +233,6 @@ Code: [AGPL-3.0](LICENSE), because it uses the Ultralytics library, which has th
 2. 第一版只用公开图片训练：在真实工地画面上，报出来的只有 29% 是对的，该找的只找到 40%，两条线都没到。第二版加了同一工地的 100 张画面：误报从 14 次降到 0 次，但 11 例里只找到 1 例。
 3. 第三版让检测模型只负责找头，另一个小模型判断是不是安全帽。马耳他影片里 413 个没戴安全帽的头找到 239 个（58%），没到事先定的 60%；比重新训练的检测模型高 13 个百分点，也没到 15 个。原工地的新画面里，211 个戴帽的错报 5 个，25 个没戴的找到 20 个，但其中 23 个是同一个人。
 4. 标注由 AI 起草、另一遍 AI 复查，作者只看了没戴安全帽的头。测的是单张画面，视频上“3 秒内多数决定”这一步还没测过。
-5. 训练图来自 Construction-PPE（CC BY 4.0，部分是生成的图）和 Open Images（CC BY 2.0），视频来自 Wikimedia Commons（作者 Acabashi 和 Frank Vincentz，CC BY-SA）。图片、视频和训练好的模型都不在仓库里。
+5. 第四版多用一个小模型找人和脸，好把漏掉的人和头补回来，另一个小模型也重新训练了。它的新测试还没有打分，所以现在没有结果可说。
+6. 训练图来自 Construction-PPE（CC BY 4.0，部分是生成的图）和 Open Images（CC BY 2.0），视频来自 Wikimedia Commons（作者 Acabashi 和 Frank Vincentz，CC BY-SA）。图片、视频和训练好的模型都不在仓库里。
 <!-- /auto -->

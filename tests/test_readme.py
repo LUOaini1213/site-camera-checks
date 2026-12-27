@@ -82,3 +82,26 @@ def test_missed_marks_are_shown_as_missed(tmp_path, monkeypatch):
 def test_hand_drawn_or_hand_labelled_is_not_claimed():
     for page in update_readme.PAGES:
         assert "hand-labelled" not in (ROOT / page).read_text(encoding="utf-8").lower()
+
+
+def test_new_test_reads_pending_until_it_is_scored_and_then_shows_every_mark(tmp_path, monkeypatch):
+    dev = {n: (RESULTS / n).read_text(encoding="utf-8") for n in ("finder_dev_4.json", "headcheck_dev_4.json")}
+    monkeypatch.setattr(update_readme, "RESULTS", tmp_path)
+    for n, text in dev.items():
+        (tmp_path / n).write_text(text, encoding="utf-8")
+    assert "**Pending.**" in update_readme.fourth_marks() and "not a test" in update_readme.fourth() and "not a test" in update_readme.fourth_development()
+    m = {"1_finds_60_percent": True, "2_at_most_5_percent_of_wearers": False, "3_ten_points_more_than_version_3": True, "4_at_most_10_calls_per_100_frames_that_fit_nobody": False,
+         "calls_per_100_frames_that_fit_nobody": 12.5, "found": .7, "found_counts": "every_person_once", "found_range95": [.6, .8], "wearers_called": .1, "wearers_count": "all_heads",
+         "wearers_called_range95": [.05, .2], "lead": .12, "lead_range95": [.01, .2]}
+    r = {"marks": m, "enough_cases": True, "entries": {"version_4": {"found": 70, "heads_without": 100, "wearers_called": 9, "helmet_wearers": 90}, "version_3": {"found": 58}}}
+
+    def rows(**change):
+        (tmp_path / "fourth_version.json").write_text(json.dumps(r | change), encoding="utf-8")
+        return [[c.strip() for c in line.split("|")[2:4]] for line in update_readme.fourth_marks().split("\n")[2:]]
+    assert rows() == [["70 of 100; 70%, every person counted once, 95% range 60 to 80%", "met"], ["9 of 90; 10%, 95% range 5 to 20%", "**missed**"],
+                      ["12 points, 95% range 1 to 20", "met"], ["12.5", "**missed**"], ["**not measured yet**", "no verdict"]]
+    few = {k: None for k in m if k[0] in "123"} | {k: m[k] for k in m if k[0] in "4c"}
+    assert rows(enough_cases=False, marks=few)[0] == ["70 of 100", "no verdict"] and rows(enough_cases=False, marks=few)[2] == ["70 against 58", "no verdict"]
+    for minutes, fps, want in ((10, 5, "met"), (10, 4.9, "**missed**"), (1, 9, "no verdict")):
+        (tmp_path / "program_speed.json").write_text(json.dumps({"minutes": minutes, "pictures_per_second": fps}))
+        assert rows()[4][1] == want
