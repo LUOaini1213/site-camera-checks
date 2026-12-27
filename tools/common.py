@@ -42,7 +42,9 @@ def sha(path: Path) -> str:
 
 def write_result(name: str, data: dict, folder: Path = RESULTS) -> None:
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / name).write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    half = folder / f"{name}.tmp"
+    half.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    half.replace(folder / name)                                         # in one step: a crash cannot leave half a result
     print("written:", f"{folder.name}/{name}")
 
 

@@ -10,7 +10,8 @@ All coordinates are pixels of the 1920 x 1080 frame. A draft is {"unusable": fal
 "head": "helmet" | "no_helmet" | null, "head_box": [...] | null, "body": "vest" | "no_vest" | null, "body_box": [...] | null}],
 "ignore": [[x1,y1,x2,y2]]}. null means "cannot tell". The tested model is never loaded here.
 In the Malta frames (test A) every person also gets "who": a number for the same person in all frames of both films, going by clothing,
-build and place; the same number when in doubt. In the photos of test C only the main person is drawn.
+build and place; the same number when in doubt. In the photos of test C only the main person is drawn. In the test of the fifth version a draft also says
+"done": true when the picture is finished, and "why" if it is unusable (docs/labelling_rules_5.md).
 """
 from __future__ import annotations
 
@@ -36,7 +37,7 @@ def font(size: int):
 
 
 def store() -> LabelStore:
-    rows = [r for k in (1, 2, "3a", "3b", "3c") if (DATA / f"frames_manifest{tag(k)}.json").exists() for r in manifest(k)]
+    rows = [r for k in (1, 2, "3a", "3b", "3c", 4, 5) if (DATA / f"frames_manifest{tag(k)}.json").exists() for r in manifest(k)]
     return LabelStore(DRAFTS, rows)
 
 
@@ -111,7 +112,7 @@ def to_label(draft: dict) -> dict:
                 add(p[part], p[f"{part}_box"], owner)
     for b in draft.get("ignore", []):
         add("ignore", b)
-    return {"boxes": boxes, "done": False, "unusable": bool(draft.get("unusable")), "seconds": 0}
+    return {"boxes": boxes, "done": bool(draft.get("done")), "unusable": bool(draft.get("unusable")), "seconds": 0} | ({"why": draft["why"]} if draft.get("why") else {})
 
 
 def overlay(name: str, folder: Path = DRAFTS) -> Path:
@@ -127,9 +128,11 @@ def overlay(name: str, folder: Path = DRAFTS) -> Path:
 
 
 def start(drafts: Path = DRAFTS, hand: Path = LABELS / "hand") -> int:
-    """Copy every draft for which the author has no file yet. All stay unfinished until the author confirms them."""
+    """Copy every draft for which the author has no file yet. All stay unfinished until the author confirms them. The fifth version's test has no such page: its labels are
+    finished by the labeller."""
     hand.mkdir(parents=True, exist_ok=True)
-    new = [p for p in sorted(drafts.glob("*.json")) if not (hand / p.name).exists()]
+    fifth = {r["name"] for r in manifest(5)} if (DATA / "frames_manifest_5.json").exists() else set()
+    new = [p for p in sorted(drafts.glob("*.json")) if not (hand / p.name).exists() and p.stem not in fifth]
     for p in new:
         label = json.loads(p.read_text(encoding="utf-8"))
         if label["done"]:

@@ -90,14 +90,16 @@ python -m tools.looks_round            # three looks at a person, alone and with
 python -m tools.looks_round curve      # do more places help?
 python -m tools.looks_round fix        # the files that go into the test: models/headcheck_5.json and headcheck_5a.json
 python -m tools.looks_round speed      # may the larger network be used? one minute, on a quiet computer
+python -m tools.recount_fourth         # the fourth version counted in the way of the fifth version's test
 ```
 
-Its test (planned in [design.md](design.md), not done yet):
+Its test (planned in [design.md](design.md), "the plan that counts"; not done yet). The labelling rules are in [labelling_rules_5.md](labelling_rules_5.md):
 
 ```bash
 python -m tools.draw_frames_5          # frames, reserves and the pictures around them; nobody looks at them
+python -m tools.eval_fifth --labels    # what the labeller still has to do
 python -m tools.check_sheet 5          # sheets for the author's check of the labels
-python -m tools.bench_program --version 5
+python -m tools.bench_program --version 5              # ten minutes; must come before the scoring
 python -m tools.eval_fifth --check     # what is still missing
 python -m tools.eval_fifth             # scores once; stops if a result exists or ever existed
 ```

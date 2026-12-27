@@ -287,6 +287,8 @@ By the rule written down first none of (a) to (c) could be taken, because each f
 | worst place | Bridge, Netherlands: 15% | Bridge, Netherlands: 12% | Army engineers, Philippines: 11% | Army engineers, Philippines: 11% | Bridge, Netherlands: 6% | Bridge, Netherlands: 6% |
 
 Of the helmet wearers that were found 562 were judged three times, 150 twice, 216 once and 37 never, because of cuts, people who leave the picture, or heads that cannot be judged.
+
+The limits in this table lie between 0.64 and 0.71, one for each place. With the final limit 0.59 there are 23 wrong calls, not 16, 361 heads found and 39 calls that fit nobody. With the same rule applied to the other places only: 27, 362 and 42.
 <!-- /auto -->
 
 ## Fifth version: do more places help?

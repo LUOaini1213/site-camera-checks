@@ -549,6 +549,7 @@ def fifth() -> str:
         return "**Pending.** The fifth version is not built yet."
     new = ("barn", "shijiazhuang", "shibuya", "philippines", "bam", "netherlands")
     before, three_, one = r["before"]["place"], v["three_looks"]["place"], v["single_frame"]["place"]
+    w, all_ = add_up(v["with_the_limit_from_the_other_places"]["three_looks"]), add_up(three_)
     row = lambda n, t: [n, of(t["found"], t["heads_without"]), of(t["wearers_called"], t["helmet_wearers"]), f"{t['calls_that_fit_nobody']} ({100 * t['calls_that_fit_nobody'] / t['frames']:.0f} per 100 frames)"]
     return "\n".join([
         f"**Development figures, not a test.** All 16 films are used up. Each was judged by classifiers that had seen nothing from its place, with the final limit ({v['limit']:.2f}). The changes: a larger picture network ({'DINOv2-base' if 'base' in v['features_file'] else 'DINOv2-small'}); training with cut-outs "
@@ -557,9 +558,11 @@ def fifth() -> str:
               [row("Six newer films: fourth version, as tested, all heads", add_up(before, new)), row("Six newer films: fifth version, three looks", add_up(three_, new)), row("Six newer films: fifth version, single frame", add_up(one, new)),
                row(f"All {add_up(three_)['frames']} frames: fifth version, three looks", add_up(three_)), row(f"All {add_up(one)['frames']} frames: fifth version, single frame", add_up(one))]), "",
         "Heads that are too close are left out of the rows of the fifth version.", "",
-        "* **Three looks are not new for the program.** It has judged every person once per second from the third version on. The tests before counted one single frame, which is harder. The next test will show both.",
-        "* **These numbers flatter.** The version was chosen four times on the same films, and one rule was changed after its numbers were seen. The fourth version had 5% wrong calls in development and 9% in its test.",
+        "* **Three looks are close to what the program does, but not the same.** It judges every person once per second and needs three of four looks within three seconds. The test takes two of three within two seconds, and one look if there is only one. The tests before counted one single frame. The next test will show both.",
+        f"* **These numbers flatter.** The version was chosen four times on the same films, and one rule was changed after its numbers were seen. The fourth version had 5% wrong calls in development and 9% in its test. The limit was chosen on all places together: chosen on the other places only, it gives {w['wearers_called']} wrong calls instead of {all_['wearers_called']}.",
         "* **More films of the same kind do not help.** Trained on fewer places, the second step was not worse. What seems to count is variety, not the number of heads.",
+        "* **The next test counts in an easier way,** above all the calls that fit nobody: the fourth version itself would have 10 per 100 frames there instead of 31. Therefore both versions stand side by side in it. The table is in [docs/design.md](docs/design.md), \"The fourth test counted in the new way\".",
+        "* **Whether the larger picture network is fast enough** is decided by a run of ten minutes, which has not been made yet. If it is too slow, a smaller one takes its place.",
         "* The version is fixed. Its test, on at least 12 films from 12 new places, is planned in [docs/design.md](docs/design.md); no film for it has been fetched yet. Every table is in [docs/results.md](docs/results.md)."])
 
 
@@ -570,13 +573,17 @@ def three_looks() -> str:
     names = {"version_5": "Before, single frame", "version_5+D": "Three looks", "A+D": "Three looks, changed cut-outs", "B+D": "Three looks, larger network", "A+B+D, single frame": "Both, single frame", "A+B+D": "**Both, three looks**"}
     name = lambda p: {"london": "London, seven films"}.get(p, FILM.get(p, p))
     j = r["people_by_number_of_judgements"]["worn"]
+    v, limits = load("version_5.json")["with_the_larger_network"], [t["limit"] for t in r["tables"]["A+B+D"].values()]
+    end, other = add_up(v["three_looks"]["place"]), add_up(v["with_the_limit_from_the_other_places"]["three_looks"])
     return "\n".join([
         "**Development only, not a test,** and the fourth choice on the same films. Each cell: helmet wearers wrongly called / heads without a hard hat found / calls that fit nobody. Every place was judged by classifiers that had seen nothing from it, with a limit chosen on the other places so that "
         "equally many heads are found there. Heads that are too close are left out.", "",
         table(["Place left out", *names.values()], [*([name(p), *(three(r["tables"][k][p]) for k in names)] for p in r["tables"]["version_5"]), ["**all**", *(three(r["sums"][k]) for k in names)],
                                                     ["mean share of wearers called per place", *(f"{100 * r['sums'][k]['mean_share_of_wearers_called_per_place']:.1f}%" for k in names)],
                                                     ["worst place", *(f"{name(r['sums'][k]['worst_place'])}: {100 * r['sums'][k]['worst_share']:.0f}%" for k in names)]]), "",
-        f"Of the helmet wearers that were found {j['3']} were judged three times, {j['2']} twice, {j['1']} once and {j['0']} never, because of cuts, people who leave the picture, or heads that cannot be judged."])
+        f"Of the helmet wearers that were found {j['3']} were judged three times, {j['2']} twice, {j['1']} once and {j['0']} never, because of cuts, people who leave the picture, or heads that cannot be judged.", "",
+        f"The limits in this table lie between {min(limits):.2f} and {max(limits):.2f}, one for each place. With the final limit {v['limit']:.2f} there are {end['wearers_called']} wrong calls, not {r['sums']['A+B+D']['wearers_called']}, {end['found']} heads found and {end['calls_that_fit_nobody']} calls that fit nobody. "
+        f"With the same rule applied to the other places only: {other['wearers_called']}, {other['found']} and {other['calls_that_fit_nobody']}."])
 
 
 def learning_curve() -> str:

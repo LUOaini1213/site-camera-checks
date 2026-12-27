@@ -4,6 +4,10 @@ Read once before starting; press H on the labelling page to see them again. The 
 
 开始前看一遍，标注页上按 H 随时再看。每一张都按同一套规则来；没写到的情况，一律当“看不清”。
 
+**Not for the test of the fifth version.** That one has its own rules in [labelling_rules_5.md](labelling_rules_5.md); there a picture without people is unusable, for example.
+
+**第五版的测试不用这一份，**用 [labelling_rules_5.md](labelling_rules_5.md)；两份有不同的地方，比如那边没有人的画面算“不能用”。
+
 ## 1. Person (key 1) / 人（按 1）
 
 ![Person (key 1)](img/rule_1_person.svg)

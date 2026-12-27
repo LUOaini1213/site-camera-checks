@@ -109,9 +109,11 @@ What went wrong and what the tables do not show:
 
 Heads that are too close are left out of the rows of the fifth version.
 
-* **Three looks are not new for the program.** It has judged every person once per second from the third version on. The tests before counted one single frame, which is harder. The next test will show both.
-* **These numbers flatter.** The version was chosen four times on the same films, and one rule was changed after its numbers were seen. The fourth version had 5% wrong calls in development and 9% in its test.
+* **Three looks are close to what the program does, but not the same.** It judges every person once per second and needs three of four looks within three seconds. The test takes two of three within two seconds, and one look if there is only one. The tests before counted one single frame. The next test will show both.
+* **These numbers flatter.** The version was chosen four times on the same films, and one rule was changed after its numbers were seen. The fourth version had 5% wrong calls in development and 9% in its test. The limit was chosen on all places together: chosen on the other places only, it gives 27 wrong calls instead of 23.
 * **More films of the same kind do not help.** Trained on fewer places, the second step was not worse. What seems to count is variety, not the number of heads.
+* **The next test counts in an easier way,** above all the calls that fit nobody: the fourth version itself would have 10 per 100 frames there instead of 31. Therefore both versions stand side by side in it. The table is in [docs/design.md](docs/design.md), "The fourth test counted in the new way".
+* **Whether the larger picture network is fast enough** is decided by a run of ten minutes, which has not been made yet. If it is too slow, a smaller one takes its place.
 * The version is fixed. Its test, on at least 12 films from 12 new places, is planned in [docs/design.md](docs/design.md); no film for it has been fetched yet. Every table is in [docs/results.md](docs/results.md).
 <!-- /auto -->
 

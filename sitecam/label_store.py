@@ -42,8 +42,8 @@ def check(label: dict) -> dict:
                 raise LabelError("box linked to a person that is not there")
         else:
             b["person"] = None
-    return {"boxes": boxes, "done": bool(label.get("done")), "unusable": bool(label.get("unusable")),
-            "seconds": round(max(float(label.get("seconds", 0)), 0), 1)}
+    clean = {"boxes": boxes, "done": bool(label.get("done")), "unusable": bool(label.get("unusable")), "seconds": round(max(float(label.get("seconds", 0)), 0), 1)}
+    return clean | ({"why": str(label["why"])} if label.get("why") else {})             # why a picture is unusable, only in the test of the fifth version
 
 
 class LabelStore:

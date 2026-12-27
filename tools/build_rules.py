@@ -105,7 +105,9 @@ def outputs() -> dict[str, str]:
     md = ["# Labelling rules / 标注规则", "",
           "Read once before starting; press H on the labelling page to see them again. "
           "The same rules hold for every frame. If a case is not covered, choose \"cannot tell\".", "",
-          "开始前看一遍，标注页上按 H 随时再看。每一张都按同一套规则来；没写到的情况，一律当“看不清”。", ""]
+          "开始前看一遍，标注页上按 H 随时再看。每一张都按同一套规则来；没写到的情况，一律当“看不清”。", "",
+          "**Not for the test of the fifth version.** That one has its own rules in [labelling_rules_5.md](labelling_rules_5.md); there a picture without people is unusable, for example.", "",
+          "**第五版的测试不用这一份，**用 [labelling_rules_5.md](labelling_rules_5.md)；两份有不同的地方，比如那边没有人的画面算“不能用”。", ""]
     out = {}
     for i, (key, en, zh, ten, tzh, pic) in enumerate(RULES, 1):
         out[f"docs/img/rule_{i}_{key}.svg"] = pic + "\n"

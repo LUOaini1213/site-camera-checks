@@ -1,0 +1,61 @@
+{
+ "what": "the fourth version on the frames of its test, counted in the way of the fifth version's test, one change after the other",
+ "steps": {
+  "as_tested": "a call fits by the body box; all 120 frames; one single frame",
+  "by_the_head_first": "a call fits by the head as well, and then by the body box",
+  "without_frames_with_a_tall_head": "and no frame in which a head is taller than 15% of the picture, by the label or by the finder of version 5",
+  "at_most_100_wearers_per_film": "and at most 100 helmet wearers per film",
+  "three_looks": "and three looks at a person instead of the single frame"
+ },
+ "frames_with_a_tall_head": {
+  "by_the_label": 40,
+  "by_the_label_or_the_finder": 49
+ },
+ "counts": {
+  "as_tested": {
+   "frames": 120,
+   "heads_without": 78,
+   "found": 64,
+   "helmet_wearers": 522,
+   "wearers_called": 46,
+   "calls_that_fit_nobody": 37,
+   "calls_that_fit_nobody_per_100_frames": 30.8
+  },
+  "by_the_head_first": {
+   "frames": 120,
+   "heads_without": 78,
+   "found": 71,
+   "helmet_wearers": 522,
+   "wearers_called": 47,
+   "calls_that_fit_nobody": 31,
+   "calls_that_fit_nobody_per_100_frames": 25.8
+  },
+  "without_frames_with_a_tall_head": {
+   "frames": 71,
+   "heads_without": 28,
+   "found": 27,
+   "helmet_wearers": 459,
+   "wearers_called": 40,
+   "calls_that_fit_nobody": 8,
+   "calls_that_fit_nobody_per_100_frames": 11.3
+  },
+  "at_most_100_wearers_per_film": {
+   "frames": 71,
+   "heads_without": 28,
+   "found": 27,
+   "helmet_wearers": 159,
+   "wearers_called": 23,
+   "calls_that_fit_nobody": 8,
+   "calls_that_fit_nobody_per_100_frames": 11.3
+  },
+  "three_looks": {
+   "frames": 71,
+   "heads_without": 28,
+   "found": 26,
+   "helmet_wearers": 159,
+   "wearers_called": 17,
+   "calls_that_fit_nobody": 7,
+   "calls_that_fit_nobody_per_100_frames": 9.9
+  }
+ }
+}

@@ -61,7 +61,7 @@ def unchanged(found: list[dict], k: int = 4) -> None:
 def round_4(k: int = 4) -> None:
     from tools import eval_fifth, eval_fourth
     program = {4: eval_fourth, 5: eval_fifth}[k]
-    frames, _, missing = program.frames_to_score(manifest(k), eval_fourth.label_or_none)
+    frames, _, missing = program.frames_to_score(manifest(k), eval_fifth.finished if k == 5 else eval_fourth.label_or_none)
     if missing:
         raise SystemExit("\n".join(missing))
     found, columns = people_of_round_4(frames), 6
