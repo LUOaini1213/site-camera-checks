@@ -754,3 +754,8 @@ the whole program stays at 5 pictures per second or more.
 sum; if two differ by no more than 2 calls, the one with the lower mean over the places; if that is equal, the simpler one. If nothing helps, the fifth version stays as it is. The limit is then set by the rule of the fifth version: at most 5% by film and by place.
 
 This is the third choice made on the same films. Each one makes the numbers look a little better than they are.
+
+**The aim of the limit, changed.** Written at 01:45 on 28 December 2026, while the larger network was still being computed. Known at this point: A and C as described above, each at an aim of 5%, and a forecast for version 5 with that aim (about
+6% of the wearers called and 79% of the heads found, as a mean over the places). Not known: what any other aim gives. A limit that aims at exactly 5% in development has at best an even chance to stay under 5% in new places. Heads found have more room above their mark. So
+the final limit aims at half of the mark: at most 2.5% of the wearers with a judged head, by film and by place. If fewer than 65% of the heads without a hard hat are then found by place, in sum or as a mean over the places, the aim stays at 5%. The comparison of
+A, B and C is not touched by this.
