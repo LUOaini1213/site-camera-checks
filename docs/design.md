@@ -790,6 +790,8 @@ So the fifth version goes into its test unchanged.
 
 ## Test of the fifth version: plan
 
+*Replaced on 28 December 2026, 06:20, by "Test of the fifth version: the plan that counts" at the end of this file. Kept as a record.*
+
 Written at 02:29 on 28 December 2026, before any film for it was looked for or fetched.
 
 **What is tested.** Version 5 as it is now: the finder of version 4, one call per person, "too close to judge", "not a head", second step (a), limit 0.65. The file `models/headcheck_5.json` is locked by its SHA-256 in `results/version_5.json`. Beside it on the same frames: versions 3 and 4 as published, "never alert",
@@ -912,6 +914,8 @@ Written at 05:05 on 28 December 2026. Development, not a test; the fourth choice
 
 ### Changes to the plan of the test
 
+*Replaced on 28 December 2026, 06:20, by "Test of the fifth version: the plan that counts" below. Kept as a record.*
+
 Written at 05:05 on 28 December 2026, before any film was looked for or fetched. They replace the sentences they name; everything else in the plan stays.
 
 - **What is tested.** Version 5 is now: the finder of version 4, one call per person, "too close to judge", "not a head", the second step A + B (`models/headcheck_5.json`, DINOv2-base, trained with changed cut-outs, limit 0.59), and **three looks at a person**. For information the best candidate without the larger network
@@ -936,3 +940,87 @@ Written at 05:05 on 28 December 2026, before any film was looked for or fetched.
 | 5, speed | 8.5 per second for one minute | 8 in 10 |
 
 All five together: about 1 in 4. **These chances are more likely too high than too low.** They come from eight places, two of which hold most of the heads, and the version was chosen four times on these same films.
+
+## Test of the fifth version: the plan that counts
+
+Written at 06:20 on 28 December 2026, after an independent check of the plan and before any film was fetched. No picture of a new film has been seen by a program or by me. **This text replaces "Test of the fifth version: plan" and "Changes to the plan of the test".** Both stay above as a record. Where they
+say something else, this text counts. The model files, the limit 0.59, the three looks and the five marks are unchanged.
+
+### What is tested
+
+- **Version 5:** the finder of version 4, one call per person, "too close to judge", "not a head", the second step `models/headcheck_5.json` (DINOv2-base, changed cut-outs, limit 0.59), three looks at a person.
+- **Beside it on the same frames:** versions 3 and 4 as published, "never alert", "always alert", and for information the candidate with the smaller network (`models/headcheck_5a.json`, limit 0.58). Each version is judged by three looks and from the single labelled frame.
+- All files are locked by their SHA-256 in `results/version_5.json`.
+- **Speed decides which network version 5 has, and that is still open.** The larger network was chosen on a one-minute trial. The condition asked for a trial on a busy computer, and that was not possible. So the condition counts as met only when the whole program has run for ten minutes at 5 pictures per second or more
+  (`python -m tools.bench_program --version 5`). This run comes before the scoring, and the scoring program refuses without it. If it stays below 5, version 5 has the smaller network, and the ten minutes are run again with that one.
+
+### Films
+
+- At least 12 films from 12 different places, none of them London, Malta or a place of the fourth test. Free licence, no login, checksum noted. The full list with every reason is kept.
+- They were chosen by people from still pictures. No model took part in the choice.
+- **What a model does before the scoring:** while the frames are drawn, the finder of version 5 looks for heads that are too tall (see below). It says yes or no for one second at a time. Nothing else of its output is shown or stored. No second step and no version is run on the films before the scoring.
+
+### Frames
+
+- **20 per film, evenly spaced, at least 3 seconds apart, at least 2 seconds from both ends of the film,** and up to 20 reserves halfway between them. For 20 frames a film must be at least 61 seconds long.
+- **Short films** give as many frames as fit at this distance: the first possible second is 2, the last is 2 seconds before the end, so a film of 31 seconds gives 10. They are taken from the start of the film: a frame at the first usable second, the next one at the first usable second that is at least 3 seconds later, and
+  so on. No closer spacing. Such a film has no reserves. The same is done if a longer film does not give 20 frames in the usual way because of fades or tall heads.
+- **A program draws, nobody looks.** `tools/draw_frames_5.py` passes over a second for one of these reasons only: a fade; less than 3 seconds from another frame; less than 2 seconds from an end; the finder places a head taller than 15% of the picture; there is no picture at that second. How often each reason came up is reported per
+  film.
+- **Pictures around a frame.** For each frame the ten pictures at 0.2, 0.4, 0.6, 0.8 and 1.0 seconds before and after it are stored. Each gets its place from its own time in the film, not by counting. The picture in the middle must be the labelled frame (at most 6 grey levels apart on average).
+  **Gaps:** if the film has no picture for a place, the place stays empty and is listed. Everything on the far side of the gap is not used, as with a cut. The person then has two looks or one, and the result says how many people had how many. If the middle picture is missing or is another one, the second is passed over.
+
+### Labels
+
+- The rules are in one file, [labelling_rules_5.md](labelling_rules_5.md). It is complete; whoever labels needs nothing else. It differs from the rules of the earlier tests in some points and counts for this test.
+- **A picture without a person of 80 px or more is unusable** in this test, as are titles, blended pictures, children who can be recognised, and a head taller than 15% of the picture. The rules of the earlier tests called a picture without people usable. The labeller decides this from the picture, not from the finder: every person
+  is boxed, also one that a program might miss.
+- An unusable frame is replaced by the next reserve of its film, as long as there is one.
+- **A label counts only when it is marked as finished.** Without the mark the program treats the frame as not labelled and does not score. An unusable frame needs its reason. A finished label without any person of 80 px is refused.
+- **Films that lose frames are named.** For every film the check and the result show how many frames were planned, how many are usable, and why the others are not. A film is not left out for having few.
+- As before: drafted by an AI assistant, checked by a second AI pass, neither having seen any output of a model; every person has a number; the author looks at a sheet with every person without a hard hat; all of it is committed before the scoring.
+
+### Counting
+
+- **Whom a call fits.** First by the head: the head that was judged has its centre inside the labelled head (a helmet box is first extended down to the chin). Then by the body: overlap of at least a half. Each labelled person takes one call, the one with the best score. Every further call fits nobody. The rule holds for all versions.
+- **At most 100 helmet wearers per film,** drawn with the seed 20261231 from the labels alone.
+- **One person per track.** In the pictures around a frame every track belongs to one person, the one with the largest overlap. A second person cannot borrow the looks of the first.
+- **Three looks are close to what the program does, but not the same.** The program judges a person once per second and looks at the judgements of the last 3 seconds. After three seconds these are four, and three of the four must say "no hard hat"; it needs at least three judgements, otherwise it stays silent. The test has three looks within two
+  seconds: two of three are enough, with two looks both must agree, with one look that one decides. So the test calls people about whom the program would still be silent. And the program looks again and again as long as a person is in the picture, the test only once. The marks therefore speak about one moment, not about alerts per hour.
+
+### The five marks
+
+For version 5 with three looks. The numbers are those of the fourth test.
+
+1. at least 60% of the heads without a hard hat found;
+2. at most 5% of the helmet wearers wrongly called;
+3. at least 10 points more found than version 3 on the same frames, with a 95% range above zero (drawn again by film and stretch of time);
+4. at most 10 calls per 100 frames that fit no labelled person;
+5. at least 5 pictures per second for the whole program over 10 minutes on the laptop (Iris Xe), with nothing else running.
+
+**Enough cases.** Marks 1 to 3 get a verdict only with at least 60 heads without a hard hat from 30 people in 6 films, and 300 counted wearers from 75 people in 8 films. If the frames give fewer, all usable reserves join. If that is still not enough, counts are given and no percentages. If one person makes up more than 20% of the cases, the
+share in which every person counts once decides.
+
+**This test is easier than the fourth in places, and every report of its result says so.** Three looks help marks 1 to 3. Mark 4 becomes easier through the way of counting, not through a better program: a call now fits a person by the head as well, and frames with a tall head, where most double boxes were, are gone. How much this makes up
+is written below under "The fourth test counted in the new way". The single frame stands beside every mark, and version 4 stands beside version 5 in every table, counted in the same way.
+
+**Also given:** every film on its own; the mean over the films; mark 4 without the exceptions for small people and "ignore" areas; the place of every call that fits nobody; and the photos of cloth head coverings, repeated as a check. For version 5 each photo is first put into the middle of a grey picture of 1920 x 1080, so that
+"too close" is measured against the size of a real camera picture. The fourth test did that for the finder only. Heads that cannot be judged are counted.
+
+### Scoring once, and what may be repeated after a crash
+
+`python -m tools.eval_fifth` does this, in this order:
+
+1. It checks that everything is there and committed. If not, it stops, and nothing has started.
+2. It stores a note in `results/fifth_version_started.json`: time, commit, and the checksums of labels, pictures list, models and limits.
+3. It judges all frames and stores the result in `results/fifth_version.json`. Nothing is printed before that.
+4. It does the check on the photos and stores it in `results/fifth_version_photos.json`.
+
+- **Crash after step 2 and before the result is stored:** the scoring may be started again with `--again "what went wrong"`. The note must be committed first. Labels, pictures, models and limits must be the same as at the first start; the program compares the checksums and refuses otherwise. Only the cause of the crash may be repaired in the
+  programs, not the way of counting. The result lists every start with its commit and reason, so that anybody can see what was changed between them.
+- **Crash during the photos:** the main result stands and is not computed again. Only the photo step may be repeated: `python -m tools.eval_fifth --photos`.
+- **Once the main result is stored, nothing of it may be repeated,** for no reason, not even a mistake found later. A mistake is reported beside the result.
+
+### Afterwards
+
+No label, limit or model is changed after the scoring. A missed mark is reported as missed. The films then become development material.
