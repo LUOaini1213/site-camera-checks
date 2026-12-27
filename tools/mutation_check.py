@@ -137,7 +137,7 @@ MUTATIONS = [
     ("tools/eval_fourth.py", "shown = lambda s: s if ok else", "shown = lambda s: s if True else", "percentages from too few cases (fourth version)", "fourth"),
     ("tools/check_sheet.py", 'height(b["box"]) > height(p["box"])', "False", "the sheet shows the first head, not the largest", "fourth"),
     ("tools/check_sheet.py", "if tall and (", "if (", "the sheet shows people who are not scored", "fourth"),
-    ("tools/bench_program.py", "round((n1 - n0) / (t1 - t0), 2)", "round(n1 / t1, 2)", "pictures of the warm-up count for the speed", "fourth"),
+    ("tools/bench_program.py", "round((n1 - n0) / (t1 - t0), 4)", "round(n1 / t1, 4)", "pictures of the warm-up count for the speed", "fourth"),
     ("tools/export_pose.py", 'if p.key != "date"]', "]", "no two exports are the same", "fourth"),
     ("tools/export_pose.py", "if (got := sha(weights)) != want:", "if False:", "other weights are exported", "fourth"),
     ("tools/update_readme.py", 'v["pictures_per_second"] >= 5 if speed else None', 'v["pictures_per_second"] >= 5 if v else None', "a short run is shown as a met speed mark", "readme"),
