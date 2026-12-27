@@ -295,8 +295,8 @@ def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, check=True).stdout.decode("utf-8", "replace").strip()
 
 
-def scored_before() -> bool:
-    return (RESULTS / RESULT).exists() or bool(git("log", "--all", "--format=%h", "--", f"results/{RESULT}"))
+def scored_before(result: str = RESULT) -> bool:
+    return (RESULTS / result).exists() or bool(git("log", "--all", "--format=%h", "--", f"results/{result}"))
 
 
 def locked_files() -> dict[str, str]:
@@ -323,12 +323,12 @@ def label_or_none(name: str) -> dict | None:
     return label
 
 
-def author(frames) -> tuple[dict, list[str]]:
+def author(frames, k: int = 4) -> tuple[dict, list[str]]:
     """The author's check, and what is wrong with it. The sheet shows one head per person; the answer counts for all heads of that person listed
     beside it. A head named wrong or unclear must not be in the labels any more, and no other head may have been added since."""
-    check, sheet = LABELS / "author_check_4.json", LABELS / "check_sheet_4.json"
+    check, sheet = LABELS / f"author_check_{k}.json", LABELS / f"check_sheet_{k}.json"
     if not (check.exists() and sheet.exists()):
-        return {}, ["the author's check: data/labels/author_check_4.json and check_sheet_4.json"]
+        return {}, [f"the author's check: data/labels/author_check_{k}.json and check_sheet_{k}.json"]
     c, s = (json.loads(p.read_text(encoding="utf-8")) for p in (check, sheet))
     place = lambda n: {(h["frame"], h["id"]) for h in s[str(n)]["heads"]}
     now = {(r["name"], b["id"]) for r, lab in frames for b in lab["boxes"] if b["cls"] == "no_helmet" and b["person"] is not None}

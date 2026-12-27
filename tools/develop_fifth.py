@@ -202,11 +202,11 @@ def total(t: dict[str, dict], groups=GROUPS) -> dict[str, int]:
     return {k: sum(t[g][k] for g in groups) for k in next(iter(t.values()))}
 
 
-def lowest(rows: list[dict], both: dict[str, np.ndarray], groups=GROUPS) -> float:
-    """The lowest limit at which at most 5% of the judged helmet wearers are called, by film and by place."""
+def lowest(rows: list[dict], both: dict[str, np.ndarray], groups=GROUPS, most: float = MOST_WRONG) -> float:
+    """The lowest limit at which at most 5% (or `most`) of the judged helmet wearers are called, by film and by place."""
     worn = np.array([r["kind"] == "worn" and r["group"] in groups for r in rows])
     for limit in GRID:
-        if all((s[worn] >= limit).sum() <= MOST_WRONG * np.isfinite(s[worn]).sum() + 1e-9 for s in both.values()):
+        if all((s[worn] >= limit).sum() <= most * np.isfinite(s[worn]).sum() + 1e-9 for s in both.values()):
             return limit
     return GRID[-1]
 

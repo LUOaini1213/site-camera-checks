@@ -3,9 +3,10 @@
     python -m tools.check_sheet          # var/draft/check_sheet.jpg and data/labels/check_sheet.json (number -> frame and box)
     python -m tools.check_sheet 2        # the same for the second test: check_sheet_2
     python -m tools.check_sheet 3a       # test A: one picture (the largest head) of every person without a hard hat; also 3b and 3c
-    python -m tools.check_sheet 4        # new test of the fourth version: every such person of every film once, on at most two sheets
+    python -m tools.check_sheet 4        # test of the fourth version: every such person of every film once, on at most two sheets
+    python -m tools.check_sheet 5        # the same for the test of the fifth version
 
-In round 4 the JSON file also lists all heads of each person, because the answer to one picture counts for all of them. Only frames that will be
+In rounds 4 and 5 the JSON file also lists all heads of each person, because the answer to one picture counts for all of them. Only frames that will be
 scored are used, and only people tall enough to be scored.
 """
 from __future__ import annotations
@@ -50,26 +51,27 @@ def people_of_round_4(frames: list[tuple[dict, dict]]) -> list[dict]:
     return [p for p in out.values() if p["frame"]]
 
 
-def unchanged(found: list[dict]) -> None:
+def unchanged(found: list[dict], k: int = 4) -> None:
     """Once the author has answered, the list may not change under the answer: tools/eval_fourth.py would take heads as seen that nobody looked at."""
-    answer, stored = LABELS / "author_check_4.json", LABELS / "check_sheet_4.json"
+    answer, stored = LABELS / f"author_check_{k}.json", LABELS / f"check_sheet_{k}.json"
     if answer.exists() and not (stored.exists() and json.loads(stored.read_text(encoding="utf-8")) == numbered(found)):
-        raise SystemExit("the labels have changed since the author's answer. A new sheet needs a new answer: remove data/labels/author_check_4.json first")
+        raise SystemExit("the labels have changed since the author's answer. A new sheet needs a new answer: remove data/labels/" + answer.name + " first")
 
 
-def round_4() -> None:
-    from tools.eval_fourth import frames_to_score, label_or_none
-    frames, _, missing = frames_to_score(manifest(4), label_or_none)
+def round_4(k: int = 4) -> None:
+    from tools import eval_fifth, eval_fourth
+    program = {4: eval_fourth, 5: eval_fifth}[k]
+    frames, _, missing = program.frames_to_score(manifest(k), eval_fourth.label_or_none)
     if missing:
         raise SystemExit("\n".join(missing))
     found, columns = people_of_round_4(frames), 6
-    unchanged(found)
+    unchanged(found, k)
     page = max(30, -(-len(found) // 2))
     for i in range(0, len(found), page):
-        out = VAR / "draft" / f"check_sheet_4_{i // page + 1}.jpg"
+        out = VAR / "draft" / f"check_sheet_{k}_{i // page + 1}.jpg"
         picture(found[i:i + page], columns, i + 1).save(out, quality=90)
         print("sheet:", out.relative_to(VAR.parent))
-    write_list(4, found)
+    write_list(k, found)
     print(len(found), "people,", sum(len(p["heads"]) for p in found), "heads")
 
 
@@ -101,8 +103,8 @@ def picture(found: list[dict], columns: int = COLUMNS, first: int = 1) -> Image.
 
 def main() -> None:
     k = sys.argv[1] if len(sys.argv) > 1 else 1
-    if str(k) == "4":
-        return round_4()
+    if str(k) in ("4", "5"):
+        return round_4(int(k))
     k = int(k) if str(k).isdigit() else k
     store, found = LabelStore(DRAFTS, manifest(k)), []
     for f in store.active():

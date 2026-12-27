@@ -1,6 +1,7 @@
-"""Speed of the whole program: pictures per second over ten minutes on the built-in graphics (docs/design.md, mark 5 of the fourth version).
+"""Speed of the whole program: pictures per second over ten minutes on the built-in graphics (docs/design.md, mark 5).
 
-    python -m tools.bench_program                        # 10 minutes, nothing else running -> results/program_speed.json
+    python -m tools.bench_program                        # version 4, 10 minutes, nothing else running -> results/program_speed.json
+    python -m tools.bench_program --version 5            # the same for version 5 -> results/program_speed_5.json
     python -m tools.bench_program --minutes 1 --trial    # any length on a busy computer -> var/trial/program_speed.json
 
 A used film is played in a loop as a camera stream, and `python -m sitecam.run` watches it as a program of its own: reading the stream, both
@@ -26,7 +27,8 @@ from tools.common import sha, write_result
 
 FILM, PORT, MAX_BUSY = "malta1", 8091, 25.0
 START_S, WARM_UP_S, NO_BRAKE = 420, 15, 1000        # building the networks for the graphics takes minutes the first time
-MODEL_FILES = ("ppe2.onnx", "yolo11n_pose.onnx", "headcheck_4.json", "dinov2_small.onnx")
+MODEL_FILES = ("ppe2.onnx", "yolo11n_pose.onnx", "dinov2_small.onnx")
+VERSIONS = {"3": ("headcheck.json", "old"), "4": ("headcheck_4.json", "wide"), "5": ("headcheck_5.json", "wide")}     # second step, finder
 
 
 def summary(samples: list[tuple[float, int]]) -> dict:
@@ -104,23 +106,24 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=float, default=10)
     ap.add_argument("--runtime", default="openvino-GPU.0")
-    ap.add_argument("--finder", choices=["wide", "old"], default="wide")
+    ap.add_argument("--version", choices=list(VERSIONS), default="4")
     ap.add_argument("--trial", action="store_true", help="also on a busy computer; the result is not kept in results/")
     a = ap.parse_args()
     from tools.camera import stream_copy
     stream_copy(FILM)                                    # made once, before anything is timed
     busy = psutil.cpu_percent(5)
-    if not a.trial and (busy > MAX_BUSY or a.minutes < 10 or a.finder == "old"):
-        raise SystemExit(f"the full run needs 10 minutes, the wide finder and a quiet computer (the processor is {busy:.0f}% busy); use --trial for anything else")
+    if not a.trial and (busy > MAX_BUSY or a.minutes < 10 or a.version == "3"):
+        raise SystemExit(f"the full run needs 10 minutes, version 4 or 5 and a quiet computer (the processor is {busy:.0f}% busy); use --trial for anything else")
     import openvino as ov
     core, device = ov.Core(), a.runtime.split("-", 1)[1]
-    out = {"film": FILM, "runtime": a.runtime, "finder": a.finder, "system": platform.platform(), "processor": core.get_property("CPU", "FULL_DEVICE_NAME"),
+    out = {"film": FILM, "runtime": a.runtime, "version": a.version, "system": platform.platform(), "processor": core.get_property("CPU", "FULL_DEVICE_NAME"),
            "device": core.get_property(device, "FULL_DEVICE_NAME") if device != "cpu" else None, "openvino": ov.__version__, "busy_before_percent": busy,
-           "models_sha256": {n: sha(MODELS / n) for n in MODEL_FILES}}
+           "models_sha256": {n: sha(MODELS / n) for n in (*MODEL_FILES, VERSIONS[a.version][0])}}
     del core
-    out |= measure(a.minutes, a.runtime, ["--finder", "old", "--headcheck", str(MODELS / "headcheck.json")] if a.finder == "old" else [])
+    step, finder = VERSIONS[a.version]
+    out |= measure(a.minutes, a.runtime, ["--finder", finder, "--headcheck", str(MODELS / step)])
     print(json.dumps({k: v for k, v in out.items() if k != "models_sha256"}, indent=1))
-    write_result("program_speed.json", out, **({"folder": VAR / "trial"} if a.trial else {}))
+    write_result("program_speed_5.json" if a.version == "5" else "program_speed.json", out, **({"folder": VAR / "trial"} if a.trial else {}))
 
 
 if __name__ == "__main__":

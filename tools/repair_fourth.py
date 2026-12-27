@@ -70,7 +70,7 @@ def find(det, pose, limit: float, how: tuple):
 
 
 class HeadNumbers:
-    """768 numbers per (frame, head box), each computed once."""
+    """The numbers of the picture network per (frame, head box), each computed once."""
 
     def __init__(self, numbers):
         self.numbers, self.known = numbers, {}
@@ -84,7 +84,7 @@ class HeadNumbers:
                     last, img = frame, imread(FRAMES / f"{frame}.jpg")
                 cuts.append(cut(img, box))
             self.known |= dict(zip(new, self.numbers(cuts)))
-        return np.array([self.known[w] for w in wanted]).reshape(-1, 768)
+        return np.stack([self.known[w] for w in wanted]) if wanted else np.zeros((0, 768), np.float32)
 
 
 # ---- classifiers that have not seen the group they judge

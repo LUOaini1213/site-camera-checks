@@ -759,3 +759,80 @@ This is the third choice made on the same films. Each one makes the numbers look
 6% of the wearers called and 79% of the heads found, as a mean over the places). Not known: what any other aim gives. A limit that aims at exactly 5% in development has at best an even chance to stay under 5% in new places. Heads found have more room above their mark. So
 the final limit aims at half of the mark: at most 2.5% of the wearers with a judged head, by film and by place. If fewer than 65% of the heads without a hard hat are then found by place, in sum or as a mean over the places, the aim stays at 5%. The comparison of
 A, B and C is not touched by this.
+
+### The round on the second step: results
+
+Written at 02:29 on 28 December 2026. Development, not a test. Each cell: helmet wearers wrongly called / heads without a hard hat found / calls that fit nobody. The limit of every variant was chosen on the other places so that as many heads are
+found there as the fifth version finds. The finder and the four other rules are the same everywhere (`results/fifth_round_2.json`).
+
+| Place left out | Fifth version | A. changed cut-outs | B. larger network | C. average |
+|---|---|---|---|---|
+| London, 7 films | 31 of 638 / 56 of 60 / 15 | 23 of 638 / 54 of 60 / 13 | 14 of 638 / 46 of 60 / 10 | 36 of 638 / 55 of 60 / 19 |
+| Malta | 1 of 50 / 257 of 413 / 15 | 2 of 50 / 287 of 413 / 16 | 2 of 50 / 281 of 413 / 17 | 1 of 50 / 249 of 413 / 14 |
+| Barn, Germany | 0 of 0 / 13 of 20 / 2 | 0 of 0 / 13 of 20 / 2 | 0 of 0 / 16 of 20 / 2 | 0 of 0 / 14 of 20 / 2 |
+| Building site, China | 4 of 35 / 3 of 4 / 1 | 3 of 35 / 3 of 4 / 1 | 1 of 35 / 1 of 4 / 0 | 3 of 35 / 3 of 4 / 1 |
+| Station, Japan | 3 of 400 / 0 of 0 / 2 | 6 of 400 / 0 of 0 / 2 | 7 of 400 / 0 of 0 / 3 | 2 of 400 / 0 of 0 / 2 |
+| Philippines | 2 of 19 / 2 of 3 / 0 | 2 of 19 / 2 of 3 / 0 | 3 of 19 / 2 of 3 / 0 | 1 of 19 / 2 of 3 / 0 |
+| Bam, Iran | 1 of 5 / 12 of 18 / 0 | 0 of 5 / 12 of 18 / 0 | 1 of 5 / 12 of 18 / 1 | 0 of 5 / 12 of 18 / 0 |
+| Netherlands | 5 of 34 / 1 of 3 / 2 | 4 of 34 / 1 of 3 / 2 | 3 of 34 / 1 of 3 / 1 | 4 of 34 / 1 of 3 / 2 |
+| **sum** | 47 of 1181 / 344 of 521 / 37 | 40 of 1181 / 372 of 521 / 36 | 31 of 1181 / 359 of 521 / 34 | 47 of 1181 / 336 of 521 / 40 |
+| mean share of wearers called per place | 7.4% | 6.7% | 5.9% | 5.6% |
+| worst place | Netherlands 15% | Netherlands 12% | Philippines 16% | Netherlands 12% |
+
+- **By the rule nothing is taken.** *A* calls 40 wearers; one sixth fewer than 47 would have been 39. *B* calls 31, a third fewer, but its worst place is worse (3 of 19 wearers in the Philippines against 5 of 34 in the Netherlands), and it finds 10 fewer heads in London.
+  *C* calls as many as before and finds 8 fewer heads; only its mean over the places is lower. So there was no second round either.
+- **Both A and B are near misses, and that is said openly.** One rule of this version had already been changed after its numbers were seen. It is not done again. A costs nothing at run time and is no worse in the sum, the mean and the worst place. So it goes into the test as one more entry *for
+  information*. Whatever it reaches there does not count for the marks of version 5.
+- **B would also cost speed.** On this laptop, with other programs running, one head took 117 ms with the larger network and 56 ms with the small one, on the built-in graphics. Whether the whole program would stay at 5 pictures per second was not measured, because B failed before that.
+- **The aim of the limit stays at 5%.** With an aim of 2.5% the limit would be 0.83 and only 61% of the heads would be found by place; the condition was 65%. So the limit stays at 0.65.
+
+So the fifth version goes into its test unchanged.
+
+## Test of the fifth version: plan
+
+Written at 02:29 on 28 December 2026, before any film for it was looked for or fetched.
+
+**What is tested.** Version 5 as it is now: the finder of version 4, one call per person, "too close to judge", "not a head", second step (a), limit 0.65. The file `models/headcheck_5.json` is locked by its SHA-256 in `results/version_5.json`. Beside it on the same frames: versions 3 and 4 as published, "never alert",
+"always alert", and for information version 5 with changed cut-outs (A, limit 0.64). From now on nothing of these is changed.
+
+**Films.** At least 12 films from 12 different places, none of them London, Malta or a place of the fourth test. They are chosen from still pictures only; no model runs on them before the scoring. Free licence, to be fetched without a login, checksum noted. Building or civil works,
+seen as a fixed site camera would see them: from above or from some distance. Films that are mostly interviews or close-ups are not taken. By the stills at least 8 films should show people with hard hats and at least 6 people without. A film that does not give 20 usable frames is replaced by the
+next candidate, and the list of candidates with every reason is kept.
+
+**Frames.** 20 per film, evenly spaced, at least 3 seconds apart, and up to 20 reserves halfway between them. No detector helps. A second is refused if it shows a title or a fade, nobody of 80 px or more, a child who can be recognised, or **a head taller than 15% of the picture** (162 px of 1080; the sheets
+for choosing carry a mark of that length). The program is for fixed cameras, so such pictures are kept out from the start, and nothing has to be left out of the count later. The next later second that is not refused is taken. If the labeller still finds such a head, or a frame is unusable for another reason, the next
+reserve of the same film takes its place.
+
+**Labels** as in the fourth test: drafted by an AI assistant, checked by a second AI pass, neither having seen any output of a model; a number for every person; the author looks at a sheet with every person without a hard hat; all of it committed before the scoring.
+
+**Which helmet wearers count.** At most 100 per film. If a film has more, all its wearers are put into an order drawn with the seed 20261231, from the labels alone, and the first 100 count.
+
+**Whom a call fits.** A call fits a labelled person if the head it judged has its centre inside that person's head box, or if the two body boxes overlap by at least half. A helmet label holds only the shell, so its box is first extended down to the chin. Heads are matched first, bodies second. Each labelled person takes one
+box, the one with the best score. Every further call about the same person counts as a call that fits nobody. This is new: in the fourth test only the body counted, and 6 people were counted as missed and as a false call at once. It holds for all versions.
+
+**The same five marks,** for version 5:
+
+1. at least 60% of the heads without a hard hat found;
+2. at most 5% of the helmet wearers wrongly called;
+3. at least 10 points more found than version 3 on the same frames, with a 95% range above zero (drawn again by film and stretch of time; a draw without any such head counts as no lead);
+4. at most 10 calls per 100 frames that fit no labelled person;
+5. at least 5 pictures per second for the whole program over 10 minutes on the laptop (Iris Xe), with nothing else running.
+
+**Enough cases.** The aim is about 100 heads without a hard hat and about 600 counted helmet wearers. Marks 1 to 3 get a verdict only with at least 60 heads without from 30 people in 6 films, and 300 counted wearers from 75 people in 8 films. If the first 20 frames per film give fewer, all usable reserves join. If that is still not
+enough, counts are given and no percentages. If one person makes up more than 20% of the cases, the share in which every person counts once decides, as before.
+
+**Also given:** every film on its own; the mean over the films, in which every film counts the same; the number for mark 4 without the exceptions for small people and "ignore" areas; the place of every call that fits nobody; and the photos of cloth head coverings, repeated as a check.
+
+**What is expected.** From the used films under this way of counting, with every place judged by classifiers and a limit that have not seen it:
+
+| Mark | Expected | Chance to meet it, roughly |
+|---|---|---|
+| 1, heads found | 65 to 90% | 9 in 10 |
+| 2, wearers wrongly called | 3 to 9%, middle 6% | 3 in 10 |
+| 3, lead over version 3 | 5 points (Malta) to 40 points (Bam) | 6 in 10 |
+| 4, calls that fit nobody | 0 to 7 per 100 frames | 9 in 10 |
+| 5, speed | about 9 per second in short trials on a busy computer for version 4, 6 to 7 for version 5 | 9 in 10 |
+
+All five together: about 1 in 6. These chances come from few places and from films that shaped the version, so they are more likely too high than too low.
+
+**Afterwards.** The test is scored once, by `python -m tools.eval_fifth`. No label, limit or model is changed after that. A missed mark is reported as missed. The films then become development material.
