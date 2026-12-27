@@ -1,6 +1,6 @@
 {
- "planted": 73,
- "caught": 73,
+ "planted": 119,
+ "caught": 119,
  "mistakes": [
   {
    "file": "sitecam/rules.py",
@@ -365,6 +365,236 @@
   {
    "file": "sitecam/baseline.py",
    "mistake": "green leaves pass as helmets",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "every cell of the pose network is a person",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "padding forgotten for the body points",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "one person twice when one box lies inside the other",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "one person twice when the boxes overlap",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "people that only the detector sees are lost",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "a weak box may start a track",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "a sure person of the detector may not start a track",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "unsure points place heads",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "head placed below the eyes",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "nobody has a head from behind",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "body points replace a head the detector saw",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "a person gets the head of the neighbour",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "any weak box is a head",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "the detector's opinion about a head survives",
+   "caught": true
+  },
+  {
+   "file": "sitecam/pipeline.py",
+   "mistake": "wide finder without a second step",
+   "caught": true
+  },
+  {
+   "file": "sitecam/pipeline.py",
+   "mistake": "heads of the wide finder are not used",
+   "caught": true
+  },
+  {
+   "file": "sitecam/run.py",
+   "mistake": "tracker keeps the limit of the old finder",
+   "caught": true
+  },
+  {
+   "file": "tools/train_headcheck_4.py",
+   "mistake": "one part of a site is judged by a classifier that has seen the other",
+   "caught": true
+  },
+  {
+   "file": "tools/train_headcheck_4.py",
+   "mistake": "a film is judged by a classifier that has seen it (fourth version)",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "too few cases go unnoticed",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "unusable frames are scored",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "people too small to score count as cases",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "number 1 of every film is one person",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "one person may decide the result",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "neighbouring frames are drawn one by one",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "the range ignores that films differ",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "a lead by chance passes",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "mark for wrongly called wearers doubled",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "mark for calls that fit nobody doubled",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "a short run counts as the speed test",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "the cheap repair is not tried",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "the main entry uses the old second step",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "deleting the result opens the lock",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "another model file is scored",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "scored with changes nobody can see later",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "other pictures than the labelled ones are scored",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "people without a number are scored",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "a head the author named wrong is scored",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "heads the author never saw are scored",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "percentages from too few cases (fourth version)",
+   "caught": true
+  },
+  {
+   "file": "tools/check_sheet.py",
+   "mistake": "the sheet shows the first head, not the largest",
+   "caught": true
+  },
+  {
+   "file": "tools/check_sheet.py",
+   "mistake": "the sheet shows people who are not scored",
+   "caught": true
+  },
+  {
+   "file": "tools/bench_program.py",
+   "mistake": "pictures of the warm-up count for the speed",
+   "caught": true
+  },
+  {
+   "file": "tools/export_pose.py",
+   "mistake": "no two exports are the same",
+   "caught": true
+  },
+  {
+   "file": "tools/export_pose.py",
+   "mistake": "other weights are exported",
+   "caught": true
+  },
+  {
+   "file": "tools/update_readme.py",
+   "mistake": "a short run is shown as a met speed mark",
    "caught": true
   }
  ]
