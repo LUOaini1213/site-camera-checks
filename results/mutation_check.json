@@ -1,6 +1,6 @@
 {
- "planted": 145,
- "caught": 145,
+ "planted": 160,
+ "caught": 160,
  "mistakes": [
   {
    "file": "sitecam/rules.py",
@@ -710,6 +710,81 @@
   {
    "file": "tools/update_readme.py",
    "mistake": "causes are shown for another number of wrong calls",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "the place of the head does not count for a call",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "one labelled person takes several boxes",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "a head ends at the brim of the helmet",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "calls that fit nobody are forgotten (fifth version)",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "one film with many wearers decides mark 2",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "the wearers of the first frames count, not a drawn sample",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "a used film passes as new",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "frames with a head that is too tall are scored",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "unusable frames are scored (fifth version)",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "deleting the result opens the lock (fifth version)",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "version 5 is scored without one call per person",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "version 4 is scored with the second step of version 5",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "a test on too few places",
+   "caught": true
+  },
+  {
+   "file": "tools/second_step_round.py",
+   "mistake": "the limit is chosen with the left-out place",
+   "caught": true
+  },
+  {
+   "file": "tools/second_step_round.py",
+   "mistake": "an idea that changes nothing helps",
    "caught": true
   },
   {
