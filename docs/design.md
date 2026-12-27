@@ -831,7 +831,7 @@ enough, counts are given and no percentages. If one person makes up more than 20
 | 2, wearers wrongly called | 3 to 9%, middle 6% | 3 in 10 |
 | 3, lead over version 3 | 5 points (Malta) to 40 points (Bam) | 6 in 10 |
 | 4, calls that fit nobody | 0 to 7 per 100 frames | 9 in 10 |
-| 5, speed | about 9 per second in short trials on a busy computer for version 4, 6 to 7 for version 5 | 9 in 10 |
+| 5, speed | 8.3 pictures per second for version 4 and 8.4 for version 5, one minute each on a fully busy computer | 9 in 10 |
 
 All five together: about 1 in 6. These chances come from few places and from films that shaped the version, so they are more likely too high than too low.
 
