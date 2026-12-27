@@ -836,3 +836,31 @@ enough, counts are given and no percentages. If one person makes up more than 20
 All five together: about 1 in 6. These chances come from few places and from films that shaped the version, so they are more likely too high than too low.
 
 **Afterwards.** The test is scored once, by `python -m tools.eval_fifth`. No label, limit or model is changed after that. A missed mark is reported as missed. The films then become development material.
+
+## Fifth version: several frames per person, and how much more training material would help
+
+Written at 03:11 on 28 December 2026, before anything below was computed. No film for the test has been fetched. Development on the same 16 used films. **This is the fourth choice made on these films.** Each one makes the numbers look better than they are.
+
+**Why.** The running program never reports a person after one look. It judges the same person once per second and needs at least 3 judgements, more than half of them "no hard hat". The tests so far count one single frame. So they measure something harder than what the program does. Several
+looks can take away errors that change from second to second: blur, small size, a bent head. Errors that stay, such as light from behind or goggles on the helmet, are likely to stay.
+
+**Idea D: three looks at one person.**
+
+- **Pictures.** 11 pictures at 5 per second, from 1.0 second before the labelled frame to 1.0 second after it: 2 seconds in all. They are scaled and padded like the labelled frame.
+- **Cuts.** If the small grey copies (96 x 54) of two neighbouring pictures differ by more than 20 grey levels on average, there is a cut or a quick fade between them. Everything on the far side of it is dropped.
+- **People.** Who is found is decided on the labelled frame alone, exactly as in version 5. The finder and the tracker of the program then run over the pictures in their order. A person belongs to the track whose box overlaps theirs most in the labelled frame, by at least a half.
+- **Judgements.** One on the labelled frame. One before and one after it: on the picture farthest away among those at 1.0, 0.8 and 0.6 seconds in which the track has a head that may be judged. "Not a head" is no judgement.
+- **Decision,** as in the program: "no hard hat" if more than half of the judgements say so. With three judgements two are enough, with two both must agree, with one it decides alone. How many people have three, two, one or none is reported.
+- A person whose head cannot be judged on the labelled frame is judged by the other looks, as the program would do it.
+
+**What is compared,** every place left out: version 5; version 5 + D; A + D; B + D; A + B + D. A is the training with changed cut-outs, B the larger network. Nothing else is tried. The limits are chosen as in the last round: on the other places, so that as many heads are found there as version 5 finds.
+
+**The rule** is the one of the last round, unchanged. A variant qualifies if it calls at least one sixth fewer helmet wearers in sum than version 5; if its mean over the places with at least 15 wearers is not higher; if its worst place is not higher; if it finds at most 1 point fewer heads; and, for the variants with B, if the
+whole program reaches 5 pictures per second in a one-minute trial on Malta 1, also when the computer is busy. The variant with the fewest wrong calls in sum is taken; if two differ by no more than 2 calls, the one with the lower mean over the places; if that is equal, the simpler one (in the order named above). If none qualifies, version 5
+stays. The final limit follows the rule of version 5: at most 5% by film and by place.
+
+**If D is adopted, the test must not become easier without anybody noticing.** The labels stay on the middle frame. The marks and their numbers do not change. All versions are then judged both ways, and the table shows the result from the single frame next to the result from three looks, for every mark. The marks are held against the three looks, and
+mark 3 compares three looks with three looks. This is written here before it is known whether D helps.
+
+**Learning curve.** The question is whether pictures from more places would still help. The recipe of version 5 is trained again with fewer places: for every left-out place on 0, 2, 4, 6 and all 7 of the other places; for 2, 4 and 6 with six random choices each (seed 20261230). The public pictures are always in. One single frame per person, limits as above. Reported are the wrong calls on
+wearers in sum and as a mean over the places, and the share of pairs (one bare head, one helmet) that the scores put in the right order. **The curve counts as still falling** if the wrong calls in sum with all 7 places are at least 10% below the average with 4 places.
