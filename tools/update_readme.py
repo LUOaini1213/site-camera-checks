@@ -210,6 +210,27 @@ def third_verdict(r: dict) -> str:
 
 
 def intro() -> str:
+    """The last tested version first."""
+    r = load("fourth_version.json")
+    return fourth_intro(r) if r else third_intro()
+
+
+def fourth_intro(r: dict) -> str:
+    e, old, m = r["entries"]["version_4"], r["entries"]["version_3"], r["marks"]
+    five = [*(m[k] for k in sorted(m) if k[0] in "1234"), speed_ok()]
+    words = ["none", "one", "two", "three", "four", "five"]
+    n = lambda v: words[sum(x is v for x in five)]
+    return (f"The fourth version was tested once, on {r['frames']} frames from six films from six new places. It found {of(e['found'], e['heads_without'], 'heads without a hard hat')}; the third version found "
+            f"{old['found']} on the same frames. But it wrongly called {of(e['wearers_called'], e['helmet_wearers'], 'helmet wearers')}, where 5% was the mark, and made {m['calls_per_100_frames_that_fit_nobody']:.0f} calls per 100 frames "
+            f"that fit no labelled person, where 10 was the mark. Of five marks set in advance {n(True)} are met and {n(False)} are missed" + (", and one, the speed over ten minutes, is not measured yet." if n(None) == "one" else "."))
+
+
+def speed_ok() -> bool | None:
+    v = load("program_speed.json")
+    return v["pictures_per_second"] >= 5 if v and v["minutes"] >= 10 else None
+
+
+def third_intro() -> str:
     r = load("third_version.json")
     e = review_of_third_test(r)
     if not e:
@@ -430,13 +451,138 @@ def state() -> str:
         ["Third version: a second look at every head", f"tested once: {third_verdict(r)}; **the two on the Malta films missed**" if r and not (
             r["marks"]["A_finds_60_percent"] or r["marks"]["A_15_points_more_than_version_3"]) else f"tested once: {third_verdict(r)}" if r else
          "built and trained. **Its three tests are not scored yet**"],
-        ["Fourth version: a second network looks for people and heads", "tested once, see below" if load("fourth_version.json") else
-         "built and trained. **Its new test is not scored yet**" if load("headcheck_dev_4.json") else "**not trained yet**"],
+        ["Fourth version: a second network looks for people and heads", fourth_state()],
+        ["Fifth version: fewer false calls", "development only, **not tested on new films**" if load("fifth_dev.json") else "**not built yet**"],
         ["Vote over 3 seconds on video", "built, **not tested**. A still object that is taken for a person can pass it"],
         ["Speed of the whole program", program_speed()]])
 
 
 # ---- fourth version
+def fourth_state() -> str:
+    r = load("fourth_version.json")
+    if not r:
+        return "built and trained. **Its new test is not scored yet**" if load("headcheck_dev_4.json") else "**not trained yet**"
+    m = r["marks"]
+    missed = [n for k, n in (("1_", "heads found"), ("2_", "wrong calls on helmet wearers"), ("3_", "lead over the third version"), ("4_", "calls that fit nobody")) for x in m if x.startswith(k) and m[x] is False]
+    return "tested once: " + (f"**missed: {' and '.join(missed)}**; the other marks met" if missed else "no mark missed") + ("" if speed_ok() is not None else ", speed not measured yet")
+
+
+ENTRIES = {"version_4": "**Fourth version**", "new_finder_old_step": "New finder, second step of the third version", "version_3_lower_limits": "Third version with lower finder limits", "version_3": "Third version",
+           "always_alert": "Always alert (simple method)", "never_alert": "Never alert (simple method)"}
+FILM = {"barn": "Barn, Germany", "shijiazhuang": "Building site, China", "shibuya": "Station, Japan", "philippines": "Army engineers, Philippines", "bam": "Citadel of Bam, Iran",
+        "netherlands": "Bridge, Netherlands", "malta": "Malta, both films", "35": "London 35, both parts"}
+
+
+def fourth_methods() -> str:
+    r = load("fourth_version.json")
+    if not r:
+        return "**Pending.**"
+    return table(["Method, on the same frames", "Heads without a hard hat found", "Helmet wearers wrongly called", "Calls that fit no labelled person"],
+                 [[n, of(e["found"], e["heads_without"]), of(e["wearers_called"], e["helmet_wearers"]), e["calls_that_fit_nobody"]] for k, n in ENTRIES.items() for e in [r["entries"][k]]])
+
+
+def fourth_films() -> str:
+    r = load("fourth_version.json")
+    if not r:
+        return "**Pending.** The new test is not scored yet."
+    a, b = r["per_film"]["version_4"], r["per_film"]["version_3"]
+    return table(["Film, 20 frames each", "Heads without a hard hat", "Fourth version found", "Third version found", "Helmet wearers", "Fourth: wrongly called", "Third: wrongly called", "Fourth: calls that fit nobody", "Third"],
+                 [[FILM[f], f"{x['heads_without']} ({x['people_without']} people)", x["found"], b[f]["found"], f"{x['helmet_wearers']} ({x['people_with_helmet']} people)", x["wearers_called"], b[f]["wearers_called"],
+                   x["calls_that_fit_nobody"], b[f]["calls_that_fit_nobody"]] for f, x in a.items()])
+
+
+def review_of_fourth_test(r: dict | None) -> dict | None:
+    """What was judged by eye, but only if it fits the stored counts."""
+    e = by_eye().get("fourth_version_test")
+    if not (r and e):
+        return None
+    v, w, n, m = r["entries"]["version_4"], e["wearers_called"], e["calls_that_fit_nobody"], e["missed"]
+    fits = (w["all"] == v["wearers_called"] == sum(w["by_cause"].values()) and n["all"] == v["calls_that_fit_nobody"] == n["second_boxes"] + n["real_people_boxed_differently"] + n["arms"] + n["things"]
+            and m["all"] == v["heads_without"] - v["found"] == m["found_but_boxed_differently"] + m["mostly_hidden_by_others_or_by_things"])
+    return e if fits else None
+
+
+def fourth_notes() -> str:
+    r = load("fourth_version.json")
+    e = review_of_fourth_test(r)
+    if not e:
+        return "* **Pending.**"
+    v, c, w, n, m, p, old = (r["entries"]["version_4"], r["cases"], e["wearers_called"], e["calls_that_fit_nobody"], e["missed"], r["photos_of_cloth_head_coverings"], r["entries"]["new_finder_old_step"])
+    k, top = w["by_cause"], max(r["per_film"]["version_4"].values(), key=lambda x: x["helmet_wearers"])
+    wrong_place = k["cut_out_shows_another_place"] + k["helmet_cut_off_by_the_edge_of_the_picture"]
+    return "\n".join([
+        f"* **Wrong calls on helmet wearers.** An AI assistant looked at all {w['all']}. In {w['all'] - wrong_place} the program looked at the right head and judged it wrongly: dark or against the light {k['dark_or_against_the_light']}, "
+        f"goggles, ear muffs, a lamp or stickers on the helmet {k['goggles_ear_muffs_lamp_or_stickers_on_the_helmet']}, small or blurred {k['small_or_blurred']}, head bent {k['head_bent_or_seen_from_an_unusual_side']}, black-and-white film "
+        f"{k['black_and_white_film']}, and {k['clear_view']} with a clear view. In {k['cut_out_shows_another_place']} it looked at a sleeve, a back or a neighbour, and in {k['helmet_cut_off_by_the_edge_of_the_picture']} the picture edge cut the helmet off.",
+        f"* **The limit did not carry over.** It was set so that at most 5% of the wearers in the older films were called. Most of those films show one site. In new places it was too low. The second step trained again also did worse here than the old one: "
+        f"{v['wearers_called']} wrong calls against {old['wearers_called']}, with the same {v['found']} heads found.",
+        f"* **Calls that fit no labelled person.** Of {n['all']}, {n['second_boxes']} are second boxes on one person, {n['of_these_in_close_ups']} of them in close-ups where a face fills the picture. {n['real_people_boxed_differently']} are real people whose "
+        f"label has another shape, {n['arms']} are arms and {n['things']} are things.",
+        f"* **Misses.** All {m['all']} are counted as people not found. {m['found_but_boxed_differently']} of them were found and called, but with a box that overlaps the label by less than half. The other {m['mostly_hidden_by_others_or_by_things']} are mostly hidden.",
+        f"* **Few places, uneven.** The {c['heads_without']} heads without a hard hat belong to {c['people_without']} people and the {c['helmet_wearers']} helmet wearers to {c['people_with_helmet']}, but {top['helmet_wearers']} of the wearers are in one film, the station in Japan.",
+        f"* **Cloth head coverings,** checked again on the {p['photos']} photos of the third version: {p['new_second_step']} are called when the place of the head is given, as before.",
+        f"* **Labels.** An AI assistant that had seen no model output drafted them, a second AI pass checked them, and the author looked at the {r['labelling']['author']['people_looked_at']} people without a hard hat and named "
+        f"{'none' if not r['labelling']['author']['named_wrong'] else r['labelling']['author']['named_wrong']} wrong. Only single frames are tested, not the vote over 3 seconds."])
+
+
+# ---- fifth version, development
+CHANGES = {"one_call_per_person": "One call per person", "too_close": "Too close to judge", "more_people": "More people (0.25)", "not_a_head": "\"Not a head\""}
+
+
+def add_up(t: dict[str, dict], groups=None) -> dict[str, int]:
+    return {k: sum(t[g][k] for g in groups or t) for k in next(iter(t.values()))}
+
+
+def three(t: dict) -> str:
+    return f"{t['found']} / {t['wearers_called']} / {t['calls_that_fit_nobody']}"
+
+
+def fifth() -> str:
+    r = load("fifth_dev.json")
+    if not r:
+        return "**Pending.** The fifth version is not built yet."
+    v, new = r["version_5"], ("barn", "shijiazhuang", "shibuya", "philippines", "bam", "netherlands")
+    before, after, scope = r["before"]["place"], v["tables"]["place"]["all_heads"], v["tables"]["place"]["heads_up_to_15_percent"]
+    row = lambda n, t: [n, of(t["found"], t["heads_without"]), of(t["wearers_called"], t["helmet_wearers"]), f"{t['calls_that_fit_nobody']} ({100 * t['calls_that_fit_nobody'] / t['frames']:.0f} per 100 frames)"]
+    return "\n".join([
+        f"**Development figures, not a test.** All 16 films are used up. Each was judged by classifiers that had seen nothing from its place. The changes: the second step trained again with the heads of the six films; a limit "
+        f"({v['limit']:.2f}) that also holds when a whole place is left out; one call per person when two heads lie on each other; a head taller than 15% of the picture is \"too close to judge\"; and \"not a head\" as a third answer.", "",
+        table(["", "Heads without a hard hat found", "Helmet wearers wrongly called", "Calls that fit no labelled person"],
+              [row("Six newer films: fourth version, as tested", add_up(before, new)), row("Six newer films: fifth version, all heads", add_up(after, new)), row("Six newer films: fifth version, without heads that are too close", add_up(scope, new)),
+               row(f"All {add_up(scope)['frames']} frames: fifth version, without heads that are too close", add_up(scope))]), "",
+        "* **The price is fewer heads found.** A higher limit misses more, and people in close-ups are no longer judged at all. That fits a fixed camera high above a site, not a film with interviews.",
+        "* The rule for choosing the second step had to be changed after the first numbers were seen. How and why is in [docs/design.md](docs/design.md). Only new films can show whether this version is better. Every table is in [docs/results.md](docs/results.md)."])
+
+
+def fifth_development() -> str:
+    r = load("fifth_dev.json")
+    if not r:
+        return "**Pending.** The fifth version is not built yet."
+    v, steps, c, groups = r["version_5"], r["second_steps"], r["changes"], list(r["groups"])
+    name = lambda g: FILM.get(g, f"London {g}")
+    before, chosen = r["before"]["place"], steps[steps["chosen"]]["tables"]["place"]
+    cols = [before, chosen, *(c[k]["tables"]["place"] if k != "too_close" else c[k]["over_all_heads"]["place"] for k in CHANGES), v["tables"]["place"]["all_heads"], v["tables"]["place"]["heads_up_to_15_percent"]]
+    head = ["Film (frames)", "Heads without / helmet wearers", "Fourth version", "New second step", *CHANGES.values(), "**Fifth version**", "Fifth, without heads that are too close"]
+    rows = [[f"{name(g)} ({r['groups'][g]})", f"{before[g]['heads_without']} / {before[g]['helmet_wearers']}", *(three(t[g]) for t in cols)] for g in groups]
+    rows.append(["**all**", f"{add_up(before)['heads_without']} / {add_up(before)['helmet_wearers']}", *(three(add_up(t)) for t in cols)])
+    ways = lambda t: [f"{of(x['found'], x['heads_without'])}; {of(x['wearers_called'], x['wearers_judged'])}; {x['calls_that_fit_nobody']}" for w in ("film", "place") for x in [add_up(t[w])]]
+    same, fair = r["before_at_the_new_rule_for_the_limit"], add_up(v["with_the_limit_from_the_other_places"]["heads_up_to_15_percent"])
+    return "\n".join([
+        "**Development only, not a test.** 494 frames of 16 used films. \"By film\": the film was left out of the training. \"By place\": everything from its place was left out; all London films are one place.", "",
+        "**Second step.** Heads without a hard hat found; helmet wearers with a judged head wrongly called; calls that fit nobody:", "",
+        table(["Training", "Limit", "By film", "By place"], [
+            ["Fourth version, its own limit", "0.36", *ways(r["before"])], ["Fourth version, limit by the new rule", f"{same['limit']:.2f}", *ways(same["tables"])],
+            *([n, f"{steps[k]['limit']:.2f}", *ways(steps[k]["tables"])] for k, n in (("a", "(a) heads of the six newer films added"), ("b", "(b) every place weighs the same"), ("c", "(c) also dark and tiny copies")))]), "",
+        "By the rule written down first none of (a) to (c) could be taken, because each finds more than 3 points fewer heads than the fourth version at its own limit. That rule was changed after these numbers were seen; "
+        f"see [design.md](design.md). Taken: ({steps['chosen']}).", "",
+        "**Every change, by place.** Each cell: heads without a hard hat found / helmet wearers wrongly called / calls that fit nobody. The four changes are each tried alone on top of the new second step:", "",
+        table(head, rows), "",
+        *(f"* {CHANGES[k]}: {'adopted' if c[k]['rule']['adopted'] else 'not adopted'}. Calls that fit nobody {-100 * c[k]['rule']['place']['fewer_calls_that_fit_nobody']:+.0f}% by place, {-100 * c[k]['rule']['film']['fewer_calls_that_fit_nobody']:+.0f}% by film; "
+          f"heads found {c[k]['rule']['place']['points_of_heads']:+.1f} points{' among heads that are not too close' if k == 'too_close' else ''}." for k in CHANGES),
+        f"* With the limit for each place chosen on the other places, without heads that are too close: {of(fair['found'], fair['heads_without'])} found, {of(fair['wearers_called'], fair['helmet_wearers'])} helmet wearers wrongly called, "
+        f"{fair['calls_that_fit_nobody']} calls that fit nobody on {fair['frames']} frames."])
+
+
 FINDERS = {"version_3": "Third version", "version_3_lower_limits": "Third version with lower finder limits", "new_finder_old_step": "New finder, second step of the third version"}
 
 
@@ -605,6 +751,16 @@ def to_fetch() -> str:
             f"{t['minutes_in_epochs']:.0f} minutes on a 4 GB graphics card." if t else f"`tools.fetch_data` downloads about {gb:.1f} GB.")
 
 
+def zh_fourth() -> str:
+    r = load("fourth_version.json")
+    if not r:
+        return "它的新测试还没有打分，所以现在没有结果可说。"
+    e, old, m = r["entries"]["version_4"], r["entries"]["version_3"], r["marks"]
+    return (f"在六个新地方的影片里测了一次：{e['heads_without']} 个没戴安全帽的头找到 {e['found']} 个（{pct(e['found'] / e['heads_without'])}），第三版在同样的画面上只找到 {old['found']} 个。但 {e['helmet_wearers']} 个戴帽的人错报了 "
+            f"{e['wearers_called']} 个（{100 * e['wearers_called'] / e['helmet_wearers']:.1f}%，事先定的上限是 5%），每 100 张画面还有 {m['calls_per_100_frames_that_fit_nobody']:.0f} 次报警对不上任何人（上限 10 次）。"
+            "也就是说，找人的两条线到了，少报错的两条线没到。" + ("第五版正在改误报，只在用过的影片上试过，还没有用新影片测。" if load("fifth_dev.json") else ""))
+
+
 def zh() -> str:
     one, y, z, u, r = (load(n) for n in ("site_frames.json", "site_frames_2_v1.json", "site_frames_2_v2.json", "unclear_heads.json", "third_version.json"))
     e = review_of_third_test(r)
@@ -621,12 +777,12 @@ def zh() -> str:
         f"马耳他影片里 {a['cases']} 个没戴安全帽的头找到 {a['found']} 个（{pct(a['found'] / a['cases'])}），没到事先定的 60%；比重新训练的检测模型高 {lead:.0f} 个百分点，也没到 15 个。"
         f"原工地的新画面里，{b['helmet_wearers']} 个戴帽的错报 {b['wearers_called']} 个，{b['cases']} 个没戴的找到 {b['found']} 个，但其中 {e['B']['cases_of_the_first_person']} 个是同一个人。",
         "4. 标注由 AI 起草、另一遍 AI 复查，作者只看了没戴安全帽的头。测的是单张画面，视频上“3 秒内多数决定”这一步还没测过。",
-        "5. 第四版多用一个小模型找人和脸，好把漏掉的人和头补回来，另一个小模型也重新训练了。" + ("结果见上面的表。" if load("fourth_version.json") else "它的新测试还没有打分，所以现在没有结果可说。"),
+        "5. 第四版多用一个小模型找人和脸，好把漏掉的人和头补回来，另一个小模型也重新训练了。" + zh_fourth(),
         "6. 训练图来自 Construction-PPE（CC BY 4.0，部分是生成的图）和 Open Images（CC BY 2.0），视频来自 Wikimedia Commons（作者 Acabashi 和 Frank Vincentz，CC BY-SA）。图片、视频和训练好的模型都不在仓库里。"])
 
 
 BLOCKS = {f.__name__: f for f in (intro, state, third_marks, third_methods, third_notes, early, other, photos, left_out, zh, to_fetch, videos,
-                                  validation, site_frames, second_test, third_development, fourth, fourth_marks, fourth_development, headcheck_speed, alerts, drops, speed, training, tests)}
+                                  validation, site_frames, second_test, third_development, fourth, fourth_marks, fourth_methods, fourth_notes, fourth_films, fourth_development, fifth, fifth_development, headcheck_speed, alerts, drops, speed, training, tests)}
 
 
 def render(text: str) -> str:

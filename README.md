@@ -5,11 +5,11 @@ vest. Each case comes with a time and a face-blurred picture, and a person confi
 people without a helmet.**
 
 <!-- auto:intro -->
-In the third version, the last one that was tested, a second small program judges every head that the detector finds. On two short films from another site, in Malta, with at least 50 people without a hard hat, it found 239 of 413 such heads (58%). That misses the 60% set in advance. Its lead of 13 points over a detector retrained on the same pictures misses the 15 asked for. Most misses are people or heads that the detector never found: of the 265 such heads it handed over, 239 were judged correctly (90%). On 100 new frames of the first site, in London, it wrongly called 5 of 211 helmet wearers (2%) and found 20 of 25 heads without a hard hat, against 5 for the second version. But 23 of those 25 show one man.
+The fourth version was tested once, on 120 frames from six films from six new places. It found 64 of 78 heads without a hard hat (82%); the third version found 25 on the same frames. But it wrongly called 46 of 522 helmet wearers (9%), where 5% was the mark, and made 31 calls per 100 frames that fit no labelled person, where 10 was the mark. Of five marks set in advance two are met and two are missed, and one, the speed over ten minutes, is not measured yet.
 <!-- /auto -->
 
 The test videos are edited films, not fixed site cameras. In the London films most people wear a helmet, in the Malta films most
-do not.
+do not. The fourth test has both.
 
 ## How it works
 
@@ -44,7 +44,8 @@ flowchart LR
 | First version: trained on public pictures | found 12 of 30 heads without a helmet, with 29 false calls: both marks **missed** |
 | Second version: plus 100 labelled frames of the site | 0 false calls, but found 1 of 11: too few cases for a verdict, close to never alerting |
 | Third version: a second look at every head | tested once: four of six pass marks met; **the two on the Malta films missed** |
-| Fourth version: a second network looks for people and heads | built and trained. **Its new test is not scored yet** |
+| Fourth version: a second network looks for people and heads | tested once: **missed: wrong calls on helmet wearers and calls that fit nobody**; the other marks met, speed not measured yet |
+| Fifth version: fewer false calls | development only, **not tested on new films** |
 | Vote over 3 seconds on video | built, **not tested**. A still object that is taken for a person can pass it |
 | Speed of the whole program | **not measured yet** |
 <!-- /auto -->
@@ -55,25 +56,57 @@ The questions, the pass marks and the way the test pictures were drawn were writ
 ## Fourth version: finding more people and more heads
 
 In the third version most misses were people or heads that the detector never found. So a second network now looks for them, and the second step was
-trained again with the heads of the Malta films and of film 35. These films are therefore no test any more. Six new films from six other places are.
+trained again with the heads of the Malta films and of film 35. The test was a new one: six films from six other places, chosen from still pictures only.
 
 <!-- auto:fourth_marks -->
-**Pending.** The new test is not scored yet: 20 frames from each of six films from six places, chosen from still previews only.
+| Mark, set in advance | Result |  |
+|---|---|---|
+| at least 60% of the heads without a hard hat found | 64 of 78; 82%, 95% range 72 to 96% (heads placed by the plan word by word: 82%) | met |
+| at most 5% of the helmet wearers wrongly called | 46 of 522; 9%, 95% range 5 to 28% | **missed** |
+| at least 10 points more found than the third version, 95% range above zero | 50 points, 95% range 33 to 77 (heads placed by the plan word by word: 50 points) | met |
+| at most 10 calls per 100 frames that fit no labelled person | 30.8; 31.7 if small people and areas marked "ignore" were no exceptions | **missed** |
+| at least 5 pictures per second for the whole program over 10 minutes | **not measured yet** | no verdict |
 <!-- /auto -->
 
-<!-- auto:fourth -->
-**Development figures, not a test.** The limits of the new finder were chosen on these same frames.
+All methods on the same frames:
 
-|  | Malta: heads without a hard hat found | Film 35: found | Malta: helmet wearers wrongly called | Film 35: wrongly called | Calls that fit no labelled person |
-|---|---|---|---|---|---|
-| Third version | 235 of 413 (57%) | 20 of 25 (80%) | 4 of 50 (8%) | 5 of 211 (2%) | 18 + 3 |
-| Third version with lower finder limits | 279 of 413 (68%) | 22 of 25 (88%) | 4 of 50 (8%) | 7 of 211 (3%) | 25 + 8 |
-| New finder, second step of the third version | 312 of 413 (76%) | 23 of 25 (92%) | 4 of 50 (8%) | 6 of 211 (3%) | 23 + 7 |
-| **New finder, second step trained again**, each film judged by a classifier that has not seen it | 301 of 413 (73%) | 23 of 25 (92%) | 3 of 50 (6%) | 4 of 211 (2%) | 20 + 6 |
+<!-- auto:fourth_methods -->
+| Method, on the same frames | Heads without a hard hat found | Helmet wearers wrongly called | Calls that fit no labelled person |
+|---|---|---|---|
+| **Fourth version** | 64 of 78 (82%) | 46 of 522 (9%) | 37 |
+| New finder, second step of the third version | 64 of 78 (82%) | 37 of 522 (7%) | 35 |
+| Third version with lower finder limits | 35 of 78 (45%) | 32 of 522 (6%) | 20 |
+| Third version | 25 of 78 (32%) | 26 of 522 (5%) | 9 |
+| Always alert (simple method) | 64 of 78 (82%) | 340 of 522 (65%) | 89 |
+| Never alert (simple method) | 0 of 78 (0%) | 0 of 522 (0%) | 0 |
+<!-- /auto -->
 
-* The new finder is what helps. The second step that was trained again finds fewer heads in Malta than the old one (301 against 312); its limit, 0.36, follows from the rule that at most 5% of the helmet wearers of all used films may be wrongly called.
-* The main entry of the new test was fixed before: new finder and new second step, whatever the others reach.
-* **Calls that fit no labelled person may miss their mark.** With one film left out at a time there are 42 on 374 used frames, 20 of them on 74 frames from Malta. Looked at one by one, 25 of the 42 are real people whom the labels box differently or leave out, 14 are things and 3 second boxes. Three repairs were tried, and none met the rule set before ([docs/results.md](docs/results.md)).
+What went wrong and what the tables do not show:
+
+<!-- auto:fourth_notes -->
+* **Wrong calls on helmet wearers.** An AI assistant looked at all 46. In 38 the program looked at the right head and judged it wrongly: dark or against the light 10, goggles, ear muffs, a lamp or stickers on the helmet 9, small or blurred 6, head bent 4, black-and-white film 2, and 7 with a clear view. In 5 it looked at a sleeve, a back or a neighbour, and in 3 the picture edge cut the helmet off.
+* **The limit did not carry over.** It was set so that at most 5% of the wearers in the older films were called. Most of those films show one site. In new places it was too low. The second step trained again also did worse here than the old one: 46 wrong calls against 37, with the same 64 heads found.
+* **Calls that fit no labelled person.** Of 37, 18 are second boxes on one person, 16 of them in close-ups where a face fills the picture. 9 are real people whose label has another shape, 2 are arms and 8 are things.
+* **Misses.** All 14 are counted as people not found. 6 of them were found and called, but with a box that overlaps the label by less than half. The other 8 are mostly hidden.
+* **Few places, uneven.** The 78 heads without a hard hat belong to 49 people and the 522 helmet wearers to 155, but 400 of the wearers are in one film, the station in Japan.
+* **Cloth head coverings,** checked again on the 58 photos of the third version: 57 are called when the place of the head is given, as before.
+* **Labels.** An AI assistant that had seen no model output drafted them, a second AI pass checked them, and the author looked at the 49 people without a hard hat and named none wrong. Only single frames are tested, not the vote over 3 seconds.
+<!-- /auto -->
+
+## Fifth version: fewer false calls (development)
+
+<!-- auto:fifth -->
+**Development figures, not a test.** All 16 films are used up. Each was judged by classifiers that had seen nothing from its place. The changes: the second step trained again with the heads of the six films; a limit (0.65) that also holds when a whole place is left out; one call per person when two heads lie on each other; a head taller than 15% of the picture is "too close to judge"; and "not a head" as a third answer.
+
+|  | Heads without a hard hat found | Helmet wearers wrongly called | Calls that fit no labelled person |
+|---|---|---|---|
+| Six newer films: fourth version, as tested | 64 of 78 (82%) | 46 of 522 (9%) | 37 (31 per 100 frames) |
+| Six newer films: fifth version, all heads | 32 of 78 (41%) | 14 of 522 (3%) | 7 (6 per 100 frames) |
+| Six newer films: fifth version, without heads that are too close | 31 of 48 (65%) | 14 of 493 (3%) | 7 (6 per 100 frames) |
+| All 494 frames: fifth version, without heads that are too close | 345 of 521 (66%) | 44 of 1181 (4%) | 36 (7 per 100 frames) |
+
+* **The price is fewer heads found.** A higher limit misses more, and people in close-ups are no longer judged at all. That fits a fixed camera high above a site, not a film with interviews.
+* The rule for choosing the second step had to be changed after the first numbers were seen. How and why is in [docs/design.md](docs/design.md). Only new films can show whether this version is better. Every table is in [docs/results.md](docs/results.md).
 <!-- /auto -->
 
 ## Third version: a second look at every head
@@ -178,7 +211,7 @@ python -m sitecam.run --source rtsp://127.0.0.1:8554/site --runtime openvino-GPU
 ```
 
 `--runtime openvino-GPU.0` uses the built-in graphics of an Intel processor; without it everything runs on the processor, which is slower. This
-is the fourth version. For the third, add `--finder old --headcheck models/headcheck.json`. For the second, add `--finder old --headcheck none`,
+is the fourth version. For the fifth, which is not tested on new films, add `--headcheck models/headcheck_5.json`. For the third, add `--finder old --headcheck models/headcheck.json`. For the second, add `--finder old --headcheck none`,
 and for the first also `--model models/ppe.onnx --thresholds data/thresholds.json`.
 
 ## Data
@@ -191,7 +224,8 @@ No picture and no film is in this repository. The tools download them; the train
   and 19 the second; all six were then used for training. The two parts of film 35 were test B, then training for the fourth version.
 - **Malta films:** two films of building work in Mdina by Frank Vincentz, Wikimedia Commons, CC BY-SA 3.0. They were test A, then training for the
   fourth version.
-- **Six films for the new test,** from Germany, China, Japan, the Philippines, Iran and the Netherlands, all from Wikimedia Commons.
+- **Six films of the fourth test,** from Germany, China, Japan, the Philippines, Iran and the Netherlands, all from Wikimedia Commons. They are used up
+  now and serve to train the fifth version.
 
 <!-- auto:photos -->
 - **Public photos, for training the third and fourth version:** 812 pictures from [Open Images V7](https://storage.googleapis.com/openimages/web/index.html) by Flickr users, listed as CC BY 2.0. 1,500 were drawn at random by their checked labels (hard hat, turban, bandana, baseball cap, knit cap, beanie); not all of them still exist. The detector found 2,695 heads in them. An AI assistant looked at every one and removed 634, among them everybody who might be under 18.
@@ -209,7 +243,7 @@ Links, dates and lengths of the films are in [docs/reproduce.md](docs/reproduce.
 - The second step knows only "hard hat" and "no hard hat". What kind of head covering somebody wears is never stored or shown.
 - In the London films the "no helmet" cases come from a handful of people. The Malta films show at least 50, but last under four minutes
   together.
-- All results come from films of two sites, in daylight. A fixed wide-angle camera would show people much smaller.
+- All results come from films of eight places, nearly all in daylight. None is a fixed site camera, which would show people much smaller.
 - The films cut and fade between scenes. Each cut ends every track, which a real fixed camera would not do.
 - People under 80 px in a 1080p picture are not judged. Gloves, boots and goggles are not judged on video.
 <!-- auto:left_out -->
@@ -234,6 +268,6 @@ Code: [AGPL-3.0](LICENSE), because it uses the Ultralytics library, which has th
 2. 第一版只用公开图片训练：在真实工地画面上，报出来的只有 29% 是对的，该找的只找到 40%，两条线都没到。第二版加了同一工地的 100 张画面：误报从 14 次降到 0 次，但 11 例里只找到 1 例。
 3. 第三版让检测模型只负责找头，另一个小模型判断是不是安全帽。马耳他影片里 413 个没戴安全帽的头找到 239 个（58%），没到事先定的 60%；比重新训练的检测模型高 13 个百分点，也没到 15 个。原工地的新画面里，211 个戴帽的错报 5 个，25 个没戴的找到 20 个，但其中 23 个是同一个人。
 4. 标注由 AI 起草、另一遍 AI 复查，作者只看了没戴安全帽的头。测的是单张画面，视频上“3 秒内多数决定”这一步还没测过。
-5. 第四版多用一个小模型找人和脸，好把漏掉的人和头补回来，另一个小模型也重新训练了。它的新测试还没有打分，所以现在没有结果可说。
+5. 第四版多用一个小模型找人和脸，好把漏掉的人和头补回来，另一个小模型也重新训练了。在六个新地方的影片里测了一次：78 个没戴安全帽的头找到 64 个（82%），第三版在同样的画面上只找到 25 个。但 522 个戴帽的人错报了 46 个（8.8%，事先定的上限是 5%），每 100 张画面还有 31 次报警对不上任何人（上限 10 次）。也就是说，找人的两条线到了，少报错的两条线没到。第五版正在改误报，只在用过的影片上试过，还没有用新影片测。
 6. 训练图来自 Construction-PPE（CC BY 4.0，部分是生成的图）和 Open Images（CC BY 2.0），视频来自 Wikimedia Commons（作者 Acabashi 和 Frank Vincentz，CC BY-SA）。图片、视频和训练好的模型都不在仓库里。
 <!-- /auto -->

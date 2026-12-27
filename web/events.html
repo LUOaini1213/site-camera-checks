@@ -66,6 +66,7 @@ async function load(force) {
   try { [list, st] = await Promise.all([fetch("/api/events?" + q).then(r => r.json()), fetch("/api/status").then(r => r.json())]); }
   catch { $("status").textContent = "program stopped"; $("status").className = "off"; return; }
   const s = st.stream; $("status").textContent = s.connected === undefined ? "record only, no camera" : s.connected ? "camera connected" : "camera lost, reconnecting";
+  if (s.too_close) $("status").textContent += `, ${s.too_close} too close to be judged`;
   $("status").className = s.connected === undefined ? "" : s.connected ? "on" : "off";
   $("sum").textContent = `${st.events.open} to check · ${st.events.confirmed} confirmed · ${st.events.false_alarm} false alarms`;
   const now = JSON.stringify(list); if (now === last && !force) return; last = now;

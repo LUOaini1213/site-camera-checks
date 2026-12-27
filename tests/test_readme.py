@@ -118,3 +118,28 @@ def test_what_was_judged_by_eye_about_calls_that_fit_nobody_must_fit_the_counts(
     r["all_groups"]["as_it_is"]["calls_that_fit_nobody"] += 1
     (tmp_path / "repairs_dev_4.json").write_text(json.dumps(r), encoding="utf-8")
     assert update_readme.repair_line() == []
+
+
+def test_the_fourth_test_is_told_with_its_misses():
+    r = json.loads((RESULTS / "fourth_version.json").read_text(encoding="utf-8"))
+    text = update_readme.fourth_intro(r)
+    assert "64 of 78" in text and "46 of 522" in text and "two are missed" in text
+    assert "**missed: wrong calls on helmet wearers and calls that fit nobody**" in update_readme.fourth_state()
+    better = json.loads(json.dumps(r))
+    better["marks"] |= {k: True for k in r["marks"] if k[0] in "1234"}
+    assert "four are met and none are missed" in update_readme.fourth_intro(better)
+
+
+def test_what_was_judged_by_eye_about_the_fourth_version_must_fit_the_counts():
+    r = json.loads((RESULTS / "fourth_version.json").read_text(encoding="utf-8"))
+    assert update_readme.review_of_fourth_test(r) and update_readme.review_of_fourth_test(None) is None
+    for key in ("wearers_called", "calls_that_fit_nobody", "found"):
+        other = json.loads(json.dumps(r))
+        other["entries"]["version_4"][key] += 1
+        assert update_readme.review_of_fourth_test(other) is None
+
+
+def test_the_fifth_version_is_marked_as_development():
+    for text in (update_readme.fifth(), update_readme.fifth_development()):
+        assert "not a test" in text.split("\n")[0]
+    assert "none of (a) to (c) could be taken" in update_readme.fifth_development() and "had to be changed" in update_readme.fifth()

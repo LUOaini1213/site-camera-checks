@@ -23,6 +23,7 @@ class Part:
     status: str = UNKNOWN
     score: float = 0.0
     box: list[float] | None = None
+    why: str = ""            # reason why a head that was found is not judged
 
 
 def in_zone(point, person, top: float, bottom: float) -> bool:

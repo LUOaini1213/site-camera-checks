@@ -18,6 +18,7 @@ from .blur import blur_areas, crop_around, face_areas
 from .boxes import height
 from .config import FRAME_H, HELMET, MIN_PERSON_PX, NO_HELMET, NO_VEST, PERSON, VEST
 from .events import EventStore
+from .headcheck import NOT_A_HEAD, TOO_CLOSE
 from .rules import HoldRule, TimerRule, VoteRule
 
 
@@ -48,6 +49,8 @@ class Pipeline:
         self.timers = {p: TimerRule() for p in parts}
         self.counts = Counts()
         self.session: int | None = None
+        self.looked: dict[str, float] = {}       # last time something that is not a head was looked at, per track
+        self.too_close = 0                       # people in the last picture who are too close to be judged
 
     def process(self, ts: float, frame: np.ndarray, session: int = 0) -> list[dict]:
         """Handle one frame and return the new alerts."""
@@ -55,6 +58,7 @@ class Pipeline:
             self.tracker.reset()
             self.rule.reset()
             self.votes.reset()
+            self.looked.clear()
         self.session = session
         self.counts.frames += 1
         weak = self.detect(frame)
@@ -92,8 +96,10 @@ class Pipeline:
 
     def second_look(self, ts: float, frame: np.ndarray, tracks: list[str], states: list[dict[str, Part]]) -> None:
         """Judge the heads of the people whose turn it is; everybody else is "unknown" in this frame."""
-        due = [i for i, t in enumerate(tracks) if self.votes.due(ts, t, "helmet")]
+        due = [i for i, t in enumerate(tracks) if self.votes.due(ts, t, "helmet") and ts - self.looked.get(t, -1e9) >= self.votes.every_s - 1e-6]
         judged = dict(zip(due, self.headcheck.judge(frame, [states[i]["helmet"] for i in due])))
+        self.looked |= {tracks[i]: ts for i, p in judged.items() if p.why == NOT_A_HEAD}
+        self.too_close = sum(p.why == TOO_CLOSE for p in judged.values())
         for i, s in enumerate(states):
             s["helmet"] = judged.get(i, Part())
 

@@ -75,6 +75,13 @@ python -m tools.eval_fourth            # scores once; stops if a result exists o
 python -m tools.update_readme
 ```
 
+## Fifth version (development)
+
+```bash
+python -m tools.develop_fifth heads    # numbers of the heads of the six newer films, and of additional copies
+python -m tools.develop_fifth          # every change on all 16 used films, one film or one place left out; models/headcheck_5.json
+```
+
 These commands use the built-in graphics of an Intel processor as `GPU.0`, because the test is scored in the number format of the program.
 
 Two things will not come out exactly the same. The stored reviews of the public heads (`data/openimages_review.json`) belong to the

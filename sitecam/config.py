@@ -47,6 +47,10 @@ SIZE_FROM_BOX = (0.0865214, 0.1599547)
 SIZE_FROM_FACE = (0.5584192, 0.0452958, 0.0977226)
 FACE_BELOW_TOP, SHOULDERS_BELOW_TOP = 0.7889295, 1.4181412     # in head sizes
 
+# Fifth version, development (docs/design.md); switched on by the file of its second step
+SAME_HEAD = 0.25         # two people whose heads overlap by this much are one person
+TOO_TALL = 0.15          # a head taller than this part of the picture is too close to judge
+
 # Scoring of the labelled video frames
 IOU_BIG, IOU_SMALL = 0.5, 0.3     # person and vest / helmet and bare head
 MIN_CASES = 20                    # fewer labelled cases than this: counts only, no percentage claim

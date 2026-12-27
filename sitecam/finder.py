@@ -12,8 +12,8 @@ import numpy as np
 
 from .associate import Part, judge
 from .boxes import iou_matrix, nms_per_class
-from .config import (FACE_BELOW_TOP, HELMET, LOW_CONF, NMS_IOU, NO_HELMET, PERSON, POSE_FITS, POSE_PERSON, POSE_POINT, SAME_INSIDE, SAME_IOU,
-                     SHOULDERS_BELOW_TOP, SITE_INPUT, SIZE_FROM_BOX, SIZE_FROM_FACE, WIDE_HEAD)
+from .config import (FACE_BELOW_TOP, HELMET, LOW_CONF, NMS_IOU, NO_HELMET, PERSON, POSE_FITS, POSE_PERSON, POSE_POINT, SAME_HEAD, SAME_INSIDE,
+                     SAME_IOU, SHOULDERS_BELOW_TOP, SITE_INPUT, SIZE_FROM_BOX, SIZE_FROM_FACE, WIDE_HEAD)
 from .detector import Detections, load_network, net_input
 
 FACE, SHOULDERS = slice(0, 5), slice(5, 7)       # nose, eyes, ears; then both shoulders (order of the COCO points)
@@ -122,15 +122,27 @@ def heads(people, det: Detections, pose: Pose) -> list[Part]:
     return out
 
 
-class WideFinder:
-    """Used by the running program next to the detector; pose: function from a picture to a Pose."""
+def one_per_head(people: Detections, boxes: list) -> Detections:
+    """Two people whose heads lie on each other are one person: the box with the higher score stays. In a close-up the pose network draws several
+    boxes around one face. boxes: the head of every person, or None."""
+    keep: list[int] = []
+    for i in np.argsort(-people.scores, kind="stable"):
+        if boxes[i] is None or all(boxes[k] is None or iou_matrix([boxes[i]], [boxes[k]])[0, 0] < SAME_HEAD for k in keep):
+            keep.append(int(i))
+    k = np.array(sorted(keep), int)
+    return Detections(people.boxes[k], people.scores[k], people.cls[k])
 
-    def __init__(self, pose, person_limit: float):
-        self.pose, self.person_limit, self.seen = pose, person_limit, None
+
+class WideFinder:
+    """Used by the running program next to the detector; pose: function from a picture to a Pose; one: one person per head (fifth version)."""
+
+    def __init__(self, pose, person_limit: float, one: bool = False):
+        self.pose, self.person_limit, self.one, self.seen = pose, person_limit, one, None
 
     def people(self, frame: np.ndarray, det: Detections) -> Detections:
         self.seen = self.pose(frame)
-        return people_for_tracker(det, self.seen, self.person_limit)
+        out = people_for_tracker(det, self.seen, self.person_limit)
+        return one_per_head(out, [h.box for h in heads(out.boxes, det, self.seen)]) if self.one else out
 
     def heads(self, boxes, det: Detections) -> list[Part]:
         """For the boxes of the tracker, in the picture that people() saw last."""

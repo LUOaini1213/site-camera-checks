@@ -683,3 +683,50 @@ film-by-film check had looked good (31 of 622). Any limit that keeps mark 2 has 
 **Amendment, made after seeing the numbers of change 1.** The second steps are compared at the same standard: each at the limit that the new rule for the limit gives it. Version 4's recipe then needs a limit of
 0.96 and finds 322 heads by place, against 381, 381 and 374. The best one is taken if it finds more than that and calls fewer than 46 wearers on the six newer films. The rest of the plan, changes 2 to 5 with their
 rules, stays as written. Because of this amendment the choice of the second step is weaker evidence than the plan intended. Only new films can confirm it.
+
+### Fifth version: development results (28 December 2026)
+
+Written at 00:49 on 28 December 2026. **Development, not a test.** All numbers come from `results/fifth_dev.json`.
+
+- **Second step: (a).** (a) and (b) find the same number of heads by place, so the simpler one is taken. Its limit is 0.65. More training heads do not separate hard hats from other heads any better: ordered by score, version 4's classifier does as
+  well on the six newer films as the new ones. What helps is the limit, which now has to hold for a place nobody has seen.
+- **One call per person, too close, and "not a head" are adopted.** Each takes away 15 to 30% of the calls that fit nobody and costs less than 1 point of the heads in its count.
+- **More people is not adopted.** A lower limit of the pose network finds 10 more heads and makes 9 more calls that fit nobody (by place). That is 1.8 per 100 frames; the rule allowed less than 1. Of the 14 people missed in the last test it would
+  bring back 3. Six others were found, only with another box, and most of the rest are hidden. No cheap step helps there.
+
+Each cell gives heads without a hard hat found / helmet wearers wrongly called / calls that fit nobody. Everything from the place of the film was left out of the training; all London films are one place.
+
+| Film (frames) | Heads without / helmet wearers | Fourth version | New second step | One call per person | Too close to judge | More people (0.25) | "Not a head" | **Fifth version** | Fifth, without heads that are too close |
+|---|---|---|---|---|---|---|---|---|---|
+| London 09 (31) | 22 / 63 | 22 / 29 / 18 | 21 / 10 / 9 | 21 / 10 / 9 | 20 / 10 / 9 | 21 / 10 / 9 | 21 / 10 / 7 | 20 / 10 / 7 | 20 / 10 / 7 |
+| London 11 (33) | 8 / 73 | 7 / 20 / 8 | 7 / 2 / 3 | 7 / 2 / 2 | 7 / 2 / 3 | 7 / 2 / 3 | 7 / 2 / 3 | 7 / 2 / 2 | 7 / 2 / 2 |
+| London 12 (35) | 2 / 46 | 2 / 12 / 3 | 2 / 0 / 1 | 2 / 0 / 0 | 2 / 0 / 1 | 2 / 0 / 1 | 2 / 0 / 1 | 2 / 0 / 0 | 1 / 0 / 0 |
+| London 16 (29) | 8 / 53 | 7 / 26 / 0 | 6 / 5 / 0 | 6 / 5 / 0 | 5 / 4 / 0 | 6 / 5 / 0 | 6 / 5 / 0 | 5 / 4 / 0 | 5 / 4 / 0 |
+| London 19 (32) | 1 / 74 | 1 / 31 / 6 | 1 / 5 / 1 | 1 / 5 / 1 | 1 / 5 / 1 | 1 / 5 / 1 | 1 / 5 / 1 | 1 / 5 / 1 | 1 / 5 / 1 |
+| London 20 (40) | 0 / 124 | 0 / 65 / 1 | 0 / 6 / 0 | 0 / 6 / 0 | 0 / 6 / 0 | 0 / 6 / 0 | 0 / 6 / 0 | 0 / 6 / 0 | 0 / 6 / 0 |
+| London 35, both parts (100) | 25 / 211 | 25 / 36 / 12 | 23 / 2 / 4 | 23 / 2 / 4 | 21 / 2 / 4 | 23 / 2 / 6 | 23 / 2 / 4 | 21 / 2 / 4 | 21 / 2 / 4 |
+| Malta, both films (74) | 413 / 50 | 301 / 3 / 20 | 262 / 1 / 19 | 259 / 1 / 17 | 262 / 1 / 19 | 269 / 1 / 22 | 262 / 1 / 17 | 259 / 1 / 15 | 259 / 1 / 15 |
+| Barn, Germany (20) | 26 / 0 | 21 / 0 / 3 | 18 / 0 / 3 | 18 / 0 / 2 | 15 / 0 / 2 | 20 / 0 / 3 | 17 / 0 / 3 | 14 / 0 / 2 | 13 / 0 / 2 |
+| Building site, China (20) | 7 / 47 | 7 / 10 / 3 | 6 / 3 / 3 | 6 / 3 / 2 | 3 / 3 / 1 | 6 / 4 / 4 | 6 / 3 / 3 | 3 / 3 / 1 | 3 / 3 / 1 |
+| Station, Japan (20) | 0 / 400 | 0 / 22 / 8 | 0 / 5 / 5 | 0 / 4 / 4 | 0 / 5 / 5 | 0 / 6 / 4 | 0 / 5 / 3 | 0 / 4 / 2 | 0 / 4 / 2 |
+| Army engineers, Philippines (20) | 9 / 35 | 8 / 2 / 4 | 8 / 2 / 3 | 8 / 2 / 2 | 2 / 2 / 0 | 8 / 2 / 3 | 8 / 2 / 3 | 2 / 2 / 0 | 2 / 2 / 0 |
+| Citadel of Bam, Iran (20) | 31 / 5 | 25 / 3 / 16 | 24 / 1 / 14 | 23 / 1 / 6 | 12 / 1 / 2 | 25 / 1 / 17 | 24 / 1 / 11 | 12 / 1 / 0 | 12 / 1 / 0 |
+| Bridge, Netherlands (20) | 5 / 35 | 3 / 9 / 3 | 3 / 4 / 3 | 3 / 4 / 3 | 1 / 4 / 3 | 3 / 4 / 4 | 2 / 4 / 2 | 1 / 4 / 2 | 1 / 4 / 2 |
+| **all** | 557 / 1216 | 429 / 268 / 105 | 381 / 46 / 68 | 377 / 45 / 52 | 351 / 45 / 50 | 391 / 48 / 77 | 379 / 46 / 58 | 347 / 44 / 36 | 345 / 44 / 36 |
+
+**The fifth version** is version 4 with the second step (a), the limit 0.65 and the three adopted changes. It is switched on with `--headcheck models/headcheck_5.json`. The normal setting stays version 4, because only that one has been tested.
+On the six newer films it calls 14 of 522 helmet wearers instead of 46, and makes 7 calls that fit nobody instead of 37. It finds 31 of 48 heads (65%) that are not too close; version 3 finds 18 of these. Counted over all 78 heads it finds
+32 (41%), because 30 of them are too close to be judged. (The plan above said 28; it had counted by height alone, and a wide head counts as well.)
+
+**What to expect on new films.** The six newer films have shaped the changes, so they flatter them. The places differ a lot. With the limit chosen on the other places, the share of wearers wrongly called runs from 1% (Japan) and 5% (London) to 11%
+(China, Philippines) and 18% (Netherlands), the last three from few people. Counted per wearer that is 4%, counted per place about 7%. So mark 2 is more likely missed than met; perhaps one chance in four. For heads found 60 to 80% is likely, and for calls that fit
+nobody 2 to 13 per 100 frames, both more likely met than not.
+
+**What a fair test needs.** Places count more than frames: 400 of the 522 wearers in the last test came from one film. A rough calculation with the spread between the places above gives:
+
+- at least 12 films from 12 new places, 20 frames each, seen from above or from some distance as a fixed camera would;
+- at least 600 helmet wearers, about 50 per film and no more than 100 from one, and at least 100 heads without a hard hat, about 8 per film.
+
+If the true rate of wrong calls is 3%, such a test passes mark 2 in about 9 of 10 cases; if it is 7%, in about 1 of 10. With six films the two could hardly be told apart. Before the frames are drawn it must be written down that heads taller than 15% of the picture
+are left out of the count, like people under 80 px. It should also be decided then whether a call fits a person by the body box, as now, or by the place of the head. In the last test 6 people counted as missed and as a call that fits nobody
+at the same time, only because their box had another shape.

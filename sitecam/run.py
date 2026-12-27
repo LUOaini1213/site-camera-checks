@@ -1,6 +1,7 @@
 """Watch one stream and serve the event page.
 
     python -m sitecam.run --source rtsp://127.0.0.1:8554/site --runtime openvino-GPU.0      # the fourth version
+    python -m sitecam.run --source ... --headcheck models/headcheck_5.json                  # the fifth version: development, not tested on new films
     python -m sitecam.run --source ... --finder old --headcheck models/headcheck.json       # the third version
     python -m sitecam.run --source ... --finder old --headcheck none                        # the second version: the detector decides alone
     python -m sitecam.run                    # no camera: only look through the events already recorded
@@ -76,10 +77,10 @@ def build(a, store: EventStore | None) -> Pipeline:
     needed = [a.model, *([a.pose] if wide else []), *([a.headcheck, a.features] if second else [])]
     if missing := [Path(p).name for p in needed if not Path(p).exists()]:
         raise SystemExit(f"not found: {', '.join(missing)}. docs/reproduce.md says how to make these files.")
+    check = HeadCheck.load(a.headcheck, a.features, a.runtime) if second else None
     return Pipeline(Detector(a.model, a.runtime), PersonTracker(high=POSE_PERSON if wide else limits[PERSON]), limits,
-                    source=a.source.rsplit("/", 1)[-1], run=a.run, store=store,
-                    headcheck=HeadCheck.load(a.headcheck, a.features, a.runtime) if second else None,
-                    finder=WideFinder(PoseNet(a.pose, a.runtime), limits[PERSON]) if wide else None)
+                    source=a.source.rsplit("/", 1)[-1], run=a.run, store=store, headcheck=check,
+                    finder=WideFinder(PoseNet(a.pose, a.runtime), limits[PERSON], check.one_per_person) if wide else None)
 
 
 def start_camera(a, store: EventStore):
@@ -87,7 +88,7 @@ def start_camera(a, store: EventStore):
     pipe = build(a, store)
     reader = StreamReader(a.source, a.fps).start()
     threading.Thread(target=watch, args=(reader, pipe), daemon=True).start()
-    status = lambda: {"connected": reader.connected, "drops": len(reader.outages), "frames": pipe.counts.frames}
+    status = lambda: {"connected": reader.connected, "drops": len(reader.outages), "frames": pipe.counts.frames, "too_close": pipe.too_close}
     return reader, status
 
 

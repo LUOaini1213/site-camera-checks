@@ -1,0 +1,21 @@
+{
+ "what": "the same as not_a_head.json for the six films of the fourth test; looked at by an AI assistant after that test was scored",
+ "looked_at": 16,
+ "showed_a_real_head": 0,
+ "unclear": 3,
+ "boxes": [
+  {"frame": "shijiazhuang_0043", "film": "shijiazhuang", "head": [349.7, 365.1, 398.4, 426.0]},
+  {"frame": "shijiazhuang_0043", "film": "shijiazhuang", "head": [1777.0, 353.3, 1832.0, 422.1]},
+  {"frame": "philippines_0022", "film": "philippines", "head": [431.5, 259.2, 740.0, 644.7]},
+  {"frame": "philippines_0026", "film": "philippines", "head": [493.2, 270.0, 794.6, 646.7]},
+  {"frame": "philippines_0026", "film": "philippines", "head": [338.2, 195.6, 665.3, 604.6]},
+  {"frame": "philippines_0026", "film": "philippines", "head": [831.0, 575.7, 1022.2, 814.7]},
+  {"frame": "philippines_0126", "film": "philippines", "head": [1398.7, 124.4, 1610.3, 388.9]},
+  {"frame": "bam_0102", "film": "bam", "head": [1309.7, 473.6, 1369.3, 547.9]},
+  {"frame": "bam_0116", "film": "bam", "head": [920.5, 71.7, 974.0, 138.7]},
+  {"frame": "bam_0116", "film": "bam", "head": [441.2, 21.2, 488.2, 80.0]},
+  {"frame": "netherlands_0045", "film": "netherlands", "head": [523.4, 482.1, 554.3, 520.7]},
+  {"frame": "netherlands_0055", "film": "netherlands", "head": [290.4, 584.7, 324.6, 627.4]},
+  {"frame": "netherlands_0202", "film": "netherlands", "head": [748.4, 551.3, 810.1, 628.5]}
+ ]
+}

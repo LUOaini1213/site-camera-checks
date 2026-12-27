@@ -1,4 +1,6 @@
 """The wider finder on made-up boxes and points: joining people, placing heads, and its place in the pipeline."""
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
@@ -176,8 +178,8 @@ def test_the_wide_finder_needs_the_second_step():
 def built(monkeypatch, tmp_path):
     for name in ("Detector", "PoseNet"):
         monkeypatch.setattr(run, name, lambda path, runtime, name=name: (name, path.name, runtime))
-    monkeypatch.setattr(run.HeadCheck, "load", classmethod(lambda cls, path, features, runtime: ("HeadCheck", path.name, runtime)))
-    for name in ("ppe2.onnx", "yolo11n_pose.onnx", "headcheck_4.json", "headcheck.json", "dinov2_small.onnx"):
+    monkeypatch.setattr(run.HeadCheck, "load", classmethod(lambda cls, path, features, runtime: SimpleNamespace(file=path.name, one_per_person="5" in path.name)))
+    for name in ("ppe2.onnx", "yolo11n_pose.onnx", "headcheck_4.json", "headcheck_5.json", "headcheck.json", "dinov2_small.onnx"):
         (tmp_path / name).write_text("x")
     files = [f"--{k}={tmp_path / v}" for k, v in (("model", "ppe2.onnx"), ("pose", "yolo11n_pose.onnx"), ("features", "dinov2_small.onnx"))]
 
@@ -191,9 +193,10 @@ def test_the_new_finder_is_the_normal_one_and_the_old_one_a_setting(built):
     p = built("--runtime=openvino-GPU.0")
     limits = run.load_thresholds(run.DATA / "thresholds_2.json")
     assert p.finder.pose == ("PoseNet", "yolo11n_pose.onnx", "openvino-GPU.0") and p.finder.person_limit == limits[PERSON]
-    assert p.headcheck[1] == "headcheck_4.json" and p.tracker._new().args.track_high_thresh == POSE_PERSON
+    assert p.headcheck.file == "headcheck_4.json" and not p.finder.one and p.tracker._new().args.track_high_thresh == POSE_PERSON
     old = built("--finder=old", second="headcheck.json")
-    assert old.finder is None and old.headcheck[1] == "headcheck.json" and old.tracker._new().args.track_high_thresh == limits[PERSON]
+    assert old.finder is None and old.headcheck.file == "headcheck.json" and old.tracker._new().args.track_high_thresh == limits[PERSON]
+    assert built(second="headcheck_5.json").finder.one                 # the fifth version is switched on by the file of its second step
     alone = built("--finder=old", "--headcheck=none", second=None)
     assert alone.finder is None and alone.headcheck is None
 
