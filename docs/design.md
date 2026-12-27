@@ -669,3 +669,17 @@ head are wrongly called, both by film and by place.
 - 4: at least 1 point more heads are found, with less than 1 additional call per 100 frames that fits nobody, and at most 5% of the wearers called.
 
 What is adopted is then put together, and the limit is chosen once more by the same rule. If the whole is worse than version 4 in any mark by place, that is said.
+
+### First result of the fifth version, and a rule that was wrong
+
+Written at 00:37 on 28 December 2026, after change 1 was computed and before changes 2 to 5 were.
+
+**By the rule above no second step may be taken.** Judged by place, the three ways of training find 381, 381 and 374 of 557 heads without a hard hat at their own limits (0.65, 0.63 and 0.69). Version 4 finds 429 at its
+limit of 0.36. They lose 9 to 10 points, and the rule allowed 3.
+
+**The rule compared with the wrong thing.** At 0.36 version 4 breaks mark 2 by far as soon as a whole place is left out: it calls 268 of 960 helmet wearers (28%), most of them in London, where only the
+film-by-film check had looked good (31 of 622). Any limit that keeps mark 2 has to cost heads. This was seen only after the numbers were there.
+
+**Amendment, made after seeing the numbers of change 1.** The second steps are compared at the same standard: each at the limit that the new rule for the limit gives it. Version 4's recipe then needs a limit of
+0.96 and finds 322 heads by place, against 381, 381 and 374. The best one is taken if it finds more than that and calls fewer than 46 wearers on the six newer films. The rest of the plan, changes 2 to 5 with their
+rules, stays as written. Because of this amendment the choice of the second step is weaker evidence than the plan intended. Only new films can confirm it.
