@@ -12,7 +12,7 @@ from sitecam.detector import Detections
 from sitecam.finder import Pose
 from sitecam.headcheck import HeadCheck
 from sitecam.paths import RESULTS
-from tools import bench_program, develop_fourth
+from tools import bench_program, check_sheet, develop_fourth
 from tools import eval_fourth as e
 from tools import export_pose as x
 from tools import train_headcheck_4 as t
@@ -266,6 +266,18 @@ def test_a_head_that_the_author_called_wrong_must_go_and_no_other_may_appear(tmp
     added = [(row("a", 20), label(person(1, 0, "no_helmet", 7)))]
     write(tmp_path / "author_check_4.json", {"named_wrong": []})
     assert "not on the sheet" in e.author(frames + added)[1][0]
+
+
+def test_the_sheet_cannot_change_under_the_answer_of_the_author(tmp_path, monkeypatch):
+    monkeypatch.setattr(check_sheet, "LABELS", tmp_path)
+    seen = people_of_round_4([(row("a", 0), label(person(1, 0, "no_helmet", 7)))])
+    more = people_of_round_4([(row("a", 0), label(person(1, 0, "no_helmet", 7), person(3, 100, "no_helmet", 8)))])
+    check_sheet.unchanged(more)                                        # no answer yet: a sheet may be made as often as needed
+    check_sheet.write_list(4, seen)
+    write(tmp_path / "author_check_4.json", {"named_wrong": []})
+    check_sheet.unchanged(seen)                                        # the same list again, for example for new pictures
+    with pytest.raises(SystemExit, match="new answer"):
+        check_sheet.unchanged(more)
 
 
 @pytest.fixture

@@ -50,12 +50,20 @@ def people_of_round_4(frames: list[tuple[dict, dict]]) -> list[dict]:
     return [p for p in out.values() if p["frame"]]
 
 
+def unchanged(found: list[dict]) -> None:
+    """Once the author has answered, the list may not change under the answer: tools/eval_fourth.py would take heads as seen that nobody looked at."""
+    answer, stored = LABELS / "author_check_4.json", LABELS / "check_sheet_4.json"
+    if answer.exists() and not (stored.exists() and json.loads(stored.read_text(encoding="utf-8")) == numbered(found)):
+        raise SystemExit("the labels have changed since the author's answer. A new sheet needs a new answer: remove data/labels/author_check_4.json first")
+
+
 def round_4() -> None:
     from tools.eval_fourth import frames_to_score, label_or_none
     frames, _, missing = frames_to_score(manifest(4), label_or_none)
     if missing:
         raise SystemExit("\n".join(missing))
     found, columns = people_of_round_4(frames), 6
+    unchanged(found)
     page = max(30, -(-len(found) // 2))
     for i in range(0, len(found), page):
         out = VAR / "draft" / f"check_sheet_4_{i // page + 1}.jpg"
@@ -65,8 +73,12 @@ def round_4() -> None:
     print(len(found), "people,", sum(len(p["heads"]) for p in found), "heads")
 
 
+def numbered(found: list[dict]) -> dict[str, dict]:
+    return {str(i + 1): h for i, h in enumerate(found)}
+
+
 def write_list(k, found: list[dict]) -> None:
-    (LABELS / f"check_sheet{tag(k)}.json").write_text(json.dumps({i + 1: h for i, h in enumerate(found)}, indent=1) + "\n", encoding="utf-8", newline="\n")
+    (LABELS / f"check_sheet{tag(k)}.json").write_text(json.dumps(numbered(found), indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
 def picture(found: list[dict], columns: int = COLUMNS, first: int = 1) -> Image.Image:
