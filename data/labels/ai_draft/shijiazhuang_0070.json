@@ -1,0 +1,55 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    604.0,
+    208.0,
+    873.0,
+    775.0
+   ],
+   "person": null,
+   "who": 226
+  },
+  {
+   "id": 2,
+   "cls": "no_helmet",
+   "box": [
+    722.0,
+    208.0,
+    815.0,
+    334.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    1763.0,
+    481.0,
+    1795.0,
+    576.0
+   ],
+   "person": null,
+   "who": 227
+  },
+  {
+   "id": 4,
+   "cls": "helmet",
+   "box": [
+    1780.0,
+    481.0,
+    1795.0,
+    493.0
+   ],
+   "person": 3
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "shijiazhuang_0070",
+ "saved_utc": "2026-12-27T14:39:10Z"
+}

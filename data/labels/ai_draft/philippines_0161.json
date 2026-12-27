@@ -1,0 +1,44 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    678.0,
+    0.0,
+    1413.0,
+    1080.0
+   ],
+   "person": null,
+   "who": 525
+  },
+  {
+   "id": 2,
+   "cls": "helmet",
+   "box": [
+    831.0,
+    0.0,
+    1172.0,
+    204.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    1813.0,
+    350.0,
+    1920.0,
+    1018.0
+   ],
+   "person": null,
+   "who": 526
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "philippines_0161",
+ "saved_utc": "2026-12-27T14:33:29Z"
+}

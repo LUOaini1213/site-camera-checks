@@ -1,0 +1,33 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    0.0,
+    0.0,
+    1190.0,
+    1080.0
+   ],
+   "person": null,
+   "who": 621
+  },
+  {
+   "id": 2,
+   "cls": "person",
+   "box": [
+    1565.0,
+    0.0,
+    1920.0,
+    1080.0
+   ],
+   "person": null,
+   "who": 623
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "bam_0229",
+ "saved_utc": "2026-12-27T14:38:07Z"
+}

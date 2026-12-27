@@ -1,0 +1,32 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    455.0,
+    0.0,
+    1760.0,
+    1080.0
+   ],
+   "person": null,
+   "who": 602
+  },
+  {
+   "id": 2,
+   "cls": "no_helmet",
+   "box": [
+    780.0,
+    0.0,
+    1733.0,
+    1080.0
+   ],
+   "person": 1
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "bam_0088",
+ "saved_utc": "2026-12-27T14:38:06Z"
+}

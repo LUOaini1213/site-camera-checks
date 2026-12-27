@@ -1,0 +1,114 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    368.0,
+    502.0,
+    450.0,
+    655.0
+   ],
+   "person": null,
+   "who": 725
+  },
+  {
+   "id": 2,
+   "cls": "helmet",
+   "box": [
+    401.0,
+    503.0,
+    426.0,
+    524.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    640.0,
+    505.0,
+    766.0,
+    687.0
+   ],
+   "person": null,
+   "who": 719
+  },
+  {
+   "id": 4,
+   "cls": "helmet",
+   "box": [
+    697.0,
+    505.0,
+    728.0,
+    525.0
+   ],
+   "person": 3
+  },
+  {
+   "id": 5,
+   "cls": "person",
+   "box": [
+    601.0,
+    552.0,
+    652.0,
+    686.0
+   ],
+   "person": null,
+   "who": 713
+  },
+  {
+   "id": 6,
+   "cls": "person",
+   "box": [
+    848.0,
+    547.0,
+    964.0,
+    656.0
+   ],
+   "person": null,
+   "who": 711
+  },
+  {
+   "id": 7,
+   "cls": "person",
+   "box": [
+    1042.0,
+    547.0,
+    1095.0,
+    655.0
+   ],
+   "person": null,
+   "who": 727
+  },
+  {
+   "id": 8,
+   "cls": "person",
+   "box": [
+    1166.0,
+    496.0,
+    1232.0,
+    653.0
+   ],
+   "person": null,
+   "who": 712
+  },
+  {
+   "id": 9,
+   "cls": "helmet",
+   "box": [
+    1188.0,
+    496.0,
+    1217.0,
+    513.0
+   ],
+   "person": 8
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "netherlands_0109",
+ "saved_utc": "2026-12-27T14:46:51Z"
+}

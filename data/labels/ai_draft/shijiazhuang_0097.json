@@ -1,0 +1,33 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    455.0,
+    0.0,
+    927.0,
+    828.0
+   ],
+   "person": null,
+   "who": 201
+  },
+  {
+   "id": 2,
+   "cls": "person",
+   "box": [
+    1176.0,
+    0.0,
+    1668.0,
+    790.0
+   ],
+   "person": null,
+   "who": 228
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "shijiazhuang_0097",
+ "saved_utc": "2026-12-27T14:39:10Z"
+}

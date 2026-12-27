@@ -1,0 +1,32 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    422.0,
+    180.0,
+    650.0,
+    1020.0
+   ],
+   "person": null,
+   "who": 723
+  },
+  {
+   "id": 2,
+   "cls": "no_helmet",
+   "box": [
+    474.0,
+    181.0,
+    530.0,
+    295.0
+   ],
+   "person": 1
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "netherlands_0137",
+ "saved_utc": "2026-12-27T14:46:51Z"
+}

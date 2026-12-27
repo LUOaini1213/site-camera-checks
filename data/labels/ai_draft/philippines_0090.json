@@ -1,0 +1,44 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    0.0,
+    0.0,
+    870.0,
+    665.0
+   ],
+   "person": null,
+   "who": 510
+  },
+  {
+   "id": 2,
+   "cls": "helmet",
+   "box": [
+    0.0,
+    0.0,
+    428.0,
+    302.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    1212.0,
+    0.0,
+    1776.0,
+    433.0
+   ],
+   "person": null,
+   "who": 507
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "philippines_0090",
+ "saved_utc": "2026-12-27T15:01:24Z"
+}

@@ -1,0 +1,32 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    30.0,
+    88.0,
+    1178.0,
+    1080.0
+   ],
+   "person": null,
+   "who": 520
+  },
+  {
+   "id": 2,
+   "cls": "no_helmet",
+   "box": [
+    516.0,
+    88.0,
+    888.0,
+    617.0
+   ],
+   "person": 1
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "philippines_0126",
+ "saved_utc": "2026-12-27T14:33:29Z"
+}

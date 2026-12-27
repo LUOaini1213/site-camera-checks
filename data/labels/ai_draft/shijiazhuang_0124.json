@@ -1,0 +1,44 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    650.0,
+    129.0,
+    1668.0,
+    1080.0
+   ],
+   "person": null,
+   "who": 228
+  },
+  {
+   "id": 2,
+   "cls": "helmet",
+   "box": [
+    922.0,
+    129.0,
+    1300.0,
+    406.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    0.0,
+    697.0,
+    803.0,
+    1080.0
+   ],
+   "person": null,
+   "who": 201
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "shijiazhuang_0124",
+ "saved_utc": "2026-12-27T14:39:10Z"
+}

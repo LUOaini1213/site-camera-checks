@@ -1,0 +1,175 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    148.0,
+    499.0,
+    254.0,
+    854.0
+   ],
+   "person": null,
+   "who": 232
+  },
+  {
+   "id": 2,
+   "cls": "helmet",
+   "box": [
+    168.0,
+    499.0,
+    219.0,
+    537.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    267.0,
+    494.0,
+    380.0,
+    823.0
+   ],
+   "person": null,
+   "who": 233
+  },
+  {
+   "id": 4,
+   "cls": "helmet",
+   "box": [
+    303.0,
+    494.0,
+    347.0,
+    523.0
+   ],
+   "person": 3
+  },
+  {
+   "id": 5,
+   "cls": "person",
+   "box": [
+    344.0,
+    533.0,
+    480.0,
+    862.0
+   ],
+   "person": null,
+   "who": 219
+  },
+  {
+   "id": 6,
+   "cls": "person",
+   "box": [
+    0.0,
+    570.0,
+    13.0,
+    668.0
+   ],
+   "person": null,
+   "who": 236
+  },
+  {
+   "id": 7,
+   "cls": "person",
+   "box": [
+    910.0,
+    559.0,
+    957.0,
+    677.0
+   ],
+   "person": null,
+   "who": 208
+  },
+  {
+   "id": 8,
+   "cls": "person",
+   "box": [
+    948.0,
+    564.0,
+    969.0,
+    678.0
+   ],
+   "person": null,
+   "who": 209
+  },
+  {
+   "id": 9,
+   "cls": "person",
+   "box": [
+    1144.0,
+    553.0,
+    1182.0,
+    667.0
+   ],
+   "person": null,
+   "who": 224
+  },
+  {
+   "id": 10,
+   "cls": "person",
+   "box": [
+    1236.0,
+    556.0,
+    1294.0,
+    698.0
+   ],
+   "person": null,
+   "who": 215
+  },
+  {
+   "id": 11,
+   "cls": "person",
+   "box": [
+    1312.0,
+    545.0,
+    1349.0,
+    658.0
+   ],
+   "person": null,
+   "who": 207
+  },
+  {
+   "id": 12,
+   "cls": "person",
+   "box": [
+    1350.0,
+    558.0,
+    1364.0,
+    635.0
+   ],
+   "person": null,
+   "who": 225
+  },
+  {
+   "id": 13,
+   "cls": "person",
+   "box": [
+    1428.0,
+    576.0,
+    1446.0,
+    653.0
+   ],
+   "person": null,
+   "who": 231
+  },
+  {
+   "id": 14,
+   "cls": "person",
+   "box": [
+    1479.0,
+    576.0,
+    1522.0,
+    655.0
+   ],
+   "person": null,
+   "who": 213
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "shijiazhuang_0175",
+ "saved_utc": "2026-12-27T14:57:50Z"
+}

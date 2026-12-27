@@ -1,0 +1,21 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    1040.0,
+    290.0,
+    1094.0,
+    470.0
+   ],
+   "person": null,
+   "who": 723
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "netherlands_0140",
+ "saved_utc": "2026-12-27T14:46:51Z"
+}

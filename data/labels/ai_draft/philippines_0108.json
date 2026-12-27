@@ -1,0 +1,124 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    1055.0,
+    0.0,
+    1920.0,
+    1080.0
+   ],
+   "person": null,
+   "who": 520
+  },
+  {
+   "id": 2,
+   "cls": "no_helmet",
+   "box": [
+    1455.0,
+    0.0,
+    1920.0,
+    480.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    728.0,
+    157.0,
+    1286.0,
+    605.0
+   ],
+   "person": null,
+   "who": 521
+  },
+  {
+   "id": 4,
+   "cls": "no_helmet",
+   "box": [
+    952.0,
+    157.0,
+    1172.0,
+    425.0
+   ],
+   "person": 3
+  },
+  {
+   "id": 5,
+   "cls": "person",
+   "box": [
+    503.0,
+    209.0,
+    737.0,
+    450.0
+   ],
+   "person": null,
+   "who": 522
+  },
+  {
+   "id": 6,
+   "cls": "no_helmet",
+   "box": [
+    602.0,
+    209.0,
+    656.0,
+    242.0
+   ],
+   "person": 5
+  },
+  {
+   "id": 7,
+   "cls": "person",
+   "box": [
+    735.0,
+    273.0,
+    828.0,
+    455.0
+   ],
+   "person": null,
+   "who": 523
+  },
+  {
+   "id": 8,
+   "cls": "no_helmet",
+   "box": [
+    738.0,
+    274.0,
+    794.0,
+    349.0
+   ],
+   "person": 7
+  },
+  {
+   "id": 9,
+   "cls": "person",
+   "box": [
+    1115.0,
+    87.0,
+    1322.0,
+    440.0
+   ],
+   "person": null,
+   "who": 524
+  },
+  {
+   "id": 10,
+   "cls": "no_helmet",
+   "box": [
+    1190.0,
+    87.0,
+    1270.0,
+    157.0
+   ],
+   "person": 9
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "philippines_0108",
+ "saved_utc": "2026-12-27T15:01:24Z"
+}

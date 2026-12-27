@@ -1,0 +1,21 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    240.0,
+    0.0,
+    1680.0,
+    1080.0
+   ],
+   "person": null,
+   "who": 102
+  }
+ ],
+ "done": false,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "barn_0441",
+ "saved_utc": "2026-12-27T14:30:47Z"
+}
