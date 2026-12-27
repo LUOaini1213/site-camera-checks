@@ -551,3 +551,40 @@ the same every time. A cheap repair for a fixed camera: at every judgement keep 
 while the box has moved by less than 2% of its height and all copies of the last 10 seconds differ by no more than the noise of the camera. People breathe, turn and
 shift their weight; a post does not. The open risk is a person who really stands still. So the case should be shown as "nothing moves" instead of
 being dropped. The numbers would have to be set on the used films, and the repair would need its own test on video.
+
+### Change after development results: calls that fit nobody (27 December 2026)
+
+Written at 23:26 on 27 December 2026, before the new test is scored and before any of the repairs below was computed. The pass marks do not change.
+
+**Why.** Mark 4 allows 10 calls per 100 frames that fit no labelled person. With one film group left out at a time, version 4 makes 42 on the
+374 used frames (11 per 100), 20 of them on the 74 Malta frames (27 per 100).
+
+**What these calls are.** An AI assistant looked at all 42:
+
+| | Malta | Film 35 | Films 09 to 20 | All |
+|---|---|---|---|---|
+| things: a jacket on a post, pigeons, reinforcement bars, a crane hook, an excavator arm | 2 | 4 | 8 | 14 |
+| a second box on a person who already has one | 1 | 0 | 2 | 3 |
+| real people whose label has another size, or was given to the box of a neighbour | 10 | 2 | 4 | 16 |
+| real people without a label: partly hidden, visible part small | 7 | 0 | 2 | 9 |
+
+So in Malta 17 of the 20 calls are about real people, nearly all without a hard hat. No repair can or should take these away. Only the first two rows can be repaired.
+
+**Three repairs are tried, each with settings fixed now:**
+
+1. **"Not a head" as a third answer.** A second logistic regression on the same 768 numbers decides "head" or "not a head", with the recipe of the second step.
+   Examples of "not a head" are finder boxes from 0.10 up on the ten used films that lie on no labelled person. There are 109; 19 show a real head and
+   9 are unclear, which leaves 81 (`data/not_a_head.json`). Below 0.5 for "head" the state is "unknown".
+2. **Seen by the pose network alone.** If the detector has neither a person (from 0.10) nor a head there, the pose network's score must be at least 0.50 instead of
+   0.35. Asking for visible face or shoulder points would not help: the network draws them on things, too.
+3. **One box per person.** The rule for "already there" (45% overlap, or three quarters of the smaller box inside the other) is also used among the boxes of the
+   pose network, best score first.
+
+**When a repair is adopted.** Everything is judged on the left-out groups, the training of "not a head" included. The limit of 0.36 stays. Over all eight groups together:
+
+- calls that fit nobody fall to at most 10 per 100 frames and by at least a quarter;
+- at most 5% of the helmet wearers with a judged head are wrongly called;
+- at most 3 points of the heads without a hard hat are lost, over all groups and in Malta alone.
+
+If more than one repair meets this, they are tried together once; the combination is adopted if it meets all points with fewer calls. If none does, the program stays as it is.
+Version 4 without the repair stays in the new test as one more entry for comparison.
