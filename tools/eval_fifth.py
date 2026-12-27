@@ -3,8 +3,9 @@
     python -m tools.eval_fifth --check      # what is still missing; scores nothing
     python -m tools.eval_fifth              # results/fifth_version.json
 
-Versions 3, 4 and 5 on the same frames. The way of counting differs from the fourth test in three points, all fixed before a film was fetched: a call
-fits a person by the place of the head or by the body, at most 100 helmet wearers count per film, and no frame shows a head taller than 15% of the picture. It
+Versions 3, 4 and 5 on the same frames. The way of counting differs from the fourth test in four points, all fixed before a film was fetched: a call
+fits a person by the place of the head or by the body; at most 100 helmet wearers count per film; no frame shows a head taller than 15% of the picture; and a person is
+judged by three looks within two seconds, as the program does it. The result from the single labelled frame is computed for every version as well and stands next to it. It
 stops if anything is missing, changed or not committed, and it does not score twice.
 """
 from __future__ import annotations
@@ -17,22 +18,26 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from sitecam.associate import MISSING, UNKNOWN, judge
+from sitecam.associate import MISSING, OK, UNKNOWN, judge
 from sitecam.boxes import centre, height, inside, iou_matrix
-from sitecam.config import FRAME_H, HELMET, IOU_BIG, MIN_PERSON_PX, NO_HELMET, NO_VEST, PERSON, TOO_TALL, VEST
+from sitecam.config import FRAME_H, HELMET, IOU_BIG, MIN_PERSON_PX, NO_HELMET, NO_VEST, PERSON, POSE_PERSON, TOO_TALL, VEST
 from sitecam.detector import Detector
-from sitecam.finder import PoseNet, heads, one_per_head, sure_people
+from sitecam.finder import PoseNet, WideFinder, heads, one_per_head, sure_people
 from sitecam.headcheck import HeadCheck, whole_height
 from sitecam.label_store import LabelStore
 from sitecam.paths import DATA, FRAMES, LABELS, MODELS, RESULTS
 from sitecam.run import load_thresholds
 from sitecam.scoring import ignore_areas, people_of
+from sitecam.tracker import PersonTracker
 from tools import eval_fourth as four
 from tools.common import imread, manifest, sha, write_result
 from tools.eval_fourth import RUNTIME, author, draws, found_and_lead, git, judged, label_or_none, per_film, rounded, shares, tally, without_exceptions
+from tools.three_looks import SPAN, follow, other_looks, together, without_cuts
 
-ENTRIES = ("version_3", "version_4", "version_5", "version_5_changed_cut_outs", "never_alert", "always_alert")
-MAIN, SIMPLE = "version_5", ("never_alert", "always_alert")         # the variant with changed cut-outs is scored for information only
+SINGLE, OTHER = "_single_frame", "version_5_other_network"          # the other candidate for version 5 is scored for information only
+VERSIONS = ("version_3", "version_4", "version_5", OTHER)
+ENTRIES = (*(v + s for v in VERSIONS for s in ("", SINGLE)), "never_alert", "always_alert")
+MAIN, SIMPLE = "version_5", ("never_alert", "always_alert")
 RESULT, SEED, MOST_WEARERS, FILMS, FRAMES_PER_FILM = "fifth_version.json", 20261231, 100, 12, 20
 LEAST = {"heads_without": 60, "people_without": 30, "films_without": 6, "helmet_wearers": 300, "people_with_helmet": 75, "films_with_helmet": 8}
 WRONG, NOBODY = .05, 10
@@ -40,32 +45,71 @@ USED = ("barn", "shijiazhuang", "shibuya", "philippines", "bam", "netherlands", 
 
 
 # ---- what every version says about one frame
+class OldFinder:
+    """The finder of version 3 in the form that three_looks.follow() needs: the detector alone."""
+
+    def __init__(self, limits: dict[int, float]):
+        self.limits = limits
+
+    def people(self, frame, det):
+        return det.of(PERSON)
+
+    def heads(self, boxes, det):
+        parts = det.above(self.limits).of(HELMET, NO_HELMET, VEST, NO_VEST)
+        return [s["helmet"] for s in judge(boxes, parts.boxes, parts.cls, parts.scores)]
+
+
 class Methods:
-    def __init__(self, detect, pose, limits, three: HeadCheck, four_: HeadCheck, five: HeadCheck, variant: HeadCheck):
-        self.detect, self.pose, self.limits, self.three, self.four, self.five, self.variant = detect, pose, limits, three, four_, five, variant
+    """checks: version -> second step. Every version is judged twice: on the labelled frame alone, and by three looks as in the running program."""
+
+    def __init__(self, detect, pose, limits, checks: dict[str, HeadCheck]):
+        self.detect, self.pose, self.limits, self.checks = detect, pose, limits, checks
 
     @classmethod
     def load(cls) -> "Methods":
-        step = lambda name: HeadCheck.load(MODELS / name, MODELS / "dinov2_small.onnx", RUNTIME, 2)
+        step = lambda name: HeadCheck.load(MODELS / name, None, RUNTIME, 2)
+        chosen, other = chosen_files()
         return cls(Detector(MODELS / "ppe2.onnx", RUNTIME, threads=2), PoseNet(MODELS / "yolo11n_pose.onnx", RUNTIME, 2), load_thresholds(DATA / "thresholds_2.json"),
-                   step("headcheck.json"), step("headcheck_4.json"), step("headcheck_5.json"), step("headcheck_5a.json"))
+                   {"version_3": step("headcheck.json"), "version_4": step("headcheck_4.json"), "version_5": step(chosen), OTHER: step(other)})
 
-    def __call__(self, img: np.ndarray) -> dict[str, tuple]:
-        """entry -> (people, head box or None per person, state per person)"""
-        det, pose = self.detect(img), self.pose(img)
-        said = lambda people, parts, check: (people, [p.box for p in parts], [p.status for p in check.judge(img, parts)])
-        sure = det.above(self.limits)
-        old, parts = sure.of(PERSON), sure.of(HELMET, NO_HELMET, VEST, NO_VEST)
-        out = {"version_3": said(old, [s["helmet"] for s in judge(old.boxes, parts.boxes, parts.cls, parts.scores)], self.three)}
+    def sure(self, version: str, det, pose):
+        """The people of the labelled frame."""
+        if version == "version_3":
+            return det.above(self.limits).of(PERSON)
         people = sure_people(det, pose, self.limits[PERSON])
-        found = heads(people.boxes, det, pose)
-        out["version_4"] = said(people, found, self.four)
-        if self.five.one_per_person:
-            people = one_per_head(people, [h.box for h in found])
-            found = heads(people.boxes, det, pose)
-        out["version_5"], out["version_5_changed_cut_outs"] = said(people, found, self.five), said(people, found, self.variant)
-        boxes = [h.box for h in found]
-        return out | {"never_alert": (people, boxes, [UNKNOWN] * len(boxes)), "always_alert": (people, boxes, [MISSING] * len(boxes))}
+        return one_per_head(people, [h.box for h in heads(people.boxes, det, pose)]) if self.checks[version].one_per_person else people
+
+    def __call__(self, img: np.ndarray, around: dict[int, np.ndarray] | None = None) -> dict[str, tuple]:
+        """entry -> (people, head box or None per person, state per person, number of judgements per person). around: place -> picture."""
+        pics = without_cuts({0: img} | (around or {}))
+        seen = {id(p): (self.detect(p), self.pose(p)) for p in pics.values()}
+        det, pose = seen[id(img)]
+        out = {}
+        for version, check in self.checks.items():
+            state = lambda s: UNKNOWN if s != s else MISSING if s >= check.limit else OK
+            number = lambda s: float("nan") if s is None else s
+            finder = OldFinder(self.limits) if version == "version_3" else WideFinder(lambda p: seen[id(p)][1], self.limits[PERSON], check.one_per_person)
+            people = self.sure(version, det, pose)
+            boxes = [h.box for h in (finder.heads(people.boxes, det) if version == "version_3" else heads(people.boxes, det, pose))]
+            has = [i for i, b in enumerate(boxes) if b is not None]
+            looks = [[float("nan")] for _ in boxes]
+            for i, s in zip(has, check.scores(img, [boxes[i] for i in has])):
+                looks[i] = [number(s)]
+            out[f"{version}{SINGLE}"] = people, boxes, [state(x[0]) for x in looks], [int(x[0] == x[0]) for x in looks]
+            if len(pics) > 1:
+                tracks = follow(pics, lambda p: seen[id(p)][0], finder, PersonTracker(high=self.limits[PERSON] if version == "version_3" else POSE_PERSON))
+                for i, b in enumerate(people.boxes):
+                    looks[i] += [number(check.scores(pics[k], [box])[0]) for k, box in other_looks(b, tracks).values()]
+            out[version] = people, boxes, [state(together(x)) for x in looks], [sum(v == v for v in x) for x in looks]
+        people, boxes, *_ = out["version_5"]
+        return out | {"never_alert": (people, boxes, [UNKNOWN] * len(boxes), []), "always_alert": (people, boxes, [MISSING] * len(boxes), [])}
+
+
+def chosen_files() -> tuple[str, str]:
+    """(second step of version 5, second step of the other candidate), by the speed condition of the plan."""
+    files = {k: v["model"] for k, v in json.loads((RESULTS / "version_5.json").read_text(encoding="utf-8")).items() if isinstance(v, dict)}
+    chosen = json.loads((RESULTS / "speed_condition.json").read_text(encoding="utf-8"))["version_5"]
+    return files.pop(chosen), next(iter(files.values()))
 
 
 # ---- whom a call fits
@@ -161,16 +205,23 @@ def enough(c: dict[str, int]) -> bool:
     return all(c[k] >= v for k, v in LEAST.items())
 
 
+def pictures_around(row: dict) -> dict[int, np.ndarray]:
+    return {int(k): imread(FRAMES / "looks" / f"{row['name']}_{int(k):+d}.jpg") for k in row.get("looks", {})}
+
+
 def run(frames, methods) -> tuple[list[dict], dict[str, list], dict]:
-    keep, calls, strict, places = counted_wearers(frames), defaultdict(list), defaultdict(int), {}
+    keep, calls, strict, places, looks = counted_wearers(frames), defaultdict(list), defaultdict(int), {}, defaultdict(int)
     for row, label in frames:
-        for name, (people, boxes, states) in methods(imread(FRAMES / f"{row['name']}.jpg")).items():
+        for name, (people, boxes, states, judged_times) in methods(imread(FRAMES / f"{row['name']}.jpg"), pictures_around(row)).items():
             said, nobody = fit(label, people, boxes, states)
             calls[name].append(([c for c in said if c["missing"] or (row["name"], c["id"]) in keep], len(nobody)))
             strict[name] += len(fit(without_exceptions(label), people, boxes, states)[1])
-            if name == MAIN and nobody:
-                places[row["name"]] = nobody
-    return [r for r, _ in frames], dict(calls), {"without_exceptions": dict(strict), "places": places}
+            if name == MAIN:
+                for n in judged_times:
+                    looks[str(n)] += 1
+                if nobody:
+                    places[row["name"]] = nobody
+    return [r for r, _ in frames], dict(calls), {"without_exceptions": dict(strict), "places": places, "found_people_by_number_of_judgements": dict(sorted(looks.items(), reverse=True))}
 
 
 def marks(rows, calls: dict[str, list], ok: bool) -> dict:
@@ -185,6 +236,11 @@ def marks(rows, calls: dict[str, list], ok: bool) -> dict:
         "wearers_called": wrong, "wearers_count": worn["decides"], "wearers_called_range95": draws(rows, [calls[MAIN]], False, worn["decides"] == "every_person_once")}
 
 
+def single_frame(calls: dict[str, list]) -> dict[str, list]:
+    """The same versions, judged on the labelled frame alone."""
+    return {v: calls[v + SINGLE] for v in VERSIONS}
+
+
 def by_film_once(rows, calls: list) -> dict[str, float | None]:
     """Every film counts the same: the mean of the shares per film, as information beside the marks."""
     films = per_film(rows, calls).values()
@@ -195,14 +251,16 @@ def by_film_once(rows, calls: list) -> dict[str, float | None]:
 # ---- lock
 def locked_files() -> dict[str, str]:
     read = lambda name: json.loads((RESULTS / name).read_text(encoding="utf-8"))
-    five = read("version_5.json")
-    return four.locked_files() | {"headcheck_5.json": five["version_5"]["model_sha256"], "headcheck_5a.json": five["for_information"]["model_sha256"]}
+    both = [v for v in read("version_5.json").values() if isinstance(v, dict)]
+    return four.locked_files() | {v["model"]: v["model_sha256"] for v in both} | {v["features_file"]: v["features_sha256"] for v in both}
 
 
 def speed_mark() -> bool | None:
     p = RESULTS / "program_speed_5.json"
     r = json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
-    return r["pictures_per_second"] >= four.FPS if r and r["minutes"] >= four.MINUTES else None
+    if not r or r["minutes"] < four.MINUTES or chosen_files()[0] not in r["models_sha256"]:          # not measured, or with the other network
+        return None
+    return r["pictures_per_second"] >= four.FPS
 
 
 def still_missing() -> tuple[list, bool, dict, list[str]]:
@@ -221,6 +279,11 @@ def still_missing() -> tuple[list, bool, dict, list[str]]:
     out += [f"{len(nobody)} judged people without a number, for example in {nobody[0]}"] if nobody else []
     gone = [r["name"] for r, _ in frames if not (FRAMES / f"{r['name']}.jpg").exists() or sha(FRAMES / f"{r['name']}.jpg") != r["sha256"]]
     out += [f"{len(gone)} pictures are missing or not the drawn ones"] if gone else []
+    lonely = [r["name"] for r, _ in frames if len(r.get("looks", {})) != 2 * SPAN or any(
+        not (q := FRAMES / "looks" / f"{r['name']}_{int(k):+d}.jpg").exists() or sha(q) != h for k, h in r["looks"].items())]
+    out += [f"{len(lonely)} frames without the ten pictures around them, for example {lonely[0]}"] if lonely else []
+    if not (RESULTS / "speed_condition.json").exists():
+        return frames, more, {}, [*out, "results/speed_condition.json: which network version 5 uses is not decided (python -m tools.looks_round speed)"]
     check, wrong = author(frames, 5)
     out += wrong + [f"models/{n} is missing or not the locked file" for n, want in locked_files().items() if not (MODELS / n).exists() or sha(MODELS / n) != want]
     if git("status", "--porcelain", "sitecam", "tools", "data", "results", "docs/design.md"):
@@ -241,17 +304,18 @@ def main() -> None:
     assert set(calls) == set(ENTRIES)
     shown = lambda s: s if ok else {k: s[k] for k in ("called", "of", "people")}              # too few cases: counts, no percentages
     table = lambda e: {k: v for k, v in tally(rows, calls[e]).items() if k != "missed_because" or e not in SIMPLE}
-    photos = SimpleNamespace(old=m.four, new=m.five, detect=m.detect, pose=m.pose, limits=m.limits)
-    out = {"what": "scored once", "runtime": RUNTIME, "models_sha256": locked_files(), "limit_of_version_5": m.five.limit, "commit": git("rev-parse", "HEAD"),
+    photos = SimpleNamespace(old=m.checks["version_4"], new=m.checks["version_5"], detect=m.detect, pose=m.pose, limits=m.limits)
+    out = {"what": "scored once", "runtime": RUNTIME, "models_sha256": locked_files(), "second_step_of_version_5": chosen_files()[0], "limit_of_version_5": m.checks["version_5"].limit, "commit": git("rev-parse", "HEAD"),
            "labelling": {"drafted_by": "an AI assistant that had seen no model output", "checked_by": "a second AI pass", "author": check},
            "frames": len(frames), "additional_frames_were_needed": more, "cases": c, "helmet_wearers_labelled": sum(not p["bare"] for p in judged(frames)), "enough_cases": ok,
            "marks": marks(rows, calls, ok) | {"calls_per_100_frames_without_exceptions": 100 * nobody["without_exceptions"][MAIN] / len(rows)},
+           "marks_from_the_single_frame": marks(rows, single_frame(calls), ok) | {"calls_per_100_frames_without_exceptions": 100 * nobody["without_exceptions"][MAIN + SINGLE] / len(rows)},
            "calls_that_fit_nobody": nobody, "every_film_once": {e: by_film_once(rows, calls[e]) for e in ENTRIES} if ok else None,
            "entries": {e: table(e) | {"without_a_hard_hat": shown(shares(rows, calls[e], True)), "with_a_hard_hat": shown(shares(rows, calls[e], False))} for e in ENTRIES},
            "per_film": {e: per_film(rows, calls[e]) for e in ENTRIES if e not in SIMPLE},
            "photos_of_cloth_head_coverings": four.photo_check(LabelStore(LABELS / "ai_draft", manifest("3c")).usable(), photos)}
     write_result(RESULT, rounded(out))
-    print(json.dumps(rounded(out["marks"]) | {"5_speed": speed_mark()}, indent=1))
+    print(json.dumps({"three looks": rounded(out["marks"]) | {"5_speed": speed_mark()}, "single frame": rounded(out["marks_from_the_single_frame"])}, indent=1))
 
 
 if __name__ == "__main__":

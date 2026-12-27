@@ -80,16 +80,22 @@ python -m tools.update_readme
 ```bash
 python -m tools.develop_fifth heads    # numbers of the heads of the six newer films, and of additional copies
 python -m tools.develop_fifth          # every change on all 16 used films, one film or one place left out; models/headcheck_5.json
-python -m tools.export_features --base --download     # the larger picture network, 346 MB; only for the comparison
+python -m tools.export_features --base --download     # the larger picture network, 346 MB
 python -m tools.second_step_round numbers small_changed
 python -m tools.second_step_round numbers base_plain
 python -m tools.second_step_round      # three more ideas for the second step; none was taken
-python -m tools.second_step_round fix  # the files that go into the test: models/headcheck_5.json and headcheck_5a.json
+python -m tools.three_looks            # the pictures around every labelled frame of the used films
+python -m tools.second_step_round numbers base_changed
+python -m tools.looks_round            # three looks at a person, alone and with the other ideas
+python -m tools.looks_round curve      # do more places help?
+python -m tools.looks_round fix        # the files that go into the test: models/headcheck_5.json and headcheck_5a.json
+python -m tools.looks_round speed      # may the larger network be used? one minute, on a quiet computer
 ```
 
 Its test (planned in [design.md](design.md), not done yet):
 
 ```bash
+python -m tools.draw_frames_5          # frames, reserves and the pictures around them; nobody looks at them
 python -m tools.check_sheet 5          # sheets for the author's check of the labels
 python -m tools.bench_program --version 5
 python -m tools.eval_fifth --check     # what is still missing

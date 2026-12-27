@@ -19,7 +19,7 @@ from .config import PERSON, POSE_PERSON, PROCESS_FPS
 from .detector import Detector
 from .events import EventStore
 from .finder import PoseNet, WideFinder
-from .headcheck import HeadCheck
+from .headcheck import HeadCheck, network_of
 from .paths import DATA, MODELS, VAR
 from .pipeline import Pipeline
 from .stream import StreamReader
@@ -47,7 +47,7 @@ def arguments() -> argparse.ArgumentParser:
     ap.add_argument("--pose", type=Path, default=MODELS / "yolo11n_pose.onnx", help="the second network of the wide finder")
     ap.add_argument("--runtime", default="onnxruntime-cpu", help="or openvino-GPU.0")
     ap.add_argument("--headcheck", type=Path, default=MODELS / "headcheck_4.json", help="file of the second step; none: the detector decides alone, only with --finder old")
-    ap.add_argument("--features", type=Path, default=MODELS / "dinov2_small.onnx", help="picture network of the second step")
+    ap.add_argument("--features", type=Path, help="picture network of the second step; normally the one that its file names")
     ap.add_argument("--fps", type=float, default=PROCESS_FPS, help="pictures per second taken from the stream; other values are for measuring the speed")
     ap.add_argument("--store", type=Path, default=VAR / "events")
     ap.add_argument("--run", default="live", help="label written into every event")
@@ -74,7 +74,9 @@ def build(a, store: EventStore | None) -> Pipeline:
     limits, wide, second = load_thresholds(a.thresholds), a.finder == "wide", str(a.headcheck) != "none"
     if wide and not second:
         raise SystemExit("--headcheck none needs --finder old: the wide finder does not say what is on a head")
-    needed = [a.model, *([a.pose] if wide else []), *([a.headcheck, a.features] if second else [])]
+    needed = [a.model, *([a.pose] if wide else []), *([a.headcheck] if second else [])]
+    if second and Path(a.headcheck).exists():
+        needed.append(a.features or network_of(a.headcheck))
     if missing := [Path(p).name for p in needed if not Path(p).exists()]:
         raise SystemExit(f"not found: {', '.join(missing)}. docs/reproduce.md says how to make these files.")
     check = HeadCheck.load(a.headcheck, a.features, a.runtime) if second else None

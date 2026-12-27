@@ -1,7 +1,7 @@
 """Write DINOv2-small as one ONNX file for the second look at heads.
 
     python -m tools.export_features          ->  models/dinov2_small.onnx and results/features_export.json
-    python -m tools.export_features --base   ->  models/dinov2_base.onnx and results/features_export_base.json (tried for the fifth version)
+    python -m tools.export_features --base   ->  models/dinov2_base.onnx and results/features_export_base.json (fifth version)
 
 The network comes from the local Hugging Face cache (facebook/dinov2-small, Apache-2.0); nothing is downloaded unless
 --download is given. The file takes one 224 x 224 picture and returns 768 numbers: the summary value and the mean over all

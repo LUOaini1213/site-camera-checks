@@ -15,6 +15,7 @@ import numpy as np
 from .associate import MISSING, OK, Part
 from .config import CUT_ABOVE, CUT_PX, CUT_SIDE, FRAME_H, MIN_HEAD_PX
 from .detector import load_network
+from .paths import MODELS
 
 TOO_CLOSE, NOT_A_HEAD = "too close to judge", "not a head"
 MEAN, STD = np.array([.485, .456, .406], np.float32), np.array([.229, .224, .225], np.float32)     # red, green, blue
@@ -68,6 +69,11 @@ class Features:
         return np.concatenate([self._run(x[None]) for x in to_input(cuts)]) if cuts else np.zeros((0, 768), np.float32)
 
 
+def network_of(path: Path | str) -> Path:
+    """The picture network that a file of the second step was trained with."""
+    return MODELS / json.loads(Path(path).read_text(encoding="utf-8")).get("features_file", "dinov2_small.onnx")
+
+
 class HeadCheck:
     """features: function from cut-outs to rows of numbers; weights, offset and limit come from the training tools.
 
@@ -80,8 +86,10 @@ class HeadCheck:
         self.head, self.too_tall, self.one_per_person = head and (np.asarray(head[0], float), float(head[1]), float(head[2])), too_tall, one_per_person
 
     @classmethod
-    def load(cls, path: Path | str, features_path: Path | str, runtime: str = "onnxruntime-cpu", threads: int = 0) -> "HeadCheck":
+    def load(cls, path: Path | str, features_path: Path | str | None = None, runtime: str = "onnxruntime-cpu", threads: int = 0) -> "HeadCheck":
+        """features_path: leave it out to take the picture network that the file names."""
         d = json.loads(Path(path).read_text(encoding="utf-8"))
+        features_path = features_path or network_of(path)
         head = (d["head_weights"], d["head_offset"], d["head_limit"]) if "head_weights" in d else None
         return cls(Features(features_path, runtime, threads), d["weights"], d["offset"], d["limit"], head, d.get("too_tall"), d.get("one_per_person", False))
 

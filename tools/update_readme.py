@@ -537,35 +537,60 @@ def three(t: dict) -> str:
     return f"{t['found']} / {t['wearers_called']} / {t['calls_that_fit_nobody']}"
 
 
+def chosen_fifth() -> dict | None:
+    """The candidate that is version 5, after its speed condition."""
+    v, c = load("version_5.json"), load("speed_condition.json")
+    return v[c["version_5"]] if v and c else None
+
+
 def fifth() -> str:
-    r = load("fifth_dev.json")
-    if not r:
+    r, v = load("fifth_dev.json"), chosen_fifth()
+    if not (r and v):
         return "**Pending.** The fifth version is not built yet."
-    v, new = r["version_5"], ("barn", "shijiazhuang", "shibuya", "philippines", "bam", "netherlands")
-    before, after, scope = r["before"]["place"], v["tables"]["place"]["all_heads"], v["tables"]["place"]["heads_up_to_15_percent"]
+    new = ("barn", "shijiazhuang", "shibuya", "philippines", "bam", "netherlands")
+    before, three_, one = r["before"]["place"], v["three_looks"]["place"], v["single_frame"]["place"]
     row = lambda n, t: [n, of(t["found"], t["heads_without"]), of(t["wearers_called"], t["helmet_wearers"]), f"{t['calls_that_fit_nobody']} ({100 * t['calls_that_fit_nobody'] / t['frames']:.0f} per 100 frames)"]
     return "\n".join([
-        f"**Development figures, not a test.** All 16 films are used up. Each was judged by classifiers that had seen nothing from its place. The changes: the second step trained again with the heads of the six films; a limit "
-        f"({v['limit']:.2f}) that also holds when a whole place is left out; one call per person when two heads lie on each other; a head taller than 15% of the picture is \"too close to judge\"; and \"not a head\" as a third answer.", "",
+        f"**Development figures, not a test.** All 16 films are used up. Each was judged by classifiers that had seen nothing from its place, with the final limit ({v['limit']:.2f}). The changes: a larger picture network ({'DINOv2-base' if 'base' in v['features_file'] else 'DINOv2-small'}); training with cut-outs "
+        "that are made dark, blurred, grey or turned; one call per person when two heads lie on each other; a head taller than 15% of the picture is \"too close to judge\"; \"not a head\" as a third answer; and three looks at a person within two seconds, of which more than half must say \"no hard hat\".", "",
         table(["", "Heads without a hard hat found", "Helmet wearers wrongly called", "Calls that fit no labelled person"],
-              [row("Six newer films: fourth version, as tested", add_up(before, new)), row("Six newer films: fifth version, all heads", add_up(after, new)), row("Six newer films: fifth version, without heads that are too close", add_up(scope, new)),
-               row(f"All {add_up(scope)['frames']} frames: fifth version, without heads that are too close", add_up(scope))]), "",
-        "* **The price is fewer heads found.** A higher limit misses more, and people in close-ups are no longer judged at all. That fits a fixed camera high above a site, not a film with interviews.",
-        "* The rule for choosing the second step had to be changed after the first numbers were seen. How and why is in [docs/design.md](docs/design.md). Only new films can show whether this version is better. Every table is in [docs/results.md](docs/results.md).",
-        *round_line()])
+              [row("Six newer films: fourth version, as tested, all heads", add_up(before, new)), row("Six newer films: fifth version, three looks", add_up(three_, new)), row("Six newer films: fifth version, single frame", add_up(one, new)),
+               row(f"All {add_up(three_)['frames']} frames: fifth version, three looks", add_up(three_)), row(f"All {add_up(one)['frames']} frames: fifth version, single frame", add_up(one))]), "",
+        "Heads that are too close are left out of the rows of the fifth version.", "",
+        "* **Three looks are not new for the program.** It has judged every person once per second from the third version on. The tests before counted one single frame, which is harder. The next test will show both.",
+        "* **These numbers flatter.** The version was chosen four times on the same films, and one rule was changed after its numbers were seen. The fourth version had 5% wrong calls in development and 9% in its test.",
+        "* **More films of the same kind do not help.** Trained on fewer places, the second step was not worse. What seems to count is variety, not the number of heads.",
+        "* The version is fixed. Its test, on at least 12 films from 12 new places, is planned in [docs/design.md](docs/design.md); no film for it has been fetched yet. Every table is in [docs/results.md](docs/results.md)."])
+
+
+def three_looks() -> str:
+    r = load("fifth_round_3.json")
+    if not r:
+        return "**Pending.**"
+    names = {"version_5": "Before, single frame", "version_5+D": "Three looks", "A+D": "Three looks, changed cut-outs", "B+D": "Three looks, larger network", "A+B+D, single frame": "Both, single frame", "A+B+D": "**Both, three looks**"}
+    name = lambda p: {"london": "London, seven films"}.get(p, FILM.get(p, p))
+    j = r["people_by_number_of_judgements"]["worn"]
+    return "\n".join([
+        "**Development only, not a test,** and the fourth choice on the same films. Each cell: helmet wearers wrongly called / heads without a hard hat found / calls that fit nobody. Every place was judged by classifiers that had seen nothing from it, with a limit chosen on the other places so that "
+        "equally many heads are found there. Heads that are too close are left out.", "",
+        table(["Place left out", *names.values()], [*([name(p), *(three(r["tables"][k][p]) for k in names)] for p in r["tables"]["version_5"]), ["**all**", *(three(r["sums"][k]) for k in names)],
+                                                    ["mean share of wearers called per place", *(f"{100 * r['sums'][k]['mean_share_of_wearers_called_per_place']:.1f}%" for k in names)],
+                                                    ["worst place", *(f"{name(r['sums'][k]['worst_place'])}: {100 * r['sums'][k]['worst_share']:.0f}%" for k in names)]]), "",
+        f"Of the helmet wearers that were found {j['3']} were judged three times, {j['2']} twice, {j['1']} once and {j['0']} never, because of cuts, people who leave the picture, or heads that cannot be judged."])
+
+
+def learning_curve() -> str:
+    r = load("learning_curve.json")
+    if not r:
+        return "**Pending.**"
+    return "\n".join([
+        "**Development only.** The recipe of the fifth version before the last round, trained on fewer places; the public pictures are always in. Every place was judged by classifiers that had seen nothing from it, on one single frame per person.", "",
+        table(["Other places used for training", "Labelled heads from films", "Helmet wearers wrongly called, average (lowest to highest)", "Heads without a hard hat found"],
+              [[k, f"{x['film_heads_on_average']:.0f}", f"{x['wearers_called']:.0f} ({x['lowest_and_highest_wearers_called'][0]} to {x['lowest_and_highest_wearers_called'][1]})", f"{x['found']:.0f}"] for k, x in r["mean"].items()]), "",
+        "The wrong calls do not fall when more places are added. Which places are used matters more than how many."])
 
 
 VARIANTS = {"version_5": "Fifth version", "A_changed_cut_outs": "Training with changed cut-outs", "B_larger_network": "Larger picture network", "C_average_with_the_old_recipe": "Average with the old second step"}
-
-
-def round_line() -> list[str]:
-    r = load("fifth_round_2.json")
-    if not r:
-        return []
-    s, taken = r["sums"], r["choice_before_the_speed_is_measured"]
-    return [f"* **Three more ideas were tried and {'none' if taken == 'version_5' else 'one'} was taken:** training with darker, blurred, grey and turned cut-outs ({s['A_changed_cut_outs']['wearers_called']} wrong calls on helmet wearers instead of "
-            f"{s['version_5']['wearers_called']}), a larger picture network ({s['B_larger_network']['wearers_called']}, but worse in the worst place) and the average with the old second step ({s['C_average_with_the_old_recipe']['wearers_called']}). "
-            "The version is fixed now. The plan of its test, on at least 12 films from 12 new places, is written down in [docs/design.md](docs/design.md); no film for it has been fetched yet."]
 
 
 def fifth_round() -> str:
@@ -583,7 +608,7 @@ def fifth_round() -> str:
             *([name(p), *(cell(r["tables"][k][p]) for k in names)] for p in places), ["**all**", *(cell(r["sums"][k]) for k in names)],
             ["mean share of wearers called per place", *(f"{100 * r['sums'][k]['mean_share_of_wearers_called_per_place']:.1f}%" for k in names)],
             ["worst place", *(f"{name(r['sums'][k]['worst_place'])}: {100 * r['sums'][k]['worst_share']:.0f}%" for k in names)]]), "",
-        "None met the rule that was written down first, so the second step stays." if r["choice_before_the_speed_is_measured"] == "version_5" else f"Taken: {VARIANTS.get(r['choice_before_the_speed_is_measured'])}."])
+        "None met the rule that was written down first, so the second step stayed. In the next round the first two were tried again together with three looks." if r["choice_before_the_speed_is_measured"] == "version_5" else f"Taken: {VARIANTS.get(r['choice_before_the_speed_is_measured'])}."])
 
 
 def fifth_development() -> str:
@@ -814,7 +839,7 @@ def zh() -> str:
 
 
 BLOCKS = {f.__name__: f for f in (intro, state, third_marks, third_methods, third_notes, early, other, photos, left_out, zh, to_fetch, videos,
-                                  validation, site_frames, second_test, third_development, fourth, fourth_marks, fourth_methods, fourth_notes, fourth_films, fourth_development, fifth, fifth_development, fifth_round, headcheck_speed, alerts, drops, speed, training, tests)}
+                                  validation, site_frames, second_test, third_development, fourth, fourth_marks, fourth_methods, fourth_notes, fourth_films, fourth_development, fifth, fifth_development, fifth_round, three_looks, learning_curve, headcheck_speed, alerts, drops, speed, training, tests)}
 
 
 def render(text: str) -> str:

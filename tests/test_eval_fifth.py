@@ -116,18 +116,45 @@ def networks():
     p = np.zeros((3, 17, 3))
     p[0, :5], p[1, :5], p[2, :5] = (850, 120, .9), (860, 120, .9), (1500, 300, .9)
     pose = Pose(Detections(np.array([[800, 100, 900, 500], [840, 100, 960, 500], [1200, 0, 1900, 1080]], float), np.array([.8, .7, .6]), np.full(3, PERSON)), p)
-    return e.Methods(lambda img, conf=.1: det, lambda img: pose, {PERSON: .5, HELMET: .5, NO_HELMET: .5}, white(.9), white(.5), white(.5, too_tall=.15, one_per_person=True), white(.9, too_tall=.15, one_per_person=True))
+    return e.Methods(lambda img, conf=.1: det, lambda img: pose, {PERSON: .5, HELMET: .5, NO_HELMET: .5}, {"version_3": white(.9), "version_4": white(.5), "version_5": white(.5, too_tall=.15, one_per_person=True), e.OTHER: white(.9, too_tall=.15, one_per_person=True)})
+
+
+WHITE, DARK = np.full((1080, 1920, 3), 255, np.uint8), np.full((1080, 1920, 3), 240, np.uint8)
 
 
 def test_every_version_has_its_own_finder_and_judgement():
-    out = networks()(np.full((1080, 1920, 3), 255, np.uint8))
-    x = {k: (p.boxes[:, 0].tolist(), s) for k, (p, _, s) in out.items()}
+    out = networks()(WHITE)
+    x = {k: (p.boxes[:, 0].tolist(), s) for k, (p, _, s, _) in out.items()}
     assert set(out) == set(e.ENTRIES) and x["version_3"] == ([100], [OK])
     assert x["version_4"] == ([800, 840, 1200, 100], [MISSING] * 4)
     assert x["version_5"] == ([800, 1200, 100], [MISSING, UNKNOWN, MISSING])                               # one person per head; the large one is too close
-    assert x["version_5_changed_cut_outs"] == ([800, 1200, 100], [OK, UNKNOWN, OK])                         # the same people, its own judgement
+    assert x[e.OTHER] == ([800, 1200, 100], [OK, UNKNOWN, OK])                                             # the same people, its own judgement
     assert x["always_alert"] == ([800, 1200, 100], [MISSING] * 3) and x["never_alert"][1] == [UNKNOWN] * 3
     assert out["version_5"][1][2] == [135, 100, 165, 140]
+    for v in e.VERSIONS:                                                                                    # without pictures around the frame both ways are the same
+        assert x[v] == x[v + e.SINGLE] and out[v][3] == out[v + e.SINGLE][3]
+
+
+def test_three_looks_decide_and_the_single_frame_stands_beside_it():
+    m = networks()
+    for v, c in m.checks.items():                                                                           # bright 0.73 is above the limit, dark 0.27 below
+        c.features, c.weights, c.offset, c.limit = (lambda cuts: np.array([[float(x.mean() > 250)] for x in cuts])), np.array([2.]), -1., .5
+    around = lambda **k: {i: (WHITE if i in k["bright"] else DARK).copy() for i in range(-5, 6) if i}
+    out = m(WHITE, around(bright=()))
+    assert out["version_5" + e.SINGLE][2][0] == MISSING and out["version_5"][2][0] == OK and out["version_5"][3] == [3, 0, 3]
+    assert out["version_3" + e.SINGLE][2] == [MISSING] and out["version_3"][2] == [OK]                      # the old versions get three looks as well
+    out = m(DARK, around(bright=(-5, 5)))
+    assert out["version_5" + e.SINGLE][2][0] == OK and out["version_5"][2][0] == MISSING
+    out = m(WHITE, {k: np.zeros_like(WHITE) if k > 0 else DARK.copy() for k in range(-5, 6) if k})          # a cut behind the frame: only the look before it counts
+    assert out["version_5"][3][0] == 2 and out["version_5"][2][0] == OK
+
+
+def test_which_network_version_5_uses_follows_from_the_speed_condition(tmp_path, monkeypatch):
+    monkeypatch.setattr(e, "RESULTS", tmp_path)
+    write(tmp_path / "version_5.json", {"what": "x", "with_the_larger_network": {"model": "a.json"}, "with_the_small_network": {"model": "b.json"}})
+    for chosen, files in (("with_the_larger_network", ("a.json", "b.json")), ("with_the_small_network", ("b.json", "a.json"))):
+        write(tmp_path / "speed_condition.json", {"version_5": chosen})
+        assert e.chosen_files() == files
 
 
 # ---- the whole run and its lock
@@ -154,7 +181,11 @@ def folder(tmp_path, monkeypatch):
         for i in range(2):
             r = row(f"film{f}", 40 * i)
             (paths["FRAMES"] / f"{r['name']}.jpg").write_bytes(picture)
-            rows.append(r | {"sha256": e.sha(paths["FRAMES"] / f"{r['name']}.jpg")})
+            for k in range(-5, 6):
+                if k:
+                    (paths["FRAMES"] / "looks").mkdir(exist_ok=True)
+                    (paths["FRAMES"] / "looks" / f"{r['name']}_{k:+d}.jpg").write_bytes(picture)
+            rows.append(r | {"sha256": e.sha(paths["FRAMES"] / f"{r['name']}.jpg"), "looks": {str(k): e.sha(paths["FRAMES"] / "looks" / f"{r['name']}_{k:+d}.jpg") for k in range(-5, 6) if k}})
             bare = [{"id": 1, "cls": "person", "box": [800, 100, 900, 500], "person": None, "who": 1}, {"id": 2, "cls": "no_helmet", "box": [830, 100, 870, 150], "person": 1}]
             all_.append((rows[-1], label(bare, person(5, 100, "helmet", 2, tall=400, y=100))))
             write(paths["LABELS"] / "ai_draft" / f"{r['name']}.json", all_[-1][1] | {"done": True, "seconds": 0})
@@ -162,11 +193,13 @@ def folder(tmp_path, monkeypatch):
     write(paths["DATA"] / "frames_manifest_5.json", {"frames": rows})
     write(paths["LABELS"] / "check_sheet_5.json", {str(i + 1): p for i, p in enumerate(people_of_round_4(all_))})
     write(paths["LABELS"] / "author_check_5.json", {"named_wrong": []})
-    for n in ("ppe2.onnx", "headcheck.json", "dinov2_small.onnx", "yolo11n_pose.onnx", "headcheck_4.json", "headcheck_5.json", "headcheck_5a.json"):
+    for n in ("ppe2.onnx", "headcheck.json", "dinov2_small.onnx", "yolo11n_pose.onnx", "headcheck_4.json", "headcheck_5.json", "headcheck_5a.json", "dinov2_base.onnx"):
         write(paths["MODELS"] / n, n)
     h = {p.name: e.sha(p) for p in paths["MODELS"].iterdir()}
     for name, d in (("third_version", {"models_sha256": h}), ("pose_export", {"file_sha256": h["yolo11n_pose.onnx"]}), ("headcheck_dev_4", {"model_sha256": h["headcheck_4.json"]}),
-                    ("version_5", {"version_5": {"model_sha256": h["headcheck_5.json"]}, "for_information": {"model_sha256": h["headcheck_5a.json"]}})):
+                    ("speed_condition", {"version_5": "with_the_larger_network"}),
+                    ("version_5", {k: {"model": f, "model_sha256": h[f], "features_file": n, "features_sha256": h[n]} for k, f, n in (
+                        ("with_the_larger_network", "headcheck_5.json", "dinov2_base.onnx"), ("with_the_small_network", "headcheck_5a.json", "dinov2_small.onnx"))})):
         write(paths["RESULTS"] / f"{name}.json", d)
     for d in ("sitecam", "tools", "docs"):
         write(tmp_path / d / "x.py", 1)
@@ -198,6 +231,7 @@ def test_it_scores_three_versions_once(folder, monkeypatch, capsys):
     assert [x["calls_that_fit_nobody"] for x in (three, v4, v5)] == [0, 48, 0]                              # version 4: a second box and somebody too close, per frame
     m = r["marks"]
     assert (m["1_finds_60_percent"], m["2_at_most_5_percent_of_wearers"], m["3_ten_points_more_than_version_3"], m["4_at_most_10_calls_per_100_frames_that_fit_nobody"]) == (True, False, True, True)
+    assert r["marks_from_the_single_frame"]["found"] == m["found"] == 1 and r["calls_that_fit_nobody"]["found_people_by_number_of_judgements"] == {"3": 48, "0": 24}
     assert r["every_film_once"]["version_5"] == {"found": 1, "wearers_called": 1} and len(r["per_film"]["version_4"]) == 12
     with pytest.raises(SystemExit, match="scored once"):
         score(monkeypatch)
@@ -227,6 +261,9 @@ def renamed(folder, monkeypatch, change):
     (lambda f, m: (f / "models/headcheck_5.json").write_text("other"), "models/headcheck_5.json is missing or not the locked file"),
     (lambda f, m: (f / "data/labels/author_check_5.json").unlink(), "author_check_5.json"),
     (lambda f, m: (f / "tools/x.py").write_text("2"), "not committed"),
+    (lambda f, m: next((f / "frames/looks").glob("*.jpg")).unlink(), "1 frames without the ten pictures around them"),
+    (lambda f, m: (f / "results/speed_condition.json").unlink(), "which network version 5 uses is not decided"),
+    (lambda f, m: (f / "models/dinov2_base.onnx").write_text("other"), "models/dinov2_base.onnx is missing or not the locked file"),
     (lambda f, m: renamed(f, m, lambda r: r | {"film": "bam"} if r["film"] == "film3" else r), "the film bam was used before"),
     (lambda f, m: renamed(f, m, lambda r: None if r["film"] == "film3" else r), "only 11 films"),
     (lambda f, m: renamed(f, m, lambda r: None if r["name"] == "film3_0040" else r), "film3: not 2 frames")])
@@ -237,11 +274,12 @@ def test_it_refuses_while_something_is_missing_or_against_the_plan(folder, monke
     assert stop.value.code == 1 and message in capsys.readouterr().out and not (folder / "results" / e.RESULT).exists()
 
 
-def test_speed_of_version_5_has_its_own_file(tmp_path, monkeypatch):
+def test_speed_of_version_5_has_its_own_file_and_must_be_measured_with_the_chosen_network(tmp_path, monkeypatch):
     monkeypatch.setattr(e, "RESULTS", tmp_path)
+    monkeypatch.setattr(e, "chosen_files", lambda: ("a.json", "b.json"))
     assert e.speed_mark() is None
-    for minutes, fps, want in ((9, 9, None), (10, 5, True), (10, 4.9996, False)):
-        write(tmp_path / "program_speed_5.json", {"minutes": minutes, "pictures_per_second": fps})
+    for minutes, fps, model, want in ((9, 9, "a.json", None), (10, 5, "a.json", True), (10, 4.9996, "a.json", False), (10, 9, "b.json", None)):
+        write(tmp_path / "program_speed_5.json", {"minutes": minutes, "pictures_per_second": fps, "models_sha256": {model: "x"}})
         assert e.speed_mark() is want
 
 

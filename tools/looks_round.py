@@ -5,6 +5,8 @@ and the larger network (B); and a learning curve over places. Not a test.
     python -m tools.second_step_round numbers base_changed --card    # needed for A + B
     python -m tools.looks_round                                      # results/fifth_round_3.json
     python -m tools.looks_round curve                                # results/learning_curve.json
+    python -m tools.looks_round fix                                  # models/headcheck_5.json (A+B+D), headcheck_5a.json (A+D), results/version_5.json
+    python -m tools.looks_round speed                                # the speed condition of the larger network: one minute of the whole program -> results/speed_condition.json
 """
 from __future__ import annotations
 
@@ -15,12 +17,12 @@ import sys
 import cv2
 import numpy as np
 
-from sitecam.paths import RESULTS
-from tools.common import gentle, write_result
-from tools.develop_fifth import A_HEAD, GROUPS, HEADS, place
-from tools.second_step_round import PLACES, Card, Round, at_equal_heads, by_place, fit, helps, rows_for, summary
+from sitecam.config import TOO_TALL
+from sitecam.paths import MODELS, RESULTS
+from tools.common import gentle, sha, write_result
+from tools.develop_fifth import A_HEAD, GROUPS, HEADS, count, lowest, place, total
+from tools.second_step_round import PLACES, Card, Round, aim, at_equal_heads, by_film, by_place, fit, helps, rows_for, summary
 from tools.three_looks import together
-from tools.train_headcheck_4 import group
 
 VARIANTS = {"version_5+D": "version_5", "A+D": "A_changed_cut_outs", "B+D": "B_larger_network", "A+B+D": "A+B"}      # from the simplest to the largest
 SEED, DRAWS, SIZES, FALLING = 20261230, 6, (0, 2, 4, 6, 7), .10
@@ -102,6 +104,53 @@ def pick(good: list[str], sums: dict[str, dict]) -> str:
     return min(close, key=lambda g: sums[g]["mean_share_of_wearers_called_per_place"])
 
 
+# ---- the files that go into the test
+def fix() -> None:
+    """The chosen variant and the best one without the larger network. Which of the two is version 5 depends on the speed condition, which fix() does not know."""
+    r, looks, out = Round(Card), stored_looks(), {"what": "both candidates for version 5, trained on all used films; development numbers, three looks at a person, heads that are too close left out"}
+    ways = r.ways()
+    for key, base, file in (("with_the_larger_network", "A+B", "headcheck_5.json"), ("with_the_small_network", "A_changed_cut_outs", "headcheck_5a.json")):
+        size, train = ways[base]
+        kept = HEADS / f"{key}.pkl"                                      # training for all left-out films and places takes long
+        if kept.exists():
+            d = pickle.loads(kept.read_bytes())
+            said, single = d["said"], d["single"]
+        else:
+            places = by_place(train)
+            models = places | by_film(train, places)
+            x, said, single = numbers_of_looks(size, looks), {}, {}
+            for way in ("place", "film"):
+                single[way] = r.judge(size, models, way)
+                said[way], _ = with_other_looks(r.rows, single[way], looks, x, models, r.a_head[size, way], way)
+            kept.write_bytes(pickle.dumps({"rows": r.rows, "said": said, "single": single}))
+        limit, share = aim(r.rows, said, r.n)                            # half of the mark, if enough heads are still found
+        others = {p: aim(r.rows, said, r.n, [q for q in PLACES if q != p])[0] for p in PLACES}
+        at = lambda s: {p: total(count(r.rows, s, v, r.n, True), [g for g in GROUPS if place(g) == p]) for p, v in others.items()}
+        model, head, path = train(lambda f: True), r.third(size)(lambda f: True), MODELS / file
+        path.write_text(json.dumps({"weights": model.coef_[0].tolist(), "offset": float(model.intercept_[0]), "limit": limit, "features_file": f"dinov2_{size}.onnx",
+                                    "features_sha256": sha(MODELS / f"dinov2_{size}.onnx"), "class": "no hard hat", "head_weights": head.coef_[0].tolist(), "head_offset": float(head.intercept_[0]),
+                                    "head_limit": A_HEAD, "too_tall": TOO_TALL, "one_per_person": True}) + "\n", encoding="utf-8", newline="\n")
+        out[key] = {"training": base, "aim": share, "limit": limit, "limit_with_an_aim_of_5_percent": lowest(r.rows, said), "model": file, "model_sha256": sha(path), "features_file": f"dinov2_{size}.onnx", "features_sha256": sha(MODELS / f"dinov2_{size}.onnx"),
+                    "three_looks": {w: count(r.rows, s, limit, r.n, True) for w, s in said.items()}, "single_frame": {w: count(r.rows, s, limit, r.n, True) for w, s in single.items()},
+                    "limit_from_the_other_places": others, "with_the_limit_from_the_other_places": {"three_looks": at(said["place"]), "single_frame": at(single["place"])}}
+        print(key, base, "limit", limit, {w: total(t) for w, t in out[key]["three_looks"].items()}, "\n  single", {w: total(t) for w, t in out[key]["single_frame"].items()}, "\n  others", others,
+              {k: total(v, PLACES) for k, v in out[key]["with_the_limit_from_the_other_places"].items()}, flush=True)
+    write_result("version_5.json", out)
+
+
+def speed() -> None:
+    """One minute of the whole program with the larger network on Malta 1. It has to run at normal priority; the condition holds on a busy computer as well."""
+    import psutil
+
+    from tools.bench_program import measure
+    busy = psutil.cpu_percent(5)
+    r = measure(1.0, "openvino-GPU.0", ["--headcheck", str(MODELS / "headcheck_5.json")])
+    passed = r["pictures_per_second"] >= 5
+    write_result("speed_condition.json", {"what": "the larger network may only be used if the whole program reaches 5 pictures per second for one minute on Malta 1", "busy_before_percent": busy,
+                                          "model_sha256": sha(MODELS / "headcheck_5.json"), "passed": bool(passed), "version_5": "with_the_larger_network" if passed else "with_the_small_network"} | r)
+    print(json.dumps(r), "passed:", passed)
+
+
 # ---- learning curve
 def in_order(rows: list[dict], s: np.ndarray) -> float:
     """Share of pairs (a bare head, a helmet) within the same place that the scores put in the right order; every place with both counts the same."""
@@ -143,9 +192,10 @@ def curve() -> None:
 
 
 def main() -> None:
-    gentle()
-    assert group("35a") == "35"
-    curve() if sys.argv[1:] == ["curve"] else compare()
+    what = {"curve": curve, "fix": fix, "speed": speed}.get(" ".join(sys.argv[1:]), compare)
+    if what is not speed:
+        gentle()
+    what()
 
 
 if __name__ == "__main__":

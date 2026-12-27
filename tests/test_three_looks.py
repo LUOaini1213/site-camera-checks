@@ -203,3 +203,24 @@ def test_nothing_is_drawn_without_the_list_of_films(tmp_path, monkeypatch):
     assert [f["film"] for f in draw.films()] == ["a"]
     with pytest.raises(SystemExit, match="1 films"):
         draw.main()
+
+
+# ---- the stored development results
+def test_stored_results_of_the_last_round_fit_the_rule():
+    from sitecam.paths import RESULTS
+    r, v, s = (json.loads((RESULTS / n).read_text(encoding="utf-8")) for n in ("fifth_round_3.json", "version_5.json", "speed_condition.json"))
+    good = [n for n in lr.VARIANTS if lr.helps(r["sums"][n], r["sums"]["version_5"])]
+    assert good == r["qualifies_before_the_speed_is_measured"] and lr.pick(good, r["sums"]) == r["choice_before_the_speed_is_measured"] == "A+B+D"
+    assert s["passed"] == (s["pictures_per_second"] >= 5) and s["version_5"] == ("with_the_larger_network" if s["passed"] else "with_the_small_network")
+    assert s["model_sha256"] == v["with_the_larger_network"]["model_sha256"] and v["with_the_larger_network"]["training"] == "A+B"
+    for c in (v["with_the_larger_network"], v["with_the_small_network"]):
+        for way in ("place", "film"):
+            t = lr.total(c["three_looks"][way])
+            assert t["wearers_called"] <= c["aim"] * t["wearers_judged"]
+    assert "not a test" in r["what"]
+
+
+def test_stored_learning_curve():
+    from sitecam.paths import RESULTS
+    r = json.loads((RESULTS / "learning_curve.json").read_text(encoding="utf-8"))
+    assert [len(r["draws"][str(k)]) for k in lr.SIZES] == [1, 6, 6, 6, 1] and r["mean"]["7"]["wearers_called"] == json.loads((RESULTS / "fifth_round_3.json").read_text(encoding="utf-8"))["sums"]["version_5"]["wearers_called"]

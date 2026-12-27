@@ -22,7 +22,7 @@
 | Photos from [Open Images V7](https://storage.googleapis.com/openimages/web/index.html) | Flickr users, one line per drawn photo in `data/openimages_credits.csv` | Photos listed as [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), labels by Google CC BY 4.0 | Training of the third and fourth version. Not redistributed here. |
 | 60 photos of people with a cloth head covering, Wikimedia Commons | one entry per photo with author, licence and page in `data/frames_manifest_3c.json` | free licences, per photo | Test C of the third version, repeated as a check of the fourth. Not redistributed here. |
 | [DINOv2-small](https://huggingface.co/facebook/dinov2-small) (Oquab et al., 2023, [arXiv:2304.07193](https://arxiv.org/abs/2304.07193)) | Meta AI | Apache-2.0 | Picture network of the second step, used unchanged. Not redistributed here. |
-| [DINOv2-base](https://huggingface.co/facebook/dinov2-base) (same authors) | Meta AI | Apache-2.0 | Tried as a larger picture network for the fifth version, not used by it. Not redistributed here. |
+| [DINOv2-base](https://huggingface.co/facebook/dinov2-base) (same authors) | Meta AI | Apache-2.0 | Picture network of the second step in the fifth version, used unchanged. Not redistributed here. |
 | [Ultralytics](https://github.com/ultralytics/ultralytics) 8.3.253, YOLO11n start weights, ByteTrack implementation | Ultralytics | AGPL-3.0 | Training, export, tracking |
 | [YOLO11n-pose](https://docs.ultralytics.com/tasks/pose/), trained on [COCO](https://cocodataset.org) | Ultralytics | AGPL-3.0 | Second network of the finder since the fourth version, used unchanged. Not redistributed here. |
 | ByteTrack method | Zhang et al., 2022, [arXiv:2110.06864](https://arxiv.org/abs/2110.06864) | paper | Tracking |

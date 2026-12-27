@@ -267,7 +267,45 @@ By the rule written down first none of (a) to (c) could be taken, because each f
 * With the limit for each place chosen on the other places, without heads that are too close: 346 of 521 (66%) found, 48 of 1181 (4%) helmet wearers wrongly called, 37 calls that fit nobody on 494 frames.
 <!-- /auto -->
 
-## Fifth version: one more round on the second step
+## Fifth version: three looks at a person
+
+<!-- auto:three_looks -->
+**Development only, not a test,** and the fourth choice on the same films. Each cell: helmet wearers wrongly called / heads without a hard hat found / calls that fit nobody. Every place was judged by classifiers that had seen nothing from it, with a limit chosen on the other places so that equally many heads are found there. Heads that are too close are left out.
+
+| Place left out | Before, single frame | Three looks | Three looks, changed cut-outs | Three looks, larger network | Both, single frame | **Both, three looks** |
+|---|---|---|---|---|---|---|
+| London, seven films | 56 / 31 / 15 | 54 / 23 / 17 | 53 / 19 / 17 | 45 / 6 / 12 | 47 / 10 / 6 | 50 / 6 / 11 |
+| Malta, both films | 257 / 1 / 15 | 262 / 1 / 19 | 264 / 1 / 18 | 275 / 2 / 20 | 272 / 2 / 17 | 270 / 1 / 18 |
+| Barn, Germany | 13 / 0 / 2 | 14 / 0 / 2 | 14 / 0 / 2 | 15 / 0 / 2 | 16 / 0 / 2 | 15 / 0 / 2 |
+| Building site, China | 3 / 4 / 1 | 3 / 4 / 0 | 3 / 2 / 0 | 2 / 1 / 0 | 2 / 2 / 0 | 3 / 1 / 0 |
+| Station, Japan | 0 / 3 / 2 | 0 / 4 / 2 | 0 / 5 / 2 | 0 / 6 / 3 | 0 / 5 / 3 | 0 / 4 / 3 |
+| Army engineers, Philippines | 2 / 2 / 0 | 2 / 2 / 0 | 2 / 2 / 0 | 2 / 2 / 0 | 2 / 0 / 0 | 2 / 1 / 0 |
+| Citadel of Bam, Iran | 12 / 1 / 0 | 12 / 1 / 0 | 12 / 0 / 0 | 12 / 1 / 1 | 13 / 1 / 1 | 12 / 1 / 1 |
+| Bridge, Netherlands | 1 / 5 / 2 | 1 / 4 / 2 | 1 / 2 / 2 | 1 / 3 / 1 | 1 / 2 / 1 | 1 / 2 / 1 |
+| **all** | 344 / 47 / 37 | 348 / 39 / 42 | 349 / 31 / 41 | 352 / 21 / 39 | 353 / 22 / 30 | 353 / 16 / 36 |
+| mean share of wearers called per place | 7.4% | 6.7% | 4.7% | 4.8% | 3.1% | 3.0% |
+| worst place | Bridge, Netherlands: 15% | Bridge, Netherlands: 12% | Army engineers, Philippines: 11% | Army engineers, Philippines: 11% | Bridge, Netherlands: 6% | Bridge, Netherlands: 6% |
+
+Of the helmet wearers that were found 562 were judged three times, 150 twice, 216 once and 37 never, because of cuts, people who leave the picture, or heads that cannot be judged.
+<!-- /auto -->
+
+## Fifth version: do more places help?
+
+<!-- auto:learning_curve -->
+**Development only.** The recipe of the fifth version before the last round, trained on fewer places; the public pictures are always in. Every place was judged by classifiers that had seen nothing from it, on one single frame per person.
+
+| Other places used for training | Labelled heads from films | Helmet wearers wrongly called, average (lowest to highest) | Heads without a hard hat found |
+|---|---|---|---|
+| 0 | 0 | 35 (35 to 35) | 365 |
+| 2 | 372 | 40 (22 to 56) | 359 |
+| 4 | 889 | 57 (31 to 89) | 352 |
+| 6 | 1285 | 58 (38 to 86) | 340 |
+| 7 | 1551 | 47 (47 to 47) | 344 |
+
+The wrong calls do not fall when more places are added. Which places are used matters more than how many.
+<!-- /auto -->
+
+## Fifth version: the round before
 
 <!-- auto:fifth_round -->
 **Development only, not a test.** Every place was judged by classifiers that had seen nothing from it. The limit was chosen on the other places so that every variant finds as many heads there as the fifth version. Each cell: helmet wearers wrongly called / heads without a hard hat found / calls that fit nobody. Heads that are too close are left out.
@@ -286,7 +324,7 @@ By the rule written down first none of (a) to (c) could be taken, because each f
 | mean share of wearers called per place | 7.4% | 6.7% | 5.9% | 5.6% |
 | worst place | Bridge, Netherlands: 15% | Bridge, Netherlands: 12% | Army engineers, Philippines: 16% | Bridge, Netherlands: 12% |
 
-None met the rule that was written down first, so the second step stays.
+None met the rule that was written down first, so the second step stayed. In the next round the first two were tried again together with three looks.
 <!-- /auto -->
 
 ## Speed

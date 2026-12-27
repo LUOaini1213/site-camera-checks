@@ -140,6 +140,8 @@ def test_what_was_judged_by_eye_about_the_fourth_version_must_fit_the_counts():
 
 
 def test_the_fifth_version_is_marked_as_development():
-    for text in (update_readme.fifth(), update_readme.fifth_development()):
+    for text in (update_readme.fifth(), update_readme.fifth_development(), update_readme.three_looks()):
         assert "not a test" in text.split("\n")[0]
-    assert "none of (a) to (c) could be taken" in update_readme.fifth_development() and "had to be changed" in update_readme.fifth()
+    assert "none of (a) to (c) could be taken" in update_readme.fifth_development()
+    text = update_readme.fifth()
+    assert "one rule was changed after its numbers were seen" in text and "fifth version, single frame" in text and "fifth version, three looks" in text

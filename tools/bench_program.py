@@ -27,8 +27,15 @@ from tools.common import sha, write_result
 
 FILM, PORT, MAX_BUSY = "malta1", 8091, 25.0
 START_S, WARM_UP_S, NO_BRAKE = 420, 15, 1000        # building the networks for the graphics takes minutes the first time
-MODEL_FILES = ("ppe2.onnx", "yolo11n_pose.onnx", "dinov2_small.onnx")
-VERSIONS = {"3": ("headcheck.json", "old"), "4": ("headcheck_4.json", "wide"), "5": ("headcheck_5.json", "wide")}     # second step, finder
+MODEL_FILES = ("ppe2.onnx", "yolo11n_pose.onnx")
+
+
+def version(name: str) -> tuple[str, str]:
+    """(file of the second step, finder). Which network version 5 uses was decided by its speed condition."""
+    if name == "5":
+        from tools.eval_fifth import chosen_files
+        return chosen_files()[0], "wide"
+    return {"3": ("headcheck.json", "old"), "4": ("headcheck_4.json", "wide")}[name]
 
 
 def summary(samples: list[tuple[float, int]]) -> dict:
@@ -106,7 +113,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=float, default=10)
     ap.add_argument("--runtime", default="openvino-GPU.0")
-    ap.add_argument("--version", choices=list(VERSIONS), default="4")
+    ap.add_argument("--version", choices=["3", "4", "5"], default="4")
     ap.add_argument("--trial", action="store_true", help="also on a busy computer; the result is not kept in results/")
     a = ap.parse_args()
     from tools.camera import stream_copy
@@ -115,12 +122,13 @@ def main() -> None:
     if not a.trial and (busy > MAX_BUSY or a.minutes < 10 or a.version == "3"):
         raise SystemExit(f"the full run needs 10 minutes, version 4 or 5 and a quiet computer (the processor is {busy:.0f}% busy); use --trial for anything else")
     import openvino as ov
+    from sitecam.headcheck import network_of
+    step, finder = version(a.version)
     core, device = ov.Core(), a.runtime.split("-", 1)[1]
     out = {"film": FILM, "runtime": a.runtime, "version": a.version, "system": platform.platform(), "processor": core.get_property("CPU", "FULL_DEVICE_NAME"),
            "device": core.get_property(device, "FULL_DEVICE_NAME") if device != "cpu" else None, "openvino": ov.__version__, "busy_before_percent": busy,
-           "models_sha256": {n: sha(MODELS / n) for n in (*MODEL_FILES, VERSIONS[a.version][0])}}
+           "models_sha256": {n: sha(MODELS / n) for n in (*MODEL_FILES, step, network_of(MODELS / step).name)}}
     del core
-    step, finder = VERSIONS[a.version]
     out |= measure(a.minutes, a.runtime, ["--finder", finder, "--headcheck", str(MODELS / step)])
     print(json.dumps({k: v for k, v in out.items() if k != "models_sha256"}, indent=1))
     write_result("program_speed_5.json" if a.version == "5" else "program_speed.json", out, **({"folder": VAR / "trial"} if a.trial else {}))

@@ -864,3 +864,75 @@ mark 3 compares three looks with three looks. This is written here before it is 
 
 **Learning curve.** The question is whether pictures from more places would still help. The recipe of version 5 is trained again with fewer places: for every left-out place on 0, 2, 4, 6 and all 7 of the other places; for 2, 4 and 6 with six random choices each (seed 20261230). The public pictures are always in. One single frame per person, limits as above. Reported are the wrong calls on
 wearers in sum and as a mean over the places, and the share of pairs (one bare head, one helmet) that the scores put in the right order. **The curve counts as still falling** if the wrong calls in sum with all 7 places are at least 10% below the average with 4 places.
+
+### Three looks and the learning curve: results
+
+Written at 05:05 on 28 December 2026. Development, not a test; the fourth choice on the same films. Each cell: helmet wearers wrongly called / heads without a hard hat found / calls that fit nobody. Limits chosen on the other places at equal numbers of heads
+(`results/fifth_round_3.json`).
+
+| Place left out (wearers / heads) | Version 5, single frame | Version 5 + D | A + D | B + D | A + B, single frame | A + B + D |
+|---|---|---|---|---|---|---|
+| London, 7 films (638 / 60) | 31 / 56 / 15 | 23 / 54 / 17 | 19 / 53 / 17 | 6 / 45 / 12 | 10 / 47 / 6 | 6 / 50 / 11 |
+| Malta (50 / 413) | 1 / 257 / 15 | 1 / 262 / 19 | 1 / 264 / 18 | 2 / 275 / 20 | 2 / 272 / 17 | 1 / 270 / 18 |
+| Barn, Germany (0 / 20) | 0 / 13 / 2 | 0 / 14 / 2 | 0 / 14 / 2 | 0 / 15 / 2 | 0 / 16 / 2 | 0 / 15 / 2 |
+| Building site, China (35 / 4) | 4 / 3 / 1 | 4 / 3 / 0 | 2 / 3 / 0 | 1 / 2 / 0 | 2 / 2 / 0 | 1 / 3 / 0 |
+| Station, Japan (400 / 0) | 3 / 0 / 2 | 4 / 0 / 2 | 5 / 0 / 2 | 6 / 0 / 3 | 5 / 0 / 3 | 4 / 0 / 3 |
+| Philippines (19 / 3) | 2 / 2 / 0 | 2 / 2 / 0 | 2 / 2 / 0 | 2 / 2 / 0 | 0 / 2 / 0 | 1 / 2 / 0 |
+| Bam, Iran (5 / 18) | 1 / 12 / 0 | 1 / 12 / 0 | 0 / 12 / 0 | 1 / 12 / 1 | 1 / 13 / 1 | 1 / 12 / 1 |
+| Netherlands (34 / 3) | 5 / 1 / 2 | 4 / 1 / 2 | 2 / 1 / 2 | 3 / 1 / 1 | 2 / 1 / 1 | 2 / 1 / 1 |
+| **sum** (1181 / 521) | 47 / 344 / 37 | 39 / 348 / 42 | 31 / 349 / 41 | 21 / 352 / 39 | 22 / 353 / 30 | 16 / 353 / 36 |
+| mean share of wearers called per place | 7.4% | 6.7% | 4.7% | 4.8% | 3.1% | 3.0% |
+| worst place | Netherlands 15% | Netherlands 12% | Philippines 11% | Philippines 11% | Netherlands 6% | Netherlands 6% |
+
+- **All four variants with three looks meet the rule. A + B + D has the fewest wrong calls and is taken,** because the speed condition is met as well: 8.5 pictures per second for one minute on Malta 1, with the processor 30% busy before. A trial on a fully
+  busy computer was not possible in a fair way (this program had to give way to others). To save time both networks of the finder now share one prepared picture; that changes no result.
+- **Three looks help, but less than the training.** Alone they take the wrong calls from 47 to 39: 14 disappear and 6 new ones appear. What disappears is mostly not what was expected. Of 11 dark helmets in the shade or against the light 6 disappear, of 9 small or blurred heads only 1, of 7 bent heads 2, of 8 half-hidden heads 2, and
+  neither of the 2 with goggles or ear muffs. Within one second small and blurred heads stay small and blurred. Those errors go away through A and B: together with D they leave, of these 47, 1 small or blurred, 3 dark, no bent and 1 with ear muffs, 8 in all; the other 8 of the 16 are new.
+- **How many looks there were.** Of the found helmet wearers 562 were judged three times, 150 twice, 216 once and 37 never. In 111 of the 494 clips a cut took pictures away; these films are edited, a fixed camera is not.
+- **The other side of it:** three looks make a few more calls that fit nobody (36 instead of 30). A likely reason: a box whose head cannot be judged in the labelled frame is now judged by the pictures beside it.
+
+**The final limit.** Two sentences written before disagree. The text of this round says "at most 5% by film and by place"; the last rule for the final limit, written at 01:45, aims at half of the mark, 2.5%, if at least 65% of the heads are still found by place. The stricter one is used. With it the limit is 0.59: by place
+23 of 928 judged wearers are called and 361 of 521 heads found (69%); from the single frame 36 and 364. With an aim of 5% it would be 0.4, with 46 wearers called and 383 heads found. This was decided after both numbers were known.
+
+**The learning curve does not support asking for more films** (`results/learning_curve.json`; version 5's recipe, one single frame per person):
+
+| Other places used for training | Labelled film heads, average | Wearers wrongly called (lowest to highest) | Mean per place | Heads found | Pairs in the right order |
+|---|---|---|---|---|---|
+| 0 | 0 | 35 (35 to 35) | 4.9% | 365 | 98.5% |
+| 2 | 372 | 40 (22 to 56) | 6.3% | 359 | 98.1% |
+| 4 | 889 | 57 (31 to 89) | 7.0% | 352 | 97.9% |
+| 6 | 1285 | 58 (38 to 86) | 7.6% | 340 | 97.7% |
+| 7 | 1551 | 47 (47 to 47) | 7.4% | 344 | 97.0% |
+
+- By the criterion written down before, the curve "is still falling": 47 with all places is more than 10% below 57 with four. **That criterion was a bad one.** Seen as a whole the curve does not fall. With no film at all, only the public pictures, there are 35 wrong calls and more heads found than with all seven places. The choice of the
+  places moves the result far more (31 to 89 with four places) than their number.
+- The likely reason: the heads of one film are a few people, seen many times under the same light, and each counts three times. The roughly 1,600 public pictures come from very many places. Variety counts, not the number of heads.
+- So more frames from more films of the same kind would probably not lower the wrong calls. If new pictures are collected at all, then single photos from many different places: hard hats in the shade and against the light, with goggles, ear muffs, headlamps and face masks. How many are needed cannot be read off this curve.
+- **A lead that was not followed,** because this round allowed nothing else: training without the film heads, or with less weight for them. It would be the fifth choice on the same films.
+
+### Changes to the plan of the test
+
+Written at 05:05 on 28 December 2026, before any film was looked for or fetched. They replace the sentences they name; everything else in the plan stays.
+
+- **What is tested.** Version 5 is now: the finder of version 4, one call per person, "too close to judge", "not a head", the second step A + B (`models/headcheck_5.json`, DINOv2-base, trained with changed cut-outs, limit 0.59), and **three looks at a person**. For information the best candidate without the larger network
+  is scored too: A + D (`models/headcheck_5a.json`, DINOv2-small, limit 0.58). All files are locked by their SHA-256 in `results/version_5.json`.
+- **The labels stay on the middle frame, and the test shows both ways.** Versions 3, 4 and 5 are each judged by three looks and from the single labelled frame. The marks are held against the three looks, because that is what the program does; mark 3 compares three looks with three looks. The result from the single frame stands next to
+  it for every mark. The numbers of the five marks do not change. Compared with the fourth test this makes marks 1 to 4 easier, and every report of the result has to say so.
+- **Frames.** The sentence "No detector helps" no longer holds. Nobody looks at the pictures while they are drawn. A program (`tools/draw_frames_5.py`) passes over fades, seconds less than 3 seconds from another frame, seconds less than 2 seconds from an end of the film, and frames in which the finder of version 5 places a head taller
+  than 15% of the picture. Nothing else the finder sees is stored or shown. This has a price: a frame in which the finder wrongly places such a head on a thing drops out, too. How often a second was passed over for this reason is reported per film.
+- **Titles, frames without people and children** are no longer sorted out while drawing. The labeller marks them as unusable, and the next reserve of the film takes their place. "Without people" is decided by the labeller, never by the finder, because otherwise the people it misses would disappear from the test.
+- **Pictures around each frame.** For every frame and every reserve the ten pictures at 0.2, 0.4, 0.6, 0.8 and 1.0 seconds before and after it are stored and listed with their SHA-256: 40 x 11 pictures per film, for 12 films about 5,000 pictures or 3 to 4 GB. The labeller does not need them.
+- **Speed.** Mark 5 is measured with the network that version 5 really uses.
+
+**What is expected now.** From the used films under the counting rule of the test, every place judged without having been seen:
+
+| Mark | Expected | Chance to meet it, roughly |
+|---|---|---|
+| 1, heads found | 65 to 90%, middle 80% | 9 in 10 |
+| 2, wearers wrongly called, three looks | 1.5 to 4% on paper; with the slip of the fourth test (5.0% in development, 8.8% in the test) 3 to 7% | 6 in 10 |
+| the same from the single frame, for information | 3 to 5.5% on paper | 4 in 10 |
+| 3, lead over version 3 | 10 points (Malta) to 50 points (Bam) | 7 in 10 |
+| 4, calls that fit nobody | 1 to 9 per 100 frames | 8 in 10 |
+| 5, speed | 8.5 per second for one minute | 8 in 10 |
+
+All five together: about 1 in 4. **These chances are more likely too high than too low.** They come from eight places, two of which hold most of the heads, and the version was chosen four times on these same films.

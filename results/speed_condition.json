@@ -1,0 +1,17 @@
+{
+ "what": "the larger network may only be used if the whole program reaches 5 pictures per second for one minute on Malta 1",
+ "busy_before_percent": 29.5,
+ "model_sha256": "3c45562e21e43774807f1d588a0af47f39e2b4e3310959bc234f5eaa2ebb3f08",
+ "passed": true,
+ "version_5": "with_the_larger_network",
+ "minutes": 1.0,
+ "pictures": 509,
+ "pictures_per_second": 8.4833,
+ "by_minute": [
+  8.48
+ ],
+ "stream_drops": 0,
+ "events_stored": 24,
+ "processor_cores_used_by_the_program": 1.36,
+ "memory_gb": 1.35
+}

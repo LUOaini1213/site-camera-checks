@@ -31,7 +31,7 @@ flowchart LR
 - Since the fourth version **YOLO11n-pose**, a published network that finds people and points on their bodies, looks at the same picture. It
   adds people the detector misses. Where the detector sees no head, the points of the face or the shoulders say where it is.
 - The second step cuts out each head. **DINOv2-small**, a general picture network that is used unchanged, turns the cut-out into numbers,
-  and a simple trained classifier decides "hard hat" or "no hard hat".
+  and a simple trained classifier decides "hard hat" or "no hard hat". The fifth version uses the larger DINOv2-base.
 - If no head is found, the state is "unknown", never "missing". A vest counts as missing only after 3 seconds in a row without one.
 - Pictures are blurred before they are written to disk. The blur depends on the two networks: a person both miss stays sharp.
 
@@ -97,18 +97,22 @@ What went wrong and what the tables do not show:
 ## Fifth version: fewer false calls (development)
 
 <!-- auto:fifth -->
-**Development figures, not a test.** All 16 films are used up. Each was judged by classifiers that had seen nothing from its place. The changes: the second step trained again with the heads of the six films; a limit (0.65) that also holds when a whole place is left out; one call per person when two heads lie on each other; a head taller than 15% of the picture is "too close to judge"; and "not a head" as a third answer.
+**Development figures, not a test.** All 16 films are used up. Each was judged by classifiers that had seen nothing from its place, with the final limit (0.59). The changes: a larger picture network (DINOv2-base); training with cut-outs that are made dark, blurred, grey or turned; one call per person when two heads lie on each other; a head taller than 15% of the picture is "too close to judge"; "not a head" as a third answer; and three looks at a person within two seconds, of which more than half must say "no hard hat".
 
 |  | Heads without a hard hat found | Helmet wearers wrongly called | Calls that fit no labelled person |
 |---|---|---|---|
-| Six newer films: fourth version, as tested | 64 of 78 (82%) | 46 of 522 (9%) | 37 (31 per 100 frames) |
-| Six newer films: fifth version, all heads | 32 of 78 (41%) | 14 of 522 (3%) | 7 (6 per 100 frames) |
-| Six newer films: fifth version, without heads that are too close | 31 of 48 (65%) | 14 of 493 (3%) | 7 (6 per 100 frames) |
-| All 494 frames: fifth version, without heads that are too close | 345 of 521 (66%) | 44 of 1181 (4%) | 36 (7 per 100 frames) |
+| Six newer films: fourth version, as tested, all heads | 64 of 78 (82%) | 46 of 522 (9%) | 37 (31 per 100 frames) |
+| Six newer films: fifth version, three looks | 34 of 48 (71%) | 14 of 493 (3%) | 8 (7 per 100 frames) |
+| Six newer films: fifth version, single frame | 34 of 48 (71%) | 16 of 493 (3%) | 8 (7 per 100 frames) |
+| All 494 frames: fifth version, three looks | 361 of 521 (69%) | 23 of 1181 (2%) | 39 (8 per 100 frames) |
+| All 494 frames: fifth version, single frame | 364 of 521 (70%) | 36 of 1181 (3%) | 37 (7 per 100 frames) |
 
-* **The price is fewer heads found.** A higher limit misses more, and people in close-ups are no longer judged at all. That fits a fixed camera high above a site, not a film with interviews.
-* The rule for choosing the second step had to be changed after the first numbers were seen. How and why is in [docs/design.md](docs/design.md). Only new films can show whether this version is better. Every table is in [docs/results.md](docs/results.md).
-* **Three more ideas were tried and none was taken:** training with darker, blurred, grey and turned cut-outs (40 wrong calls on helmet wearers instead of 47), a larger picture network (31, but worse in the worst place) and the average with the old second step (47). The version is fixed now. The plan of its test, on at least 12 films from 12 new places, is written down in [docs/design.md](docs/design.md); no film for it has been fetched yet.
+Heads that are too close are left out of the rows of the fifth version.
+
+* **Three looks are not new for the program.** It has judged every person once per second from the third version on. The tests before counted one single frame, which is harder. The next test will show both.
+* **These numbers flatter.** The version was chosen four times on the same films, and one rule was changed after its numbers were seen. The fourth version had 5% wrong calls in development and 9% in its test.
+* **More films of the same kind do not help.** Trained on fewer places, the second step was not worse. What seems to count is variety, not the number of heads.
+* The version is fixed. Its test, on at least 12 films from 12 new places, is planned in [docs/design.md](docs/design.md); no film for it has been fetched yet. Every table is in [docs/results.md](docs/results.md).
 <!-- /auto -->
 
 ## Third version: a second look at every head

@@ -43,6 +43,14 @@ def test_above_and_of():
     assert len(empty.above({0: .1}).boxes) == 0
 
 
+def test_both_networks_share_one_prepared_picture():
+    from sitecam.detector import net_input
+    a, b = np.full((1080, 1920, 3), 100, np.uint8), np.full((1080, 1920, 3), 200, np.uint8)
+    first = net_input(a, (736, 1280))
+    assert net_input(a, (736, 1280)) is first and net_input(b, (736, 1280))[0][0, 0, 300, 600] == pytest.approx(200 / 255)
+    assert net_input(a, (736, 1280))[0][0, 0, 300, 600] == pytest.approx(100 / 255) and net_input(a, (320, 320))[0].shape == (1, 3, 320, 320)
+
+
 def test_unknown_runtime():
     with pytest.raises(ValueError):
         Detector("x.onnx", "abacus")

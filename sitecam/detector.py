@@ -83,10 +83,16 @@ def load_network(model_path, runtime: str, threads: int = 0, exact: bool = False
     raise ValueError(f"unknown runtime {runtime}")
 
 
+_last: dict = {}         # the picture prepared last; both networks of the finder look at the same one
+
+
 def net_input(bgr: np.ndarray, size: tuple[int, int]) -> tuple[np.ndarray, float, float, float]:
-    """Picture -> (1, 3, height, width) numbers from 0 to 1, red first, with scale and padding."""
-    img, s, left, top = letterbox(bgr, size)
-    return np.ascontiguousarray(img[None, :, :, ::-1].transpose(0, 3, 1, 2), np.float32) / 255, s, left, top
+    """Picture -> (1, 3, height, width) numbers from 0 to 1, red first, with scale and padding. The result of the last call is used again when the very same array
+    comes a second time, so a picture must not be changed in place between the two networks."""
+    if _last.get("picture") is not bgr or _last["size"] != size:
+        img, s, left, top = letterbox(bgr, size)
+        _last.update(picture=bgr, size=size, input=(np.ascontiguousarray(img[None, :, :, ::-1].transpose(0, 3, 1, 2), np.float32) / 255, s, left, top))
+    return _last["input"]
 
 
 class Detector:
