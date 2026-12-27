@@ -82,5 +82,16 @@
    "called_by_the_second_step": 0,
    "cases_in_A_if_counted": 427
   }
+ },
+ "fourth_version_calls_that_fit_nobody": {
+  "what": "development: one film left out at a time, looked at before the repairs were tried",
+  "all": 42,
+  "malta": 20,
+  "things": 14,
+  "second_boxes": 3,
+  "real_people": 25,
+  "of_these_boxed_differently_by_the_labels": 16,
+  "of_these_without_a_label": 9,
+  "real_people_in_malta": 17
  }
 }

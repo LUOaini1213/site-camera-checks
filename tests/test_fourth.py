@@ -15,6 +15,7 @@ from sitecam.paths import RESULTS
 from tools import bench_program, check_sheet, develop_fourth
 from tools import eval_fourth as e
 from tools import export_pose as x
+from tools import repair_fourth as fix
 from tools import train_headcheck_4 as t
 from tools.check_sheet import people_of_round_4
 
@@ -122,6 +123,13 @@ def test_range_of_a_lead_uses_the_same_draw_for_both():
     assert e.draws(r, [f], False, False) is None
 
 
+def test_a_draw_without_any_bare_head_counts_as_no_lead():
+    (ra, fa), rb = film_of("a", 10), [row("b", 40 * i) for i in range(10)]
+    fb, none = [([call(False, False, i)], 0) for i in range(10)], [([dict(c, flagged=False) for c in f], n) for f, n in fa]
+    assert e.draws(ra + rb, [fa + fb, none + fb], True, False) == [0, 1]                        # a quarter of the draws holds film b twice
+    assert e.draws(ra + rb, [fa + fb], True, False) == [1, 1]                                   # a share cannot be given for such a draw
+
+
 def test_frames_close_together_are_drawn_together():
     r, f = film_of("a", 5, apart=2)                                    # all ten within 20 seconds
     assert e.draws(r, [f], True, False) == [.5, .5]
@@ -146,7 +154,7 @@ def world(found, before, called=0, nobody=0, bare=100, worn=100, films=5):
         order = [(37 * k) % bare for k in b]
         new.append(([call(True, k < found, 1000 + i) for k in order] + [call(False, k < called, 5000 + i) for k in w], int(i < nobody)))
         old.append(([call(True, k < before, 1000 + i) for k in order] + [call(False, False, 5000 + i) for k in w], 0))
-    return rows, {"version_4": new, "version_3": old}
+    return rows, {"version_4": new, "version_4_plain_reading": new, "version_3": old}
 
 
 def test_marks_at_their_borders():
@@ -164,10 +172,19 @@ def test_a_lead_from_one_film_alone_is_no_lead():
     assert m["lead_range95_drawing_stretches_only"][0] > 0                                      # the milder way of drawing is only shown
 
 
+def test_the_plain_reading_is_shown_beside_the_marks():
+    rows, calls = world(62, 50)
+    calls["version_4_plain_reading"] = world(58, 50)[1]["version_4"]
+    m = e.marks(rows, calls, True)
+    assert m["1_finds_60_percent"] and m["3_ten_points_more_than_version_3"] and m["found"] == .62 and m["lead"] == pytest.approx(.12)
+    p = m["plain_reading"]
+    assert not p["1_finds_60_percent"] and not p["3_ten_points_more_than_version_3"] and p["found"] == .58 and p["lead"] == pytest.approx(.08)
+
+
 def test_the_share_per_person_is_held_against_the_marks_when_one_person_dominates():
     rows, calls = world(60, 40, films=1)
     first = {(i, k) for i, (f, _) in enumerate(calls["version_4"]) for k, c in enumerate(f) if c["missing"] and c["flagged"]}
-    for frames in calls.values():                                      # the 60 heads that version 4 finds all belong to one person
+    for frames in (calls["version_4"], calls["version_3"]):            # the 60 heads that version 4 finds all belong to one person
         for i, k in first:
             frames[i][0][k]["who"] = 1
     m = e.marks(rows, calls, True)
@@ -234,8 +251,37 @@ def test_every_entry_uses_its_own_finder_limits_and_second_step():
     assert x["version_3"] == ([100], [UNKNOWN])                                                 # no head over 0.5
     assert x["version_3_lower_limits"] == ([100, 400], [OK, OK])
     assert x["new_finder_old_step"] == ([100, 800], [OK, OK]) and x["version_4"] == ([100, 800], [MISSING, MISSING])
+    assert x["version_4_plain_reading"] == x["version_4"]                                       # both heads come from the detector or a sure face
     assert x["never_alert"][1] == [UNKNOWN] * 2 and x["always_alert"] == ([100, 800], [MISSING] * 2)
     assert "version_4" not in fake_methods(new=False)(np.zeros((1080, 1920, 3), np.uint8))
+
+
+def test_the_plain_reading_places_no_head_from_the_shoulders_or_from_weak_people():
+    points = np.zeros((3, 17, 3))
+    points[0, 5], points[0, 6] = (120, 220, .9), (180, 220, .9)                                 # from behind
+    points[1, :7] = 850, 120, .9                                                                # a sure face
+    points[2, :5] = 1150, 120, .9                                                               # a face, but a weak person
+    pose = Pose(Detections(np.array([[100, 100, 200, 500], [800, 100, 900, 500], [1100, 100, 1200, 500]], float), np.array([.8, .7, .2]), np.array([PERSON] * 3)), points)
+    people = np.array(pose.people.boxes)
+    nothing = Detections(np.zeros((0, 4)), np.zeros(0), np.zeros(0, int))
+    assert [h.box is not None for h in e.heads(people, nothing, pose)] == [True, True, True]
+    assert [h.box is not None for h in e.heads(people, nothing, e.plain_reading(pose))] == [False, True, False]
+    assert (e.plain_reading(pose).points[1] == points[1]).all() and points[0, 5, 2] == .9       # shoulders still give the size of a sure face; nothing is changed in place
+    m = fake_methods()
+    m.detect, m.pose = lambda img, conf=.1: nothing, lambda img: pose
+    out = m(np.full((1080, 1920, 3), 255, np.uint8))
+    assert [s["helmet"] for s in out["version_4"][1]] == [MISSING, MISSING] and [s["helmet"] for s in out["version_4_plain_reading"][1]] == [UNKNOWN, MISSING]
+
+
+# ---- calls that fit nobody
+def test_calls_that_fit_nobody_with_and_without_exceptions():
+    lab = label(person(1, 0, "no_helmet", 1, tall=79), person(3, 100, "no_helmet", 2))
+    lab["boxes"].append({"id": 9, "cls": "ignore", "box": [280, 0, 360, 200], "person": None})
+    boxes = np.array([[0, 0, 40, 81], [100, 0, 140, 200], [102, 0, 142, 200], [300, 0, 340, 200], [500, 0, 540, 200], [700, 0, 740, 200]], float)
+    people, said = Detections(boxes, np.array([.9, .9, .8, .7, .6, .5]), np.full(6, PERSON)), [{"helmet": MISSING}] * 5 + [{"helmet": OK}]
+    assert e.person_calls(lab, people, said, "helmet")[1] == 2                                  # the second box on person 2, and the one at 500
+    assert e.where_nobody_is(lab, people, said) == [[102, 0, 142, 200], [500, 0, 540, 200]]
+    assert e.person_calls(e.without_exceptions(lab), people, said, "helmet")[1] == 4 and len(lab["boxes"]) == 5
 
 
 # ---- the author's check and the lock
@@ -346,6 +392,8 @@ def test_it_scores_once_and_never_again(folder, monkeypatch, capsys):
     assert r["entries"]["version_4"]["calls_that_fit_nobody"] == 20 and r["enough_cases"] and r["frames"] == 20 and not r["additional_frames_were_needed"]
     m = r["marks"]
     assert (m["1_finds_60_percent"], m["2_at_most_5_percent_of_wearers"], m["3_ten_points_more_than_version_3"], m["4_at_most_10_calls_per_100_frames_that_fit_nobody"]) == (False, True, True, False)
+    assert r["calls_that_fit_nobody"]["places"] == {row["name"]: [[800, 100, 900, 500]] for row in e.manifest(4)}
+    assert m["calls_per_100_frames_that_fit_nobody"] == m["calls_per_100_frames_without_exceptions"] == 100 and m["plain_reading"]["found"] == .5
     assert m["found"] == .5 and set(r["entries"]) == set(e.ENTRIES) and set(r["per_film"]["version_4"]) == {"a", "b"} and r["photos_of_cloth_head_coverings"]["photos"] == 0
     with pytest.raises(SystemExit, match="scored once"):
         score(monkeypatch)
@@ -466,6 +514,46 @@ def test_groups_are_added_up_and_misses_explained():
     assert t.why_missed(frames, found, states, table) == {"malta": {"person_not_found": 1, "head_not_judged": 1, "judged_a_hard_hat": 1}}
 
 
+# ---- the repairs that were tried
+def test_people_seen_by_the_pose_network_alone_need_a_higher_score():
+    det = Detections(np.array([[100, 100, 200, 500], [330, 100, 370, 150]], float), np.array([.1, .2]), np.array([PERSON, HELMET]))
+    boxes = np.array([[100, 100, 200, 500], [300, 100, 400, 500], [600, 100, 700, 500], [800, 100, 900, 500]], float)
+    pose = Pose(Detections(boxes, np.array([.4, .4, .5, .49]), np.full(4, PERSON)), np.zeros((4, 17, 3)))
+    assert fix.confirmed(det, pose).people.scores.tolist() == [.4, .4, .5, pytest.approx(.349)]              # a weak person, a weak head, enough, too little
+
+
+def test_one_box_per_person_keeps_the_best():
+    boxes = np.array([[100, 100, 200, 500], [100, 200, 200, 600], [300, 100, 400, 500]], float)              # the first two overlap by 60%
+    pose = Pose(Detections(boxes, np.array([.4, .8, .5]), np.full(3, PERSON)), np.arange(3 * 51, dtype=float).reshape(3, 17, 3))
+    out = fix.one_per_person(pose)
+    assert out.people.scores.tolist() == [.8, .5] and out.points[0, 0, 0] == 51
+
+
+def test_the_third_answer_is_learned_without_the_left_out_film(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(fix, "fit", lambda x, y, films: seen.update(x=x[:, 0].tolist(), y=y.tolist(), films=films.tolist()))
+    films, no = {"name": np.array(["09", "malta1"]), "x": np.array([[1.], [2.]])}, {"name": np.array(["malta2", "35a"]), "x": np.array([[3.], [4.]])}
+    fix.third_answer(films, [(np.array([[5.]]), np.array([True]))], no, "malta")
+    assert seen == {"x": [1, 4, 5], "y": [True, False, True], "films": [True, True, False]}
+
+
+def test_not_a_head_is_no_judgement():
+    judge = lambda scores: type("J", (), {"predict_proba": lambda self, x: np.stack([1 - np.array(scores), np.array(scores)], 1)})()
+    rows = np.zeros((3, 768))
+    assert fix.states(rows, judge([.36, .35, .9]), None, .36) == [MISSING, OK, MISSING]
+    assert fix.states(rows, judge([.36, .35, .9]), judge([.5, .9, .49]), .36) == [MISSING, OK, UNKNOWN]
+
+
+def test_rule_for_adopting_a_repair():
+    def world4(nobody, called=5, found=80, malta=80):
+        t = lambda f, n: {"frames": 100, "heads_without": 100, "found": f, "helmet_wearers": 60, "wearers_judged": 50, "wearers_called": called, "calls_that_fit_nobody": n}
+        return {"malta": t(malta, nobody), "35": t(found, 0) | {"wearers_called": 0}}
+    before, ok = world4(26), lambda **k: fix.adopted(world4(**k), before)["meets_the_rule"]
+    assert ok(nobody=19) and not ok(nobody=20)                         # 26 less a quarter is 19.5
+    assert not fix.adopted(world4(21), world4(40))["meets_the_rule"] and fix.adopted(world4(20), world4(40))["meets_the_rule"]       # 10 per 100 frames
+    assert not ok(nobody=10, called=6) and ok(nobody=10, malta=77) and not ok(nobody=10, malta=76) and not ok(nobody=10, found=74, malta=79)
+
+
 # ---- development check, export, speed
 def test_without_shoulders_only_people_seen_from_behind_change():
     p = np.full((2, 17, 3), .9)
@@ -512,3 +600,14 @@ def test_stored_development_results_fit_together():
     for g, name in (("malta", "Malta"), ("35", "film 35")):
         a, b = r["old_second_step"]["counts"][g], f["number_format_of_the_program"][name]["new_finder_old_step"]
         assert (a["right"], a["wearers_called"], a["wrong"] - a["wearers_called"]) == (b["found"], b["wearers_called"], b["calls_that_fit_nobody"])
+
+
+def test_stored_trial_of_the_repairs_fits_the_stored_training():
+    r, dev = (json.loads((RESULTS / n).read_text(encoding="utf-8")) for n in ("repairs_dev_4.json", "headcheck_dev_4.json"))
+    for g, a in r["tables"]["as_it_is"].items():
+        b = dev["new_second_step"][g]
+        assert (a["found"], a["wearers_called"], a["calls_that_fit_nobody"]) == (b["right"], b["wearers_called"], b["wrong"] - b["wearers_called"])
+        assert a["wearers_judged"] == dev["helmet_wearers_with_a_judged_head"][g]
+    for n, t4 in r["tables"].items():
+        assert {k: v for k, v in fix.adopted(t4, r["tables"]["as_it_is"]).items()} == r["rule"][n]
+    assert "not a test" in r["what"] and r["adopted"] == "as_it_is" and not any(x["meets_the_rule"] for x in r["rule"].values())

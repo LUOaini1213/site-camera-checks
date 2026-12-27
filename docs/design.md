@@ -588,3 +588,32 @@ So in Malta 17 of the 20 calls are about real people, nearly all without a hard 
 
 If more than one repair meets this, they are tried together once; the combination is adopted if it meets all points with fewer calls. If none does, the program stays as it is.
 Version 4 without the repair stays in the new test as one more entry for comparison.
+
+**Result, written at 23:34 on 27 December 2026, the new test still unscored.** Calls that fit nobody on each left-out film (numbers from `results/repairs_dev_4.json`):
+
+| Repair | 09 | 11 | 12 | 16 | 19 | 20 | 35 | Malta | All | Per 100 frames | Heads found, all (Malta) | Wearers called |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| as it is | 9 | 4 | 1 | 0 | 1 | 1 | 6 | 20 | 42 | 11.2 | 360 of 479 (301 of 413) | 31 of 622 |
+| "not a head" | 5 | 4 | 1 | 0 | 1 | 0 | 4 | 18 | 33 | 8.8 | 358 (300) | 29 of 611 |
+| seen by the pose network alone | 7 | 4 | 1 | 0 | 1 | 0 | 5 | 20 | 38 | 10.2 | 359 (300) | 31 of 622 |
+| one box per person | 9 | 3 | 0 | 0 | 0 | 1 | 6 | 18 | 37 | 9.9 | 356 (298) | 31 of 620 |
+
+**No repair is adopted; the program stays as it is.** The best one, "not a head", takes away 9 of 42 calls (21%), where the rule asked for a quarter (11). It
+costs only two heads, so it is a near miss. The quarter was this text's own reading of "clearly nearer to 10", fixed before the numbers were
+known, and it is not loosened now. In Malta, where the problem is largest, the best repair leaves 18 calls (24 per 100 frames), because 17 of the 20 are
+real people. So the repairs were not tried together, and there is no further entry for the test. Mark 4 may well be missed on films with many
+people close together or half hidden. That would say as much about how boxes are compared with labels as about false alarms, and the report must
+say which it was: the scoring program stores the place of every such call of the main entry.
+
+### Open readings settled, always the stricter one (27 December 2026)
+
+Written at 23:34 on 27 December 2026, before the new test is scored.
+
+- **Mark 4: second boxes count.** A second called box on a person who already has one counts as a call that fits nobody, as the program did before.
+- **Mark 4 without exceptions.** Next to the number for the mark, the number is given that would come out if people under 80 px were not boxed at all and no
+  area were marked "ignore".
+- **Mark 3: an empty draw counts as no lead.** When the material is drawn again and a draw contains no head without a hard hat, it counts as a lead of 0.
+  Before, such draws were left out.
+- **Marks 1 and 3 by the plan word by word.** The plan speaks only of face points. So both marks are also computed without heads placed from the shoulders
+  and without body points of people whom the pose network scores 0.10 to 0.35. The main entry stays as it is. If a mark is met only by the main entry and not by this
+  reading, the table says so in words.

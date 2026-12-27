@@ -65,6 +65,7 @@ python -m tools.export_pose            # YOLO11n-pose as one ONNX file; stops if
 python -m tools.develop_fourth         # the new finder on the used films, with 32-bit numbers and as the program runs
 python -m tools.head_features films_4
 python -m tools.train_headcheck_4      # the second step again, its limit, the development table
+python -m tools.repair_fourth          # three repairs against calls that fit nobody; none was adopted
 
 python -m tools.draw_frames_4 draw     # frames of the new test
 python -m tools.check_sheet 4          # sheets for the author's check of the labels

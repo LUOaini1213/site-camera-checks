@@ -469,7 +469,38 @@ def fourth() -> str:
         table(FINDER_HEAD, [*finder_rows(f["number_format_of_the_program"]), row]), "",
         f"* The new finder is what helps. The second step that was trained again finds {compare} heads in Malta than the old one ({m['right']} against {old['found']}); its limit, {r['limit']:.2f}, follows from the rule "
         f"that at most {pct(r['most_wrong_allowed'])} of the helmet wearers of all used films may be wrongly called.",
-        "* The main entry of the new test was fixed before: new finder and new second step, whatever the others reach."])
+        "* The main entry of the new test was fixed before: new finder and new second step, whatever the others reach.", *repair_line()])
+
+
+def repair_line() -> list[str]:
+    """What was tried against calls that fit nobody, in one line."""
+    r = load("repairs_dev_4.json")
+    if not r:
+        return []
+    a, m, c = r["all_groups"]["as_it_is"], r["tables"]["as_it_is"]["malta"], by_eye()["fourth_version_calls_that_fit_nobody"]
+    if c["all"] != a["calls_that_fit_nobody"] or c["malta"] != m["calls_that_fit_nobody"]:
+        return []
+    return [f"* **Calls that fit no labelled person may miss their mark.** With one film left out at a time there are {a['calls_that_fit_nobody']} on {a['frames']} used frames, {m['calls_that_fit_nobody']} of them on "
+            f"{m['frames']} frames from Malta. Looked at one by one, {c['real_people']} of the {c['all']} are real people whom the labels box differently or leave out, {c['things']} are things and {c['second_boxes']} second boxes. "
+            + (f"Three repairs were tried, and none met the rule set before ([docs/results.md](docs/results.md))." if r["adopted"] == "as_it_is" else f"One repair was adopted: {REPAIR[r['adopted']]}.")]
+
+
+REPAIR = {"as_it_is": "As it is", "not_a_head": "\"Not a head\" as a third answer", "seen_by_the_pose_network_alone": "Higher score for people only the pose network sees",
+          "one_box_per_person": "One box per person", "together": "Several together"}
+
+
+def repairs() -> list[str]:
+    r = load("repairs_dev_4.json")
+    if not r:
+        return []
+    groups, name = list(r["tables"]["as_it_is"]), lambda g: {"malta": "Malta", "35": "35"}.get(g, g)
+    cell = lambda t: f"{t['calls_that_fit_nobody']}"
+    rows = [[REPAIR[n], *(cell(t[g]) for g in groups), r["all_groups"][n]["calls_that_fit_nobody"], f"{r['rule'][n]['calls_per_100_frames']:.1f}", f"{r['all_groups'][n]['found']} ({t['malta']['found']})",
+             f"{r['all_groups'][n]['wearers_called']} of {r['all_groups'][n]['wearers_judged']}", "" if n == "as_it_is" else "yes" if r["rule"][n]["meets_the_rule"] else "no"] for n, t in r["tables"].items()]
+    return ["", "**Repairs against calls that fit nobody,** each film judged by classifiers that have not seen it. The numbers under the films are such calls.", "",
+            table(["Repair", *(f"{name(g)} ({r['tables']['as_it_is'][g]['frames']} frames)" for g in groups), "All", "Per 100 frames", "Heads found (Malta)", "Helmet wearers wrongly called", "Meets the rule"], rows), "",
+            f"The rule was written down before the repairs were computed: at most 10 per 100 frames and at least a quarter fewer, at most 5% of the helmet wearers called, at most 3 points of the heads lost. "
+            + ("None meets it, so the program stays as it is." if r["adopted"] == "as_it_is" else f"Adopted: {REPAIR[r['adopted']]}.")]
 
 
 def fourth_marks() -> str:
@@ -480,15 +511,24 @@ def fourth_marks() -> str:
     m, e, met = r["marks"], r["entries"]["version_4"], lambda v: "no verdict" if v is None else "met" if v else "**missed**"
     enough, say = r["enough_cases"], {"all_heads": "", "every_person_once": ", every person counted once"}
     span = lambda k: f", 95% range {100 * m[k][0]:.0f} to {100 * m[k][1]:.0f}"
+    plain = m.get("plain_reading") or {}
+
+    def reading(mark: str, value: str) -> str:
+        """The same mark if heads were placed exactly as the plan says; in words when only the milder reading meets it."""
+        if not plain:
+            return ""
+        only = m[mark] and not plain[mark]
+        return (f". **Met only because heads are also placed from the shoulders and from people with a weak score; by the plan word by word it is {value}, missed**" if only else
+                f" (heads placed by the plan word by word: {value})")
     found, called = (f"{e[a]} of {e[b]}" + (f"; {pct(m[c])}{say[m[d]]}{span(c + '_range95')}%" if enough else "") for a, b, c, d in
                      (("found", "heads_without", "found", "found_counts"), ("wearers_called", "helmet_wearers", "wearers_called", "wearers_count")))
     speed = v and v["minutes"] >= 10
     return table(["Mark, set in advance", "Result", ""], [
-        ["at least 60% of the heads without a hard hat found", found, met(m["1_finds_60_percent"])],
+        ["at least 60% of the heads without a hard hat found", found + reading("1_finds_60_percent", pct(plain.get("found"))), met(m["1_finds_60_percent"])],
         ["at most 5% of the helmet wearers wrongly called", called, met(m["2_at_most_5_percent_of_wearers"])],
         ["at least 10 points more found than the third version, 95% range above zero",
-         f"{100 * m['lead']:.0f} points{span('lead_range95')}" if enough else f"{e['found']} against {r['entries']['version_3']['found']}", met(m["3_ten_points_more_than_version_3"])],
-        ["at most 10 calls per 100 frames that fit no labelled person", f"{m['calls_per_100_frames_that_fit_nobody']:.1f}", met(m["4_at_most_10_calls_per_100_frames_that_fit_nobody"])],
+         f"{100 * m['lead']:.0f} points{span('lead_range95')}" + reading("3_ten_points_more_than_version_3", f"{100 * plain.get('lead', 0):.0f} points") if enough else f"{e['found']} against {r['entries']['version_3']['found']}", met(m["3_ten_points_more_than_version_3"])],
+        ["at most 10 calls per 100 frames that fit no labelled person", f"{m['calls_per_100_frames_that_fit_nobody']:.1f}; {m['calls_per_100_frames_without_exceptions']:.1f} if small people and areas marked \"ignore\" were no exceptions", met(m["4_at_most_10_calls_per_100_frames_that_fit_nobody"])],
         ["at least 5 pictures per second for the whole program over 10 minutes", program_speed(), met(v["pictures_per_second"] >= 5 if speed else None)]])
 
 
@@ -523,7 +563,7 @@ def fourth_development() -> str:
         f"* Of the {new['malta']['missed']} misses in Malta {w['person_not_found']} are people the finder did not see, {w['head_not_judged']} are heads it did not place, and {w['judged_a_hard_hat']} were judged to be hard hats.",
         f"* Trained on {t['films']['hard_hat']} heads with and {t['films']['no_hard_hat']} without a hard hat from the films, {t['Construction-PPE']['hard_hat']} and {t['Construction-PPE']['no_hard_hat']} from Construction-PPE, and "
         f"{t['Open Images']['hard_hat']} and {t['Open Images']['no_hard_hat']} from Open Images.",
-        f"* On the 200 public validation pictures it finds {v['without_found']} of {v['without']} heads without a helmet and wrongly calls {v['hard_hats_called']} of {v['hard_hats']} helmets."])
+        f"* On the 200 public validation pictures it finds {v['without_found']} of {v['without']} heads without a helmet and wrongly calls {v['hard_hats_called']} of {v['hard_hats']} helmets.", *repairs()])
 
 
 def photos() -> str:

@@ -52,7 +52,7 @@ def main() -> None:
         out[name] = {}
         for title, test in SETS.items():
             frames = LabelStore(LABELS / "ai_draft", manifest(test)).usable()
-            rows, calls = run(frames, m)
+            rows, calls, _ = run(frames, m)
             out[name][title] = tables(rows, calls) | {"heads": where_the_heads_come_from(frames, m)}
             for e, t in out[name][title].items():
                 print(name, title, e, t, flush=True)

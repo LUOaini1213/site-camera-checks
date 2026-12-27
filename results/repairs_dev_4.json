@@ -1,0 +1,536 @@
+{
+ "what": "development, not a test: one film group left out at a time; the calls had been looked at before the repairs were chosen",
+ "examples_of_not_a_head": 81,
+ "limit_of_the_second_step": 0.36,
+ "tables": {
+  "as_it_is": {
+   "09": {
+    "frames": 31,
+    "heads_without": 22,
+    "found": 21,
+    "helmet_wearers": 63,
+    "wearers_called": 6,
+    "calls_that_fit_nobody": 9,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 1
+    },
+    "wearers_judged": 59
+   },
+   "11": {
+    "frames": 33,
+    "heads_without": 8,
+    "found": 6,
+    "helmet_wearers": 73,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 4,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 2
+    },
+    "wearers_judged": 61
+   },
+   "12": {
+    "frames": 35,
+    "heads_without": 2,
+    "found": 2,
+    "helmet_wearers": 46,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 1,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 0
+    },
+    "wearers_judged": 42
+   },
+   "16": {
+    "frames": 29,
+    "heads_without": 8,
+    "found": 6,
+    "helmet_wearers": 53,
+    "wearers_called": 5,
+    "calls_that_fit_nobody": 0,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 2
+    },
+    "wearers_judged": 49
+   },
+   "19": {
+    "frames": 32,
+    "heads_without": 1,
+    "found": 1,
+    "helmet_wearers": 74,
+    "wearers_called": 5,
+    "calls_that_fit_nobody": 1,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 0
+    },
+    "wearers_judged": 62
+   },
+   "20": {
+    "frames": 40,
+    "heads_without": 0,
+    "found": 0,
+    "helmet_wearers": 124,
+    "wearers_called": 6,
+    "calls_that_fit_nobody": 1,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 0
+    },
+    "wearers_judged": 117
+   },
+   "35": {
+    "frames": 100,
+    "heads_without": 25,
+    "found": 23,
+    "helmet_wearers": 211,
+    "wearers_called": 4,
+    "calls_that_fit_nobody": 6,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 2
+    },
+    "wearers_judged": 193
+   },
+   "malta": {
+    "frames": 74,
+    "heads_without": 413,
+    "found": 301,
+    "helmet_wearers": 50,
+    "wearers_called": 3,
+    "calls_that_fit_nobody": 20,
+    "missed_because": {
+     "person_not_found": 52,
+     "head_not_judged": 5,
+     "judged_a_hard_hat": 55
+    },
+    "wearers_judged": 39
+   }
+  },
+  "not_a_head": {
+   "09": {
+    "frames": 31,
+    "heads_without": 22,
+    "found": 21,
+    "helmet_wearers": 63,
+    "wearers_called": 6,
+    "calls_that_fit_nobody": 5,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 1
+    },
+    "wearers_judged": 56
+   },
+   "11": {
+    "frames": 33,
+    "heads_without": 8,
+    "found": 6,
+    "helmet_wearers": 73,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 4,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 2
+    },
+    "wearers_judged": 59
+   },
+   "12": {
+    "frames": 35,
+    "heads_without": 2,
+    "found": 2,
+    "helmet_wearers": 46,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 1,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 0
+    },
+    "wearers_judged": 42
+   },
+   "16": {
+    "frames": 29,
+    "heads_without": 8,
+    "found": 6,
+    "helmet_wearers": 53,
+    "wearers_called": 5,
+    "calls_that_fit_nobody": 0,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 2
+    },
+    "wearers_judged": 49
+   },
+   "19": {
+    "frames": 32,
+    "heads_without": 1,
+    "found": 1,
+    "helmet_wearers": 74,
+    "wearers_called": 5,
+    "calls_that_fit_nobody": 1,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 0
+    },
+    "wearers_judged": 62
+   },
+   "20": {
+    "frames": 40,
+    "heads_without": 0,
+    "found": 0,
+    "helmet_wearers": 124,
+    "wearers_called": 6,
+    "calls_that_fit_nobody": 0,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 0
+    },
+    "wearers_judged": 116
+   },
+   "35": {
+    "frames": 100,
+    "heads_without": 25,
+    "found": 22,
+    "helmet_wearers": 211,
+    "wearers_called": 2,
+    "calls_that_fit_nobody": 4,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 1,
+     "judged_a_hard_hat": 2
+    },
+    "wearers_judged": 188
+   },
+   "malta": {
+    "frames": 74,
+    "heads_without": 413,
+    "found": 300,
+    "helmet_wearers": 50,
+    "wearers_called": 3,
+    "calls_that_fit_nobody": 18,
+    "missed_because": {
+     "person_not_found": 52,
+     "head_not_judged": 7,
+     "judged_a_hard_hat": 54
+    },
+    "wearers_judged": 39
+   }
+  },
+  "seen_by_the_pose_network_alone": {
+   "09": {
+    "frames": 31,
+    "heads_without": 22,
+    "found": 21,
+    "helmet_wearers": 63,
+    "wearers_called": 6,
+    "calls_that_fit_nobody": 7,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 1
+    },
+    "wearers_judged": 59
+   },
+   "11": {
+    "frames": 33,
+    "heads_without": 8,
+    "found": 6,
+    "helmet_wearers": 73,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 4,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 2
+    },
+    "wearers_judged": 61
+   },
+   "12": {
+    "frames": 35,
+    "heads_without": 2,
+    "found": 2,
+    "helmet_wearers": 46,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 1,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 0
+    },
+    "wearers_judged": 42
+   },
+   "16": {
+    "frames": 29,
+    "heads_without": 8,
+    "found": 6,
+    "helmet_wearers": 53,
+    "wearers_called": 5,
+    "calls_that_fit_nobody": 0,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 2
+    },
+    "wearers_judged": 49
+   },
+   "19": {
+    "frames": 32,
+    "heads_without": 1,
+    "found": 1,
+    "helmet_wearers": 74,
+    "wearers_called": 5,
+    "calls_that_fit_nobody": 1,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 0
+    },
+    "wearers_judged": 62
+   },
+   "20": {
+    "frames": 40,
+    "heads_without": 0,
+    "found": 0,
+    "helmet_wearers": 124,
+    "wearers_called": 6,
+    "calls_that_fit_nobody": 0,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 0
+    },
+    "wearers_judged": 117
+   },
+   "35": {
+    "frames": 100,
+    "heads_without": 25,
+    "found": 23,
+    "helmet_wearers": 211,
+    "wearers_called": 4,
+    "calls_that_fit_nobody": 5,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 2
+    },
+    "wearers_judged": 193
+   },
+   "malta": {
+    "frames": 74,
+    "heads_without": 413,
+    "found": 300,
+    "helmet_wearers": 50,
+    "wearers_called": 3,
+    "calls_that_fit_nobody": 20,
+    "missed_because": {
+     "person_not_found": 53,
+     "head_not_judged": 5,
+     "judged_a_hard_hat": 55
+    },
+    "wearers_judged": 39
+   }
+  },
+  "one_box_per_person": {
+   "09": {
+    "frames": 31,
+    "heads_without": 22,
+    "found": 20,
+    "helmet_wearers": 63,
+    "wearers_called": 6,
+    "calls_that_fit_nobody": 9,
+    "missed_because": {
+     "person_not_found": 1,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 1
+    },
+    "wearers_judged": 59
+   },
+   "11": {
+    "frames": 33,
+    "heads_without": 8,
+    "found": 6,
+    "helmet_wearers": 73,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 3,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 2
+    },
+    "wearers_judged": 61
+   },
+   "12": {
+    "frames": 35,
+    "heads_without": 2,
+    "found": 2,
+    "helmet_wearers": 46,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 0,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 0
+    },
+    "wearers_judged": 42
+   },
+   "16": {
+    "frames": 29,
+    "heads_without": 8,
+    "found": 6,
+    "helmet_wearers": 53,
+    "wearers_called": 5,
+    "calls_that_fit_nobody": 0,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 2
+    },
+    "wearers_judged": 49
+   },
+   "19": {
+    "frames": 32,
+    "heads_without": 1,
+    "found": 1,
+    "helmet_wearers": 74,
+    "wearers_called": 5,
+    "calls_that_fit_nobody": 0,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 0
+    },
+    "wearers_judged": 62
+   },
+   "20": {
+    "frames": 40,
+    "heads_without": 0,
+    "found": 0,
+    "helmet_wearers": 124,
+    "wearers_called": 6,
+    "calls_that_fit_nobody": 1,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 0
+    },
+    "wearers_judged": 116
+   },
+   "35": {
+    "frames": 100,
+    "heads_without": 25,
+    "found": 23,
+    "helmet_wearers": 211,
+    "wearers_called": 4,
+    "calls_that_fit_nobody": 6,
+    "missed_because": {
+     "person_not_found": 0,
+     "head_not_judged": 0,
+     "judged_a_hard_hat": 2
+    },
+    "wearers_judged": 192
+   },
+   "malta": {
+    "frames": 74,
+    "heads_without": 413,
+    "found": 298,
+    "helmet_wearers": 50,
+    "wearers_called": 3,
+    "calls_that_fit_nobody": 18,
+    "missed_because": {
+     "person_not_found": 56,
+     "head_not_judged": 5,
+     "judged_a_hard_hat": 54
+    },
+    "wearers_judged": 39
+   }
+  }
+ },
+ "all_groups": {
+  "as_it_is": {
+   "frames": 374,
+   "heads_without": 479,
+   "found": 360,
+   "helmet_wearers": 694,
+   "wearers_judged": 622,
+   "wearers_called": 31,
+   "calls_that_fit_nobody": 42
+  },
+  "not_a_head": {
+   "frames": 374,
+   "heads_without": 479,
+   "found": 358,
+   "helmet_wearers": 694,
+   "wearers_judged": 611,
+   "wearers_called": 29,
+   "calls_that_fit_nobody": 33
+  },
+  "seen_by_the_pose_network_alone": {
+   "frames": 374,
+   "heads_without": 479,
+   "found": 359,
+   "helmet_wearers": 694,
+   "wearers_judged": 622,
+   "wearers_called": 31,
+   "calls_that_fit_nobody": 38
+  },
+  "one_box_per_person": {
+   "frames": 374,
+   "heads_without": 479,
+   "found": 356,
+   "helmet_wearers": 694,
+   "wearers_judged": 620,
+   "wearers_called": 31,
+   "calls_that_fit_nobody": 37
+  }
+ },
+ "rule": {
+  "as_it_is": {
+   "calls_per_100_frames": 11.2299,
+   "calls_per_100_frames_malta": 27.027,
+   "wearers_called": 0.0498,
+   "points_lost": 0.0,
+   "points_lost_malta": 0.0,
+   "meets_the_rule": false
+  },
+  "not_a_head": {
+   "calls_per_100_frames": 8.8235,
+   "calls_per_100_frames_malta": 24.3243,
+   "wearers_called": 0.0475,
+   "points_lost": 0.4175,
+   "points_lost_malta": 0.2421,
+   "meets_the_rule": false
+  },
+  "seen_by_the_pose_network_alone": {
+   "calls_per_100_frames": 10.1604,
+   "calls_per_100_frames_malta": 27.027,
+   "wearers_called": 0.0498,
+   "points_lost": 0.2088,
+   "points_lost_malta": 0.2421,
+   "meets_the_rule": false
+  },
+  "one_box_per_person": {
+   "calls_per_100_frames": 9.893,
+   "calls_per_100_frames_malta": 24.3243,
+   "wearers_called": 0.05,
+   "points_lost": 0.8351,
+   "points_lost_malta": 0.7264,
+   "meets_the_rule": false
+  }
+ },
+ "adopted": "as_it_is"
+}

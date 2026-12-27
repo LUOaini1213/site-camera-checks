@@ -182,6 +182,17 @@ In Malta 79 of the 498 heads were placed from the points of the second network, 
 * Of the 112 misses in Malta 52 are people the finder did not see, 5 are heads it did not place, and 55 were judged to be hard hats.
 * Trained on 694 heads with and 479 without a hard hat from the films, 1154 and 442 from Construction-PPE, and 916 and 1145 from Open Images.
 * On the 200 public validation pictures it finds 132 of 140 heads without a helmet and wrongly calls 9 of 264 helmets.
+
+**Repairs against calls that fit nobody,** each film judged by classifiers that have not seen it. The numbers under the films are such calls.
+
+| Repair | 09 (31 frames) | 11 (33 frames) | 12 (35 frames) | 16 (29 frames) | 19 (32 frames) | 20 (40 frames) | 35 (100 frames) | Malta (74 frames) | All | Per 100 frames | Heads found (Malta) | Helmet wearers wrongly called | Meets the rule |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| As it is | 9 | 4 | 1 | 0 | 1 | 1 | 6 | 20 | 42 | 11.2 | 360 (301) | 31 of 622 |  |
+| "Not a head" as a third answer | 5 | 4 | 1 | 0 | 1 | 0 | 4 | 18 | 33 | 8.8 | 358 (300) | 29 of 611 | no |
+| Higher score for people only the pose network sees | 7 | 4 | 1 | 0 | 1 | 0 | 5 | 20 | 38 | 10.2 | 359 (300) | 31 of 622 | no |
+| One box per person | 9 | 3 | 0 | 0 | 0 | 1 | 6 | 18 | 37 | 9.9 | 356 (298) | 31 of 620 | no |
+
+The rule was written down before the repairs were computed: at most 10 per 100 frames and at least a quarter fewer, at most 5% of the helmet wearers called, at most 3 points of the heads lost. None meets it, so the program stays as it is.
 <!-- /auto -->
 
 ## Speed

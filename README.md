@@ -73,6 +73,7 @@ trained again with the heads of the Malta films and of film 35. These films are 
 
 * The new finder is what helps. The second step that was trained again finds fewer heads in Malta than the old one (301 against 312); its limit, 0.36, follows from the rule that at most 5% of the helmet wearers of all used films may be wrongly called.
 * The main entry of the new test was fixed before: new finder and new second step, whatever the others reach.
+* **Calls that fit no labelled person may miss their mark.** With one film left out at a time there are 42 on 374 used frames, 20 of them on 74 frames from Malta. Looked at one by one, 25 of the 42 are real people whom the labels box differently or leave out, 14 are things and 3 second boxes. Three repairs were tried, and none met the rule set before ([docs/results.md](docs/results.md)).
 <!-- /auto -->
 
 ## Third version: a second look at every head

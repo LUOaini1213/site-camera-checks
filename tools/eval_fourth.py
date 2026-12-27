@@ -19,10 +19,10 @@ from collections import defaultdict
 import numpy as np
 
 from sitecam.associate import MISSING, OK, UNKNOWN
-from sitecam.boxes import iou_matrix
-from sitecam.config import HELMET, IOU_SMALL, NO_HELMET, PERSON
+from sitecam.boxes import height, iou_matrix
+from sitecam.config import HELMET, IOU_SMALL, MIN_PERSON_PX, NO_HELMET, PERSON, POSE_PERSON, POSE_POINT
 from sitecam.detector import Detections, Detector
-from sitecam.finder import PoseNet, heads, sure_people
+from sitecam.finder import FACE, SHOULDERS, Pose, PoseNet, heads, split, sure_people
 from sitecam.headcheck import Features, HeadCheck, head_size
 from sitecam.label_store import HEAD, LabelStore
 from sitecam.label_store import check as by_the_rules
@@ -33,8 +33,9 @@ from tools.common import imread, manifest, sha, write_result
 from tools.eval_third import PHOTO_HEAD, SEED, everybody, on_grey, second_step, shrink
 
 RUNTIME = "openvino-GPU.0"                      # the number format of the program: 16 bits for the finders, 32 for the second step
-ENTRIES = ("version_3", "version_3_lower_limits", "new_finder_old_step", "version_4", "never_alert", "always_alert")
+ENTRIES = ("version_3", "version_3_lower_limits", "new_finder_old_step", "version_4", "version_4_plain_reading", "never_alert", "always_alert")
 MAIN, BEFORE, SIMPLE = "version_4", "version_3", ("never_alert", "always_alert")
+PLAIN = "version_4_plain_reading"               # information beside marks 1 and 3: heads only from the detector or from a sure face
 LOWER = {PERSON: .25, HELMET: .05, NO_HELMET: .05}
 FOUND, WRONG, AHEAD, NOBODY, FPS, MINUTES = .60, .05, .10, 10, 5, 10
 CASES, CASE_PEOPLE, WEARERS, WEARER_PEOPLE = 30, 12, 60, 15
@@ -43,6 +44,14 @@ RESULT = "fourth_version.json"
 
 
 # ---- what every entry says about one frame
+def plain_reading(pose: Pose) -> Pose:
+    """The plan word by word: only people from 0.35 up lend their points, and without a sure face point the shoulders do not count."""
+    k = pose.people.scores >= POSE_PERSON
+    points = pose.points[k].copy()
+    points[(points[:, FACE, 2] < POSE_POINT).all(1), SHOULDERS, 2] = 0
+    return Pose(split(pose.people, POSE_PERSON)[0], points)
+
+
 class Methods:
     """detect, pose: the two networks; old, new: the second step of version 3 and of version 4 (None while it is not trained)."""
 
@@ -61,19 +70,35 @@ class Methods:
         det, pose = self.detect(img, conf=.05), self.pose(img)
         people = sure_people(det, pose, self.limits[PERSON])
         found = heads(people.boxes, det, pose)
-        said = lambda check: (people, [{"helmet": p.status} for p in check.judge(img, found)])
+        said = lambda check, parts=found: (people, [{"helmet": p.status} for p in check.judge(img, parts)])
         out = {"version_3": second_step(img, det, self.limits, self.old), "version_3_lower_limits": second_step(img, det, self.limits | LOWER, self.old),
                "new_finder_old_step": said(self.old), "never_alert": (people, everybody(people, UNKNOWN)), "always_alert": (people, everybody(people, MISSING))}
-        return out | ({"version_4": said(self.new)} if self.new else {})
+        return out | ({"version_4": said(self.new), PLAIN: said(self.new, heads(people.boxes, det, plain_reading(pose)))} if self.new else {})
 
 
-def run(frames: list[tuple[dict, dict]], methods) -> tuple[list[dict], dict[str, list]]:
-    """-> (rows of the frames, per entry one (calls, calls that fit nobody) per frame)"""
-    calls = defaultdict(list)
+def without_exceptions(label: dict) -> dict:
+    """The label as if small people were not boxed and no area were marked "ignore"."""
+    small = {b["id"] for b in label["boxes"] if b["cls"] == "person" and height(b["box"]) < MIN_PERSON_PX}
+    return label | {"boxes": [b for b in label["boxes"] if b["cls"] != "ignore" and b["id"] not in small and b.get("person") not in small]}
+
+
+def where_nobody_is(label: dict, people: Detections, states: list[dict[str, str]]) -> list[list[float]]:
+    """The boxes behind the calls that fit nobody, so that somebody can look at them after scoring."""
+    alone = lambda i: [s if j == i else {"helmet": UNKNOWN} for j, s in enumerate(states)]
+    return [[round(float(v), 1) for v in b] for i, b in enumerate(people.boxes) if person_calls(label, people, alone(i), "helmet")[1]]
+
+
+def run(frames: list[tuple[dict, dict]], methods) -> tuple[list[dict], dict[str, list], dict]:
+    """-> (rows of the frames, per entry one (calls, calls that fit nobody) per frame, and about the calls that fit nobody: their number per entry
+    without the exceptions, and their places for the main entry)"""
+    calls, strict, places = defaultdict(list), defaultdict(int), {}
     for row, label in frames:
         for name, (people, states) in methods(imread(FRAMES / f"{row['name']}.jpg")).items():
             calls[name].append(person_calls(label, people, states, "helmet"))
-    return [r for r, _ in frames], dict(calls)
+            strict[name] += person_calls(without_exceptions(label), people, states, "helmet")[1]
+            if name == MAIN and calls[name][-1][1]:
+                places[row["name"]] = where_nobody_is(label, people, states)
+    return [r for r, _ in frames], dict(calls), {"without_exceptions": dict(strict), "places": places}
 
 
 # ---- which frames, and are there enough cases? Both come from the labels alone.
@@ -150,7 +175,8 @@ def shares(rows, frames, missing: bool) -> dict:
 
 def draws(rows, entries: list, missing: bool, once: bool, by_film: bool = True, n: int = DRAWS, seed: int = 0) -> list[float] | None:
     """95% range of the share of entries[0], or of its lead over entries[1], when the material is drawn again: films with replacement, then
-    stretches inside each drawn film (by_film), or stretches of all films together. Both entries always get the same draw."""
+    stretches inside each drawn film (by_film), or stretches of all films together. Both entries always get the same draw. A draw without any head of the
+    wanted kind counts as a lead of 0; a share alone cannot be given for it."""
     films = []
     for film, stretches in groups(rows, entries[0], missing).items():
         who = sorted({w for s in stretches.values() for w in s}, key=str)
@@ -173,6 +199,8 @@ def draws(rows, entries: list, missing: bool, once: bool, by_film: bool = True, 
         if each.shape[1]:
             v = (each[..., 0] / each[..., 1]).mean(1) if once else each[..., 0].sum(1) / each[..., 1].sum(1)
             out.append(v[0] - v[1] if len(entries) > 1 else v[0])
+        elif len(entries) > 1:
+            out.append(0.0)
     return [float(q) for q in np.quantile(out, [.025, .975])] if out else None
 
 
@@ -207,22 +235,28 @@ def per_film(rows, frames) -> dict[str, dict]:
     return out
 
 
+def found_and_lead(rows, calls: dict[str, list], entry: str) -> dict:
+    """Marks 1 and 3 for one entry."""
+    bare, old, pair = shares(rows, calls[entry], True), shares(rows, calls[BEFORE], True), [calls[entry], calls[BEFORE]]
+    key, once = bare["decides"], bare["decides"] == "every_person_once"
+    found, lead = bare[key], bare[key] - old[key]
+    span = draws(rows, pair, True, once)
+    return {"1_finds_60_percent": found >= FOUND - 1e-9, "3_ten_points_more_than_version_3": lead >= AHEAD - 1e-9 and span[0] > 0, "found": found, "found_counts": key,
+            "found_range95": draws(rows, pair[:1], True, once), "lead": lead, "lead_range95": span, "lead_range95_drawing_stretches_only": draws(rows, pair, True, once, by_film=False)}
+
+
 def marks(rows, calls: dict[str, list], ok: bool) -> dict:
-    """The first four marks. True, False, or None when there are too few cases (marks 1 to 3)."""
-    bare, worn, old = shares(rows, calls[MAIN], True), shares(rows, calls[MAIN], False), shares(rows, calls[BEFORE], True)
+    """The first four marks. True, False, or None when there are too few cases (marks 1 to 3). Beside them marks 1 and 3 in the plain reading of
+    the plan, as information: it says whether a mark is met only because more heads are placed than the plan says."""
+    worn = shares(rows, calls[MAIN], False)
     fit_nobody = 100 * sum(e for _, e in calls[MAIN]) / len(rows)
     out = {"calls_per_100_frames_that_fit_nobody": fit_nobody, "4_at_most_10_calls_per_100_frames_that_fit_nobody": fit_nobody <= NOBODY + 1e-9}
     if not ok:
         return {"1_finds_60_percent": None, "2_at_most_5_percent_of_wearers": None, "3_ten_points_more_than_version_3": None} | out
-    key, once = bare["decides"], bare["decides"] == "every_person_once"
-    lead, found, wrong = bare[key] - old[key], bare[key], worn[worn["decides"]]
-    pair = [calls[MAIN], calls[BEFORE]]
-    lo, hi = draws(rows, pair, True, once)
-    return {"1_finds_60_percent": found >= FOUND - 1e-9, "2_at_most_5_percent_of_wearers": wrong <= WRONG + 1e-9,
-            "3_ten_points_more_than_version_3": lead >= AHEAD - 1e-9 and lo > 0} | out | {
-        "found": found, "found_counts": key, "found_range95": draws(rows, pair[:1], True, once), "wearers_called": wrong, "wearers_count": worn["decides"],
-        "wearers_called_range95": draws(rows, pair[:1], False, worn["decides"] == "every_person_once"), "lead": lead, "lead_range95": [lo, hi],
-        "lead_range95_drawing_stretches_only": draws(rows, pair, True, once, by_film=False)}
+    main, plain, wrong = found_and_lead(rows, calls, MAIN), found_and_lead(rows, calls, PLAIN), worn[worn["decides"]]
+    return {k: main.pop(k) for k in ("1_finds_60_percent",)} | {"2_at_most_5_percent_of_wearers": wrong <= WRONG + 1e-9} | main | out | {
+        "wearers_called": wrong, "wearers_count": worn["decides"], "wearers_called_range95": draws(rows, [calls[MAIN]], False, worn["decides"] == "every_person_once"),
+        "plain_reading": plain}
 
 
 def speed_mark() -> bool | None:
@@ -330,12 +364,14 @@ def main() -> None:
         raise SystemExit(1 if missing else 0)
     c, m = cases(frames), Methods.load()
     ok = enough(c)
-    rows, calls = run(frames, m)
+    rows, calls, nobody = run(frames, m)
     assert set(calls) == set(ENTRIES)
     shown = lambda s: s if ok else {k: s[k] for k in ("called", "of", "people")}              # too few cases: counts, no percentages
     out = {"what": "scored once", "runtime": RUNTIME, "models_sha256": locked_files(), "limit_of_the_new_second_step": m.new.limit, "commit": git("rev-parse", "HEAD"),
            "labelling": {"drafted_by": "an AI assistant that had seen no model output", "checked_by": "a second AI pass", "author": check},
-           "frames": len(frames), "additional_frames_were_needed": more, "cases": c, "enough_cases": ok, "marks": marks(rows, calls, ok),
+           "frames": len(frames), "additional_frames_were_needed": more, "cases": c, "enough_cases": ok,
+           "marks": marks(rows, calls, ok) | {"calls_per_100_frames_without_exceptions": 100 * nobody["without_exceptions"][MAIN] / len(rows)},
+           "calls_that_fit_nobody": nobody,
            "entries": {e: t | {"without_a_hard_hat": shown(shares(rows, calls[e], True)), "with_a_hard_hat": shown(shares(rows, calls[e], False))}
                        for e, t in tables(rows, calls).items()},
            "per_film": {e: per_film(rows, c) for e, c in calls.items() if e not in SIMPLE},
