@@ -1,6 +1,6 @@
 {
- "planted": 131,
- "caught": 131,
+ "planted": 145,
+ "caught": 145,
  "mistakes": [
   {
    "file": "sitecam/rules.py",
@@ -640,6 +640,76 @@
   {
    "file": "tools/repair_fourth.py",
    "mistake": "people the detector supports need the higher score, too",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "several people with one head stay several",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "the weaker box of one person stays",
+   "caught": true
+  },
+  {
+   "file": "sitecam/finder.py",
+   "mistake": "version 4 joins people by their heads, too",
+   "caught": true
+  },
+  {
+   "file": "sitecam/headcheck.py",
+   "mistake": "too close does not follow the size of the picture",
+   "caught": true
+  },
+  {
+   "file": "sitecam/headcheck.py",
+   "mistake": "a helmet box is taken for the whole head",
+   "caught": true
+  },
+  {
+   "file": "sitecam/headcheck.py",
+   "mistake": "things are judged like heads",
+   "caught": true
+  },
+  {
+   "file": "sitecam/pipeline.py",
+   "mistake": "things of the old scene are remembered after a break",
+   "caught": true
+  },
+  {
+   "file": "sitecam/pipeline.py",
+   "mistake": "a thing is looked at in every picture",
+   "caught": true
+  },
+  {
+   "file": "sitecam/pipeline.py",
+   "mistake": "nobody is told that somebody is too close",
+   "caught": true
+  },
+  {
+   "file": "tools/develop_fifth.py",
+   "mistake": "films from one place judge each other",
+   "caught": true
+  },
+  {
+   "file": "tools/develop_fifth.py",
+   "mistake": "the limit need not hold for a new place",
+   "caught": true
+  },
+  {
+   "file": "tools/develop_fifth.py",
+   "mistake": "one head may count for a whole place",
+   "caught": true
+  },
+  {
+   "file": "tools/develop_fifth.py",
+   "mistake": "heads that are too close stay in the count",
+   "caught": true
+  },
+  {
+   "file": "tools/update_readme.py",
+   "mistake": "causes are shown for another number of wrong calls",
    "caught": true
   },
   {

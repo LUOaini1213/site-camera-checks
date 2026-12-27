@@ -66,7 +66,7 @@ MUTATIONS = [
     ("sitecam/headcheck.py", "elif head_size(b) >= smallest:", "elif True:", "heads too small to judge are judged", "headcheck"),
     ("sitecam/headcheck.py", "MIN_HEAD_PX * img.shape[0] / FRAME_H", "MIN_HEAD_PX", "smallest head does not follow the size of the picture", "headcheck"),
     ("sitecam/headcheck.py", "Part(MISSING if s >= self.limit else OK", "Part(OK if s >= self.limit else MISSING", "hard hat and no hard hat swapped", "headcheck"),
-    ("sitecam/headcheck.py", "        out = [Part() for _ in heads]", "        out = list(heads)", "the detector's opinion survives when a head is not judged", "headcheck"),
+    ("sitecam/headcheck.py", "out[i] = Part(why=why) if s is None", "out[i] = heads[i] if s is None", "the detector's opinion survives when a head is not judged", "headcheck"),
     ("sitecam/rules.py", "2 * len(missing) <= len(v)", "2 * len(missing) < len(v)", "half of the votes count as a majority", "headcheck"),
     ("sitecam/rules.py", "len(v) < self.min_votes", "len(v) < 1", "one or two judgements are enough", "headcheck"),
     ("sitecam/rules.py", "if ts - x[0] <= self.hold_s + EPS] + [(ts, status)]", "] + [(ts, status)]", "old votes never expire", "headcheck"),
