@@ -149,6 +149,11 @@ def test_three_looks_decide_and_the_single_frame_stands_beside_it():
     assert out["version_5"][3][0] == 2 and out["version_5"][2][0] == OK
 
 
+def test_the_marks_of_the_single_frame_come_from_the_single_frame():
+    calls = {v + s: v + s for v in e.VERSIONS for s in ("", e.SINGLE)}
+    assert e.single_frame(calls) == {v: v + "_single_frame" for v in e.VERSIONS}
+
+
 def test_which_network_version_5_uses_follows_from_the_speed_condition(tmp_path, monkeypatch):
     monkeypatch.setattr(e, "RESULTS", tmp_path)
     write(tmp_path / "version_5.json", {"what": "x", "with_the_larger_network": {"model": "a.json"}, "with_the_small_network": {"model": "b.json"}})

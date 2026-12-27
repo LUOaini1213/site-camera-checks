@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from sitecam.paths import ROOT
-from tools.common import write_result
+from tools.common import gentle, write_result
 
 # (file, right text, wrong text, what is wrong, test file that should notice)
 MUTATIONS = [
@@ -235,6 +235,7 @@ def caught(m: tuple) -> bool:
 
 
 def main() -> None:
+    gentle()
     if not tests_pass(None, "", "test_*.py"):
         raise SystemExit("the tests already fail on an undamaged copy; fix that first")
     only = sys.argv[sys.argv.index("--only") + 1:] if "--only" in sys.argv else None

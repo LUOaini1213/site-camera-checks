@@ -112,6 +112,9 @@ def test_a_nearer_picture_is_taken_when_the_head_is_missing_and_none_when_it_is_
 def test_heads_that_are_too_small_or_too_tall_are_not_judged():
     assert not t.can_be_judged(None) and not t.can_be_judged([0, 0, 11, 11]) and t.can_be_judged([0, 0, 12, 12])
     assert t.can_be_judged([0, 0, 120, 161]) and not t.can_be_judged([0, 0, 120, 163])
+    body, good = [300, 100, 400, 500], [330, 100, 370, 150]
+    tracks = {-5: {"a": (body, [330, 100, 340, 112])}, -4: {"a": (body, good)}, 0: {"a": (body, good)}, 5: {"a": (body, [200, 0, 400, 300])}, 4: {"a": (body, None)}}
+    assert t.other_looks(body, tracks) == {"before": (-4, good)}               # too small at -5, too tall at 5, no head at 4
 
 
 # ---- decision

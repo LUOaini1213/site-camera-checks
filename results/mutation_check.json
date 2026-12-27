@@ -1,6 +1,6 @@
 {
- "planted": 160,
- "caught": 160,
+ "planted": 178,
+ "caught": 178,
  "mistakes": [
   {
    "file": "sitecam/rules.py",
@@ -769,12 +769,37 @@
   },
   {
    "file": "tools/eval_fifth.py",
-   "mistake": "version 4 is scored with the second step of version 5",
+   "mistake": "the result from the single frame is a copy of the three looks",
    "caught": true
   },
   {
    "file": "tools/eval_fifth.py",
    "mistake": "a test on too few places",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "the other looks are taken and not used",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "the speed condition does not decide the network",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "frames without the pictures around them are scored",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fifth.py",
+   "mistake": "the speed was measured with another network",
+   "caught": true
+  },
+  {
+   "file": "sitecam/detector.py",
+   "mistake": "the second picture gets the numbers of the first",
    "caught": true
   },
   {
@@ -785,6 +810,71 @@
   {
    "file": "tools/second_step_round.py",
    "mistake": "an idea that changes nothing helps",
+   "caught": true
+  },
+  {
+   "file": "tools/three_looks.py",
+   "mistake": "one or two judgements count for nothing",
+   "caught": true
+  },
+  {
+   "file": "tools/three_looks.py",
+   "mistake": "half of the judgements are enough for a call",
+   "caught": true
+  },
+  {
+   "file": "tools/three_looks.py",
+   "mistake": "people are followed across a cut",
+   "caught": true
+  },
+  {
+   "file": "tools/three_looks.py",
+   "mistake": "the looks of somebody else are taken",
+   "caught": true
+  },
+  {
+   "file": "tools/three_looks.py",
+   "mistake": "heads too small or too tall are judged in the other looks",
+   "caught": true
+  },
+  {
+   "file": "tools/three_looks.py",
+   "mistake": "the nearest look is taken instead of the farthest",
+   "caught": true
+  },
+  {
+   "file": "tools/three_looks.py",
+   "mistake": "the middle picture is not the labelled frame",
+   "caught": true
+  },
+  {
+   "file": "tools/looks_round.py",
+   "mistake": "things are judged in the other looks",
+   "caught": true
+  },
+  {
+   "file": "tools/looks_round.py",
+   "mistake": "a worse variant wins by its mean",
+   "caught": true
+  },
+  {
+   "file": "tools/draw_frames_5.py",
+   "mistake": "pictures with a head that is too tall are drawn",
+   "caught": true
+  },
+  {
+   "file": "tools/draw_frames_5.py",
+   "mistake": "frames of the fifth test may be neighbours",
+   "caught": true
+  },
+  {
+   "file": "tools/draw_frames_5.py",
+   "mistake": "a frame without room for the other looks is drawn",
+   "caught": true
+  },
+  {
+   "file": "tools/draw_frames_5.py",
+   "mistake": "a fade is drawn",
    "caught": true
   },
   {
