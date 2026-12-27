@@ -24,7 +24,8 @@ from sitecam.config import HELMET, IOU_SMALL, NO_HELMET, PERSON
 from sitecam.detector import Detections, Detector
 from sitecam.finder import PoseNet, heads, sure_people
 from sitecam.headcheck import Features, HeadCheck, head_size
-from sitecam.label_store import LabelStore
+from sitecam.label_store import HEAD, LabelStore
+from sitecam.label_store import check as by_the_rules
 from sitecam.paths import DATA, FRAMES, LABELS, MODELS, RESULTS, ROOT
 from sitecam.run import load_thresholds
 from sitecam.scoring import people_of, person_calls
@@ -274,8 +275,18 @@ def locked_files() -> dict[str, str]:
 
 
 def label_or_none(name: str) -> dict | None:
+    """The label by the rules of the label store. A file that breaks them stops the program, because a head linked to nobody, a second head of one
+    person or a misspelt class would be left out of the counts without a word."""
     p = LABELS / "ai_draft" / f"{name}.json"
-    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+    if not p.exists():
+        return None
+    try:
+        label = by_the_rules(json.loads(p.read_text(encoding="utf-8")))
+    except (KeyError, TypeError, ValueError) as e:                       # a LabelError is a ValueError
+        raise SystemExit(f"data/labels/ai_draft/{name}.json: {type(e).__name__}: {e}") from None
+    if alone := [b["id"] for b in label["boxes"] if b["cls"] in HEAD and b["person"] is None]:
+        raise SystemExit(f"data/labels/ai_draft/{name}.json: the heads {alone} belong to nobody")
+    return label
 
 
 def author(frames) -> tuple[dict, list[str]]:

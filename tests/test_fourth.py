@@ -376,6 +376,33 @@ def test_it_refuses_people_without_a_number(folder, monkeypatch, capsys):
     assert "1 judged people without a number" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("damage, message", [
+    (lambda b: b[1].update(person=None), "belong to nobody"),
+    (lambda b: b[1].update(person=77), "linked to a person that is not there"),
+    (lambda b: b.append(b[1] | {"id": 90}), "one person has two boxes"),
+    (lambda b: b[2].update(id=1), "same id"),
+    (lambda b: b[1].update(cls="no helmet"), "unknown class"),
+    (lambda b: b[0].update(box=[200, 500, 100, 100]), "outside the picture or empty"),
+    (lambda b: b[0].pop("box"), "KeyError")])
+def test_it_refuses_labels_that_would_be_counted_wrongly_without_a_word(folder, monkeypatch, damage, message):
+    p = next((folder / "data/labels/ai_draft").glob("*.json"))
+    d = json.loads(p.read_text())
+    damage(d["boxes"])
+    write(p, d)
+    commit(folder)
+    with pytest.raises(SystemExit, match=f"{p.stem}.*{message}"):
+        score(monkeypatch)
+    assert not (folder / "results" / e.RESULT).exists()
+
+
+def test_a_person_number_written_as_text_is_the_same_number(folder):
+    p = next((folder / "data/labels/ai_draft").glob("*.json"))
+    d = json.loads(p.read_text())
+    d["boxes"][0]["who"] = str(d["boxes"][0]["who"])
+    write(p, d)
+    assert isinstance(e.label_or_none(p.stem)["boxes"][0]["who"], int)
+
+
 def test_photos_are_judged_at_the_given_place_and_by_the_whole_program(tmp_path, monkeypatch):
     monkeypatch.setattr(e, "FRAMES", tmp_path)
     (tmp_path / "c.jpg").write_bytes(cv2.imencode(".jpg", np.full((400, 400, 3), 255, np.uint8))[1].tobytes())
