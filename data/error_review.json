@@ -93,5 +93,35 @@
   "of_these_boxed_differently_by_the_labels": 16,
   "of_these_without_a_label": 9,
   "real_people_in_malta": 17
+ },
+ "fourth_version_test": {
+  "looked_at_by": "AI assistant, one pass, after scoring",
+  "wearers_called": {
+   "all": 46,
+   "by_cause": {
+    "cut_out_shows_another_place": 5,
+    "helmet_cut_off_by_the_edge_of_the_picture": 3,
+    "dark_or_against_the_light": 10,
+    "small_or_blurred": 6,
+    "goggles_ear_muffs_lamp_or_stickers_on_the_helmet": 9,
+    "head_bent_or_seen_from_an_unusual_side": 4,
+    "black_and_white_film": 2,
+    "clear_view": 7
+   }
+  },
+  "calls_that_fit_nobody": {
+   "all": 37,
+   "second_boxes": 18,
+   "of_these_in_close_ups": 16,
+   "real_people_boxed_differently": 9,
+   "arms": 2,
+   "things": 8
+  },
+  "missed": {
+   "all": 14,
+   "found_but_boxed_differently": 6,
+   "mostly_hidden_by_others_or_by_things": 8
+  },
+  "labelled_heads_without_a_hard_hat_taller_than_162_px": 28
  }
 }

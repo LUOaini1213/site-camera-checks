@@ -617,3 +617,55 @@ Written at 23:34 on 27 December 2026, before the new test is scored.
 - **Marks 1 and 3 by the plan word by word.** The plan speaks only of face points. So both marks are also computed without heads placed from the shoulders
   and without body points of people whom the pose network scores 0.10 to 0.35. The main entry stays as it is. If a mark is met only by the main entry and not by this
   reading, the table says so in words.
+
+### Notes after scoring the fourth version (28 December 2026)
+
+Written at 00:26 on 28 December 2026. The test was scored once. No label, limit, model or count was changed afterwards. Its six films are used up now: they are
+development material from here on and never a test again.
+
+- **Two marks are met.** It found 64 of 78 heads without a hard hat (82%, mark 60%), against 25 (32%) for the third version: 50 points more, with a range above zero.
+- **Two marks are missed.** It wrongly called 46 of 522 helmet wearers (8.8%, mark 5%), and it made 37 calls on 120 frames that fit no labelled person (31 per 100, mark 10).
+- **One mark is open.** The speed over 10 minutes is not measured yet.
+
+An AI assistant looked at every error:
+
+- **46 wearers wrongly called.** In 38 the cut-out shows the right head and the judgement is wrong: dark or against the light 10, goggles, ear muffs, a lamp or stickers on the helmet 9,
+  small or blurred 6, head bent 4, black-and-white film 2, and 7 with a clear view. In 5 the cut-out shows another place (a sleeve, a back, a neighbour), and in 3 the picture
+  edge cuts the helmet off. No label is surely wrong; three dark blue helmets in a dim room cannot be told for certain.
+- **The limit was too low for new places.** All 64 bare heads scored at least 0.55, while half of the 46 scored below 0.71. A limit of 0.70 would have found 62 and called 23 wearers (4.4%). That is
+  hindsight, not a result. The old second step separates these films better than the new one: at 0.50 it finds 62 and calls 18. One likely reason is that 413 of the 479 bare
+  heads in the training films came from one place, Malta.
+- **37 calls that fit nobody:** 18 second boxes on one person, 16 of them in close-ups where a face fills the picture; 9 real people whose label has another shape; 2 arms; 8 things.
+- **14 misses:** 6 of these people were in fact found and called, but with a box of another shape, so they count as missed and as a call that fits nobody. The other 8 are mostly hidden by other people or things.
+
+## Fifth version: plan (development)
+
+Written at 00:26 on 28 December 2026, after the errors above were looked at and before any of the changes below was computed. The five marks stay. Everything here is development on 16
+used films; a fair answer needs new films.
+
+**How everything is judged.** On all 494 used frames, in two ways. *By film:* 14 groups, as before, with Malta together and film 35 together, and each new film alone. *By place:* 8 places, with all London films left
+out together. The second way is closer to a new site. The table "before" is version 4: on the ten older films with one group left out, on the six newer ones as it was scored.
+
+**The limit.** The old rule took 5% over all used films, most of them from one place, and did not hold in new ones. Now the limit is the lowest value at which at most 5% of the helmet wearers with a judged
+head are wrongly called, both by film and by place.
+
+**Changes:**
+
+1. **Second step, three ways of training, each with its own limit:**
+   (a) the recipe as it is, with the heads of the six films added;
+   (b) the same, but every place has the same weight within each class, and no head counts more than three times the usual film weight;
+   (c) the recipe of (a) with five copies of a head instead of three: one darkened to 25 to 60% (half of them also grey), and one shrunk to a head of 12 to 25 px.
+   The one that finds most heads by place is taken. It must call fewer than 46 wearers on the six newer films and lose at most 3 points of the heads over all films.
+2. **One call per person.** If the head boxes of two people overlap by 25% or more, they are one person, and the box with the higher score stays.
+3. **Too close to judge.** A head taller than 15% of the picture height (162 px of 1080) is not judged, and the page says so. The number comes from geometry: with a vertical field of view of 45 degrees a head of
+   25 cm fills 15% at 2 metres. A fixed site camera hangs higher and farther away than that. This changes what the program is for, so it is judged on heads up to that size; what is lost over all heads is given as well
+   (28 of the 78 heads without a hard hat in the last test are taller).
+4. **More people.** The limit of the pose network goes from 0.35 to 0.25.
+5. **"Not a head".** The third answer tried before, trained again with places from the six newer films that an AI assistant looked at.
+
+**What is adopted.** Changes 2 to 5 are tried one by one on top of the chosen second step. All conditions must hold by film and by place:
+
+- 2, 3 and 5: calls that fit nobody fall by at least 10%, no more wearers are called, and at most 1 point of the heads without a hard hat is lost (change 3: among heads up to 162 px);
+- 4: at least 1 point more heads are found, with less than 1 additional call per 100 frames that fits nobody, and at most 5% of the wearers called.
+
+What is adopted is then put together, and the limit is chosen once more by the same rule. If the whole is worse than version 4 in any mark by place, that is said.
