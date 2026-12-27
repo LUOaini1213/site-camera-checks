@@ -730,3 +730,27 @@ nobody 2 to 13 per 100 frames, both more likely met than not.
 If the true rate of wrong calls is 3%, such a test passes mark 2 in about 9 of 10 cases; if it is 7%, in about 1 of 10. With six films the two could hardly be told apart. Before the frames are drawn it must be written down that heads taller than 15% of the picture
 are left out of the count, like people under 80 px. It should also be decided then whether a call fits a person by the body box, as now, or by the place of the head. In the last test 6 people counted as missed and as a call that fits nobody
 at the same time, only because their box had another shape.
+
+### One more round on the second step: plan (28 December 2026)
+
+Written at 01:08 on 28 December 2026, before anything below was computed. Development material only, the same 16 films. The five marks stay. The rest of the fifth version (finder, one call per person, too close, "not a head") stays as it is.
+
+**Three ideas, each alone first:**
+
+- **A. Changed cut-outs.** Four more copies of every training head, on top of the three. Each is moved, half of them mirrored, and then changed at random: turned by up to 25 degrees (half of the copies); one change of light in 80% of them, with equal
+  chance dark (25 to 70%), bright (120 to 180%), low contrast (30 to 70% of it), or against the light (head to 20 to 50%, surroundings to 120 to 160%); grey in 25%; in half of them either shrunk to a head of 12 to 30 px or blurred (1 to 4 px of 224);
+  JPEG quality 15 to 50 in half of them. Goggles, ear muffs and stickers cannot be made this way.
+- **B. A larger picture network.** DINOv2-base (Meta, Apache-2.0, 346 MB, SHA-256 of the official file checked) instead of DINOv2-small, with the three plain copies. It also gives the numbers for "not a head", so that only one network runs.
+- **C. The average** of two second steps: the new one and one trained by the recipe of the third version (films 09, 11, 12, 16, 19, 20 and the public pictures). The mean of the two scores counts.
+
+**How they are compared.** Every place is judged by classifiers that have seen nothing from it. For each left-out place the limit is chosen on the other places only, and so that there as many heads without a hard hat are found as the fifth version
+finds with its own limit. Then the left-out place is counted. So all variants find about the same number of heads, and what differs is the wrong calls on helmet wearers. Heads that are too close are left out of the count.
+Reported are the sum, every place, the mean over the places with at least 15 wearers, and the worst of these.
+
+**When an idea helps.** All of these must hold: at least one sixth fewer wearers wrongly called in sum than the fifth version; the mean over the places not higher; the worst place not higher; at most 1 point fewer heads found; and
+the whole program stays at 5 pictures per second or more.
+
+**Second round.** If two or three ideas help alone, they are also tried together, in pairs and all three. A combination must meet the same conditions and call fewer wearers than its best part. At most one variant is taken: the one with the fewest wrong calls in
+sum; if two differ by no more than 2 calls, the one with the lower mean over the places; if that is equal, the simpler one. If nothing helps, the fifth version stays as it is. The limit is then set by the rule of the fifth version: at most 5% by film and by place.
+
+This is the third choice made on the same films. Each one makes the numbers look a little better than they are.
