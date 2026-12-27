@@ -1,6 +1,6 @@
 {
- "planted": 119,
- "caught": 119,
+ "planted": 131,
+ "caught": 131,
  "mistakes": [
   {
    "file": "sitecam/rules.py",
@@ -590,6 +590,66 @@
   {
    "file": "tools/export_pose.py",
    "mistake": "other weights are exported",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "a draw without any bare head is left out of the range",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "the plain reading still places heads from the shoulders",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "the plain reading is a copy of the main entry",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "marks of the plain reading come from the main entry",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "areas marked ignore stay an exception",
+   "caught": true
+  },
+  {
+   "file": "tools/eval_fourth.py",
+   "mistake": "small people stay an exception",
+   "caught": true
+  },
+  {
+   "file": "tools/repair_fourth.py",
+   "mistake": "the third answer has seen the film it judges",
+   "caught": true
+  },
+  {
+   "file": "tools/repair_fourth.py",
+   "mistake": "a repair that changes nothing is adopted",
+   "caught": true
+  },
+  {
+   "file": "tools/repair_fourth.py",
+   "mistake": "things are judged to wear a hard hat",
+   "caught": true
+  },
+  {
+   "file": "tools/repair_fourth.py",
+   "mistake": "people the detector supports need the higher score, too",
+   "caught": true
+  },
+  {
+   "file": "tools/update_readme.py",
+   "mistake": "a mark met only by the milder reading is not named",
+   "caught": true
+  },
+  {
+   "file": "tools/update_readme.py",
+   "mistake": "what was seen by eye is shown for other counts of calls",
    "caught": true
   },
   {
