@@ -1,0 +1,871 @@
+{
+ "what": "development, not a test: 16 used films, every place judged by classifiers that have seen nothing from it; the fourth choice on the same films",
+ "tables": {
+  "version_5": {
+   "london": {
+    "heads_without": 60,
+    "found": 56,
+    "helmet_wearers": 638,
+    "wearers_judged": 578,
+    "wearers_called": 31,
+    "calls_that_fit_nobody": 15,
+    "frames": 300,
+    "limit": 0.63
+   },
+   "malta": {
+    "heads_without": 413,
+    "found": 257,
+    "helmet_wearers": 50,
+    "wearers_judged": 39,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 15,
+    "frames": 74,
+    "limit": 0.675
+   },
+   "barn": {
+    "heads_without": 20,
+    "found": 13,
+    "helmet_wearers": 0,
+    "wearers_judged": 0,
+    "wearers_called": 0,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.65
+   },
+   "shijiazhuang": {
+    "heads_without": 4,
+    "found": 3,
+    "helmet_wearers": 35,
+    "wearers_judged": 31,
+    "wearers_called": 4,
+    "calls_that_fit_nobody": 1,
+    "frames": 20,
+    "limit": 0.63
+   },
+   "shibuya": {
+    "heads_without": 0,
+    "found": 0,
+    "helmet_wearers": 400,
+    "wearers_judged": 232,
+    "wearers_called": 3,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.725
+   },
+   "philippines": {
+    "heads_without": 3,
+    "found": 2,
+    "helmet_wearers": 19,
+    "wearers_judged": 13,
+    "wearers_called": 2,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.64
+   },
+   "bam": {
+    "heads_without": 18,
+    "found": 12,
+    "helmet_wearers": 5,
+    "wearers_judged": 3,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.65
+   },
+   "netherlands": {
+    "heads_without": 3,
+    "found": 1,
+    "helmet_wearers": 34,
+    "wearers_judged": 22,
+    "wearers_called": 5,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.63
+   }
+  },
+  "version_5+D, single frame": {
+   "london": {
+    "heads_without": 60,
+    "found": 56,
+    "helmet_wearers": 638,
+    "wearers_judged": 578,
+    "wearers_called": 31,
+    "calls_that_fit_nobody": 15,
+    "frames": 300,
+    "limit": 0.63
+   },
+   "malta": {
+    "heads_without": 413,
+    "found": 257,
+    "helmet_wearers": 50,
+    "wearers_judged": 39,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 15,
+    "frames": 74,
+    "limit": 0.675
+   },
+   "barn": {
+    "heads_without": 20,
+    "found": 13,
+    "helmet_wearers": 0,
+    "wearers_judged": 0,
+    "wearers_called": 0,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.65
+   },
+   "shijiazhuang": {
+    "heads_without": 4,
+    "found": 3,
+    "helmet_wearers": 35,
+    "wearers_judged": 31,
+    "wearers_called": 4,
+    "calls_that_fit_nobody": 1,
+    "frames": 20,
+    "limit": 0.63
+   },
+   "shibuya": {
+    "heads_without": 0,
+    "found": 0,
+    "helmet_wearers": 400,
+    "wearers_judged": 232,
+    "wearers_called": 3,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.725
+   },
+   "philippines": {
+    "heads_without": 3,
+    "found": 2,
+    "helmet_wearers": 19,
+    "wearers_judged": 13,
+    "wearers_called": 2,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.64
+   },
+   "bam": {
+    "heads_without": 18,
+    "found": 12,
+    "helmet_wearers": 5,
+    "wearers_judged": 3,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.65
+   },
+   "netherlands": {
+    "heads_without": 3,
+    "found": 1,
+    "helmet_wearers": 34,
+    "wearers_judged": 22,
+    "wearers_called": 5,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.63
+   }
+  },
+  "version_5+D": {
+   "london": {
+    "heads_without": 60,
+    "found": 54,
+    "helmet_wearers": 638,
+    "wearers_judged": 585,
+    "wearers_called": 23,
+    "calls_that_fit_nobody": 17,
+    "frames": 300,
+    "limit": 0.585
+   },
+   "malta": {
+    "heads_without": 413,
+    "found": 262,
+    "helmet_wearers": 50,
+    "wearers_judged": 39,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 19,
+    "frames": 74,
+    "limit": 0.595
+   },
+   "barn": {
+    "heads_without": 20,
+    "found": 14,
+    "helmet_wearers": 0,
+    "wearers_judged": 0,
+    "wearers_called": 0,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.63
+   },
+   "shijiazhuang": {
+    "heads_without": 4,
+    "found": 3,
+    "helmet_wearers": 35,
+    "wearers_judged": 31,
+    "wearers_called": 4,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.575
+   },
+   "shibuya": {
+    "heads_without": 0,
+    "found": 0,
+    "helmet_wearers": 400,
+    "wearers_judged": 233,
+    "wearers_called": 4,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.645
+   },
+   "philippines": {
+    "heads_without": 3,
+    "found": 2,
+    "helmet_wearers": 19,
+    "wearers_judged": 13,
+    "wearers_called": 2,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.595
+   },
+   "bam": {
+    "heads_without": 18,
+    "found": 12,
+    "helmet_wearers": 5,
+    "wearers_judged": 3,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.63
+   },
+   "netherlands": {
+    "heads_without": 3,
+    "found": 1,
+    "helmet_wearers": 34,
+    "wearers_judged": 23,
+    "wearers_called": 4,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.575
+   }
+  },
+  "A+D, single frame": {
+   "london": {
+    "heads_without": 60,
+    "found": 54,
+    "helmet_wearers": 638,
+    "wearers_judged": 578,
+    "wearers_called": 23,
+    "calls_that_fit_nobody": 13,
+    "frames": 300,
+    "limit": 0.675
+   },
+   "malta": {
+    "heads_without": 413,
+    "found": 287,
+    "helmet_wearers": 50,
+    "wearers_judged": 39,
+    "wearers_called": 2,
+    "calls_that_fit_nobody": 16,
+    "frames": 74,
+    "limit": 0.515
+   },
+   "barn": {
+    "heads_without": 20,
+    "found": 13,
+    "helmet_wearers": 0,
+    "wearers_judged": 0,
+    "wearers_called": 0,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.695
+   },
+   "shijiazhuang": {
+    "heads_without": 4,
+    "found": 3,
+    "helmet_wearers": 35,
+    "wearers_judged": 31,
+    "wearers_called": 3,
+    "calls_that_fit_nobody": 1,
+    "frames": 20,
+    "limit": 0.66
+   },
+   "shibuya": {
+    "heads_without": 0,
+    "found": 0,
+    "helmet_wearers": 400,
+    "wearers_judged": 232,
+    "wearers_called": 6,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.725
+   },
+   "philippines": {
+    "heads_without": 3,
+    "found": 2,
+    "helmet_wearers": 19,
+    "wearers_judged": 13,
+    "wearers_called": 2,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.685
+   },
+   "bam": {
+    "heads_without": 18,
+    "found": 12,
+    "helmet_wearers": 5,
+    "wearers_judged": 3,
+    "wearers_called": 0,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.695
+   },
+   "netherlands": {
+    "heads_without": 3,
+    "found": 1,
+    "helmet_wearers": 34,
+    "wearers_judged": 22,
+    "wearers_called": 4,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.66
+   }
+  },
+  "A+D": {
+   "london": {
+    "heads_without": 60,
+    "found": 53,
+    "helmet_wearers": 638,
+    "wearers_judged": 585,
+    "wearers_called": 19,
+    "calls_that_fit_nobody": 17,
+    "frames": 300,
+    "limit": 0.66
+   },
+   "malta": {
+    "heads_without": 413,
+    "found": 264,
+    "helmet_wearers": 50,
+    "wearers_judged": 39,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 18,
+    "frames": 74,
+    "limit": 0.65
+   },
+   "barn": {
+    "heads_without": 20,
+    "found": 14,
+    "helmet_wearers": 0,
+    "wearers_judged": 0,
+    "wearers_called": 0,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.665
+   },
+   "shijiazhuang": {
+    "heads_without": 4,
+    "found": 3,
+    "helmet_wearers": 35,
+    "wearers_judged": 31,
+    "wearers_called": 2,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.64
+   },
+   "shibuya": {
+    "heads_without": 0,
+    "found": 0,
+    "helmet_wearers": 400,
+    "wearers_judged": 233,
+    "wearers_called": 5,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.7
+   },
+   "philippines": {
+    "heads_without": 3,
+    "found": 2,
+    "helmet_wearers": 19,
+    "wearers_judged": 13,
+    "wearers_called": 2,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.66
+   },
+   "bam": {
+    "heads_without": 18,
+    "found": 12,
+    "helmet_wearers": 5,
+    "wearers_judged": 3,
+    "wearers_called": 0,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.67
+   },
+   "netherlands": {
+    "heads_without": 3,
+    "found": 1,
+    "helmet_wearers": 34,
+    "wearers_judged": 23,
+    "wearers_called": 2,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.64
+   }
+  },
+  "B+D, single frame": {
+   "london": {
+    "heads_without": 60,
+    "found": 46,
+    "helmet_wearers": 638,
+    "wearers_judged": 578,
+    "wearers_called": 14,
+    "calls_that_fit_nobody": 10,
+    "frames": 300,
+    "limit": 0.685
+   },
+   "malta": {
+    "heads_without": 413,
+    "found": 281,
+    "helmet_wearers": 50,
+    "wearers_judged": 39,
+    "wearers_called": 2,
+    "calls_that_fit_nobody": 17,
+    "frames": 74,
+    "limit": 0.505
+   },
+   "barn": {
+    "heads_without": 20,
+    "found": 16,
+    "helmet_wearers": 0,
+    "wearers_judged": 0,
+    "wearers_called": 0,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.66
+   },
+   "shijiazhuang": {
+    "heads_without": 4,
+    "found": 1,
+    "helmet_wearers": 35,
+    "wearers_judged": 31,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.66
+   },
+   "shibuya": {
+    "heads_without": 0,
+    "found": 0,
+    "helmet_wearers": 400,
+    "wearers_judged": 232,
+    "wearers_called": 7,
+    "calls_that_fit_nobody": 3,
+    "frames": 20,
+    "limit": 0.685
+   },
+   "philippines": {
+    "heads_without": 3,
+    "found": 2,
+    "helmet_wearers": 19,
+    "wearers_judged": 13,
+    "wearers_called": 3,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.66
+   },
+   "bam": {
+    "heads_without": 18,
+    "found": 12,
+    "helmet_wearers": 5,
+    "wearers_judged": 3,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 1,
+    "frames": 20,
+    "limit": 0.675
+   },
+   "netherlands": {
+    "heads_without": 3,
+    "found": 1,
+    "helmet_wearers": 34,
+    "wearers_judged": 22,
+    "wearers_called": 3,
+    "calls_that_fit_nobody": 1,
+    "frames": 20,
+    "limit": 0.65
+   }
+  },
+  "B+D": {
+   "london": {
+    "heads_without": 60,
+    "found": 45,
+    "helmet_wearers": 638,
+    "wearers_judged": 585,
+    "wearers_called": 6,
+    "calls_that_fit_nobody": 12,
+    "frames": 300,
+    "limit": 0.675
+   },
+   "malta": {
+    "heads_without": 413,
+    "found": 275,
+    "helmet_wearers": 50,
+    "wearers_judged": 39,
+    "wearers_called": 2,
+    "calls_that_fit_nobody": 20,
+    "frames": 74,
+    "limit": 0.565
+   },
+   "barn": {
+    "heads_without": 20,
+    "found": 15,
+    "helmet_wearers": 0,
+    "wearers_judged": 0,
+    "wearers_called": 0,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.645
+   },
+   "shijiazhuang": {
+    "heads_without": 4,
+    "found": 2,
+    "helmet_wearers": 35,
+    "wearers_judged": 31,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.615
+   },
+   "shibuya": {
+    "heads_without": 0,
+    "found": 0,
+    "helmet_wearers": 400,
+    "wearers_judged": 234,
+    "wearers_called": 6,
+    "calls_that_fit_nobody": 3,
+    "frames": 20,
+    "limit": 0.675
+   },
+   "philippines": {
+    "heads_without": 3,
+    "found": 2,
+    "helmet_wearers": 19,
+    "wearers_judged": 13,
+    "wearers_called": 2,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.64
+   },
+   "bam": {
+    "heads_without": 18,
+    "found": 12,
+    "helmet_wearers": 5,
+    "wearers_judged": 3,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 1,
+    "frames": 20,
+    "limit": 0.66
+   },
+   "netherlands": {
+    "heads_without": 3,
+    "found": 1,
+    "helmet_wearers": 34,
+    "wearers_judged": 23,
+    "wearers_called": 3,
+    "calls_that_fit_nobody": 1,
+    "frames": 20,
+    "limit": 0.615
+   }
+  },
+  "A+B+D, single frame": {
+   "london": {
+    "heads_without": 60,
+    "found": 47,
+    "helmet_wearers": 638,
+    "wearers_judged": 578,
+    "wearers_called": 10,
+    "calls_that_fit_nobody": 6,
+    "frames": 300,
+    "limit": 0.75
+   },
+   "malta": {
+    "heads_without": 413,
+    "found": 272,
+    "helmet_wearers": 50,
+    "wearers_judged": 39,
+    "wearers_called": 2,
+    "calls_that_fit_nobody": 17,
+    "frames": 74,
+    "limit": 0.635
+   },
+   "barn": {
+    "heads_without": 20,
+    "found": 16,
+    "helmet_wearers": 0,
+    "wearers_judged": 0,
+    "wearers_called": 0,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.7
+   },
+   "shijiazhuang": {
+    "heads_without": 4,
+    "found": 2,
+    "helmet_wearers": 35,
+    "wearers_judged": 31,
+    "wearers_called": 2,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.695
+   },
+   "shibuya": {
+    "heads_without": 0,
+    "found": 0,
+    "helmet_wearers": 400,
+    "wearers_judged": 232,
+    "wearers_called": 5,
+    "calls_that_fit_nobody": 3,
+    "frames": 20,
+    "limit": 0.77
+   },
+   "philippines": {
+    "heads_without": 3,
+    "found": 2,
+    "helmet_wearers": 19,
+    "wearers_judged": 13,
+    "wearers_called": 0,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.7
+   },
+   "bam": {
+    "heads_without": 18,
+    "found": 13,
+    "helmet_wearers": 5,
+    "wearers_judged": 3,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 1,
+    "frames": 20,
+    "limit": 0.71
+   },
+   "netherlands": {
+    "heads_without": 3,
+    "found": 1,
+    "helmet_wearers": 34,
+    "wearers_judged": 22,
+    "wearers_called": 2,
+    "calls_that_fit_nobody": 1,
+    "frames": 20,
+    "limit": 0.69
+   }
+  },
+  "A+B+D": {
+   "london": {
+    "heads_without": 60,
+    "found": 50,
+    "helmet_wearers": 638,
+    "wearers_judged": 585,
+    "wearers_called": 6,
+    "calls_that_fit_nobody": 11,
+    "frames": 300,
+    "limit": 0.68
+   },
+   "malta": {
+    "heads_without": 413,
+    "found": 270,
+    "helmet_wearers": 50,
+    "wearers_judged": 39,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 18,
+    "frames": 74,
+    "limit": 0.64
+   },
+   "barn": {
+    "heads_without": 20,
+    "found": 15,
+    "helmet_wearers": 0,
+    "wearers_judged": 0,
+    "wearers_called": 0,
+    "calls_that_fit_nobody": 2,
+    "frames": 20,
+    "limit": 0.675
+   },
+   "shijiazhuang": {
+    "heads_without": 4,
+    "found": 3,
+    "helmet_wearers": 35,
+    "wearers_judged": 31,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.665
+   },
+   "shibuya": {
+    "heads_without": 0,
+    "found": 0,
+    "helmet_wearers": 400,
+    "wearers_judged": 234,
+    "wearers_called": 4,
+    "calls_that_fit_nobody": 3,
+    "frames": 20,
+    "limit": 0.71
+   },
+   "philippines": {
+    "heads_without": 3,
+    "found": 2,
+    "helmet_wearers": 19,
+    "wearers_judged": 13,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 0,
+    "frames": 20,
+    "limit": 0.675
+   },
+   "bam": {
+    "heads_without": 18,
+    "found": 12,
+    "helmet_wearers": 5,
+    "wearers_judged": 3,
+    "wearers_called": 1,
+    "calls_that_fit_nobody": 1,
+    "frames": 20,
+    "limit": 0.68
+   },
+   "netherlands": {
+    "heads_without": 3,
+    "found": 1,
+    "helmet_wearers": 34,
+    "wearers_judged": 23,
+    "wearers_called": 2,
+    "calls_that_fit_nobody": 1,
+    "frames": 20,
+    "limit": 0.665
+   }
+  }
+ },
+ "sums": {
+  "version_5": {
+   "heads_without": 521,
+   "found": 344,
+   "helmet_wearers": 1181,
+   "wearers_called": 47,
+   "calls_that_fit_nobody": 37,
+   "frames": 494,
+   "mean_share_of_wearers_called_per_place": 0.0738,
+   "worst_place": "netherlands",
+   "worst_share": 0.1471
+  },
+  "version_5+D, single frame": {
+   "heads_without": 521,
+   "found": 344,
+   "helmet_wearers": 1181,
+   "wearers_called": 47,
+   "calls_that_fit_nobody": 37,
+   "frames": 494,
+   "mean_share_of_wearers_called_per_place": 0.0738,
+   "worst_place": "netherlands",
+   "worst_share": 0.1471
+  },
+  "version_5+D": {
+   "heads_without": 521,
+   "found": 348,
+   "helmet_wearers": 1181,
+   "wearers_called": 39,
+   "calls_that_fit_nobody": 42,
+   "frames": 494,
+   "mean_share_of_wearers_called_per_place": 0.0672,
+   "worst_place": "netherlands",
+   "worst_share": 0.1176
+  },
+  "A+D, single frame": {
+   "heads_without": 521,
+   "found": 372,
+   "helmet_wearers": 1181,
+   "wearers_called": 40,
+   "calls_that_fit_nobody": 36,
+   "frames": 494,
+   "mean_share_of_wearers_called_per_place": 0.0666,
+   "worst_place": "netherlands",
+   "worst_share": 0.1176
+  },
+  "A+D": {
+   "heads_without": 521,
+   "found": 349,
+   "helmet_wearers": 1181,
+   "wearers_called": 31,
+   "calls_that_fit_nobody": 41,
+   "frames": 494,
+   "mean_share_of_wearers_called_per_place": 0.0473,
+   "worst_place": "philippines",
+   "worst_share": 0.1053
+  },
+  "B+D, single frame": {
+   "heads_without": 521,
+   "found": 359,
+   "helmet_wearers": 1181,
+   "wearers_called": 31,
+   "calls_that_fit_nobody": 34,
+   "frames": 494,
+   "mean_share_of_wearers_called_per_place": 0.059,
+   "worst_place": "philippines",
+   "worst_share": 0.1579
+  },
+  "B+D": {
+   "heads_without": 521,
+   "found": 352,
+   "helmet_wearers": 1181,
+   "wearers_called": 21,
+   "calls_that_fit_nobody": 39,
+   "frames": 494,
+   "mean_share_of_wearers_called_per_place": 0.0477,
+   "worst_place": "philippines",
+   "worst_share": 0.1053
+  },
+  "A+B+D, single frame": {
+   "heads_without": 521,
+   "found": 353,
+   "helmet_wearers": 1181,
+   "wearers_called": 22,
+   "calls_that_fit_nobody": 30,
+   "frames": 494,
+   "mean_share_of_wearers_called_per_place": 0.0307,
+   "worst_place": "netherlands",
+   "worst_share": 0.0588
+  },
+  "A+B+D": {
+   "heads_without": 521,
+   "found": 353,
+   "helmet_wearers": 1181,
+   "wearers_called": 16,
+   "calls_that_fit_nobody": 36,
+   "frames": 494,
+   "mean_share_of_wearers_called_per_place": 0.0299,
+   "worst_place": "netherlands",
+   "worst_share": 0.0588
+  }
+ },
+ "people_by_number_of_judgements": {
+  "bare": {
+   "3": 339,
+   "2": 83,
+   "1": 32,
+   "0": 32
+  },
+  "worn": {
+   "3": 562,
+   "2": 150,
+   "1": 216,
+   "0": 37
+  },
+  "nobody": {
+   "3": 32,
+   "2": 32,
+   "1": 56,
+   "0": 82
+  }
+ },
+ "qualifies_before_the_speed_is_measured": [
+  "version_5+D",
+  "A+D",
+  "B+D",
+  "A+B+D"
+ ],
+ "choice_before_the_speed_is_measured": "A+B+D"
+}

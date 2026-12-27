@@ -28,6 +28,14 @@ def no_address(text: str) -> str:
     return MAIL.sub("[e-mail address removed]", text)
 
 
+def gentle() -> None:
+    """Let other programs on this computer go first."""
+    import os
+
+    import psutil
+    psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS if os.name == "nt" else 10)
+
+
 def sha(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 

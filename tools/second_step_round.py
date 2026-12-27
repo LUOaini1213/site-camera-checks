@@ -21,7 +21,7 @@ from sitecam.headcheck import cut, to_input
 from sitecam.paths import DATA, FRAMES, MODELS, RESULTS, VAR
 from sitecam.run import load_thresholds
 from tools import head_features as hf
-from tools.common import imread, sha, write_result
+from tools.common import gentle, imread, sha, write_result
 from tools.develop_fifth import A_HEAD, GROUPS, HEADS, Material, count, fit, frames_of, look, lowest, place, score, total
 from tools.repair_fourth import HeadNumbers
 from tools.train_headcheck import FILM_WEIGHT, MOST_WRONG
@@ -90,6 +90,24 @@ class Graphics:
         return out
 
 
+class Card:
+    """The same network in PyTorch on the graphics card, in batches."""
+
+    def __init__(self, size: str):
+        import torch
+
+        from tools.export_features import network
+        torch.set_num_threads(1)
+        self.torch, self.net, self.wide = torch, network(size).to("cuda"), {"small": 768, "base": 1536}[size]
+
+    def __call__(self, cuts: list[np.ndarray], batch: int = 16) -> np.ndarray:
+        out = [np.zeros((0, self.wide), np.float32)]
+        with self.torch.no_grad():
+            for k in range(0, len(cuts), batch):
+                out.append(self.net(self.torch.from_numpy(to_input(cuts[k:k + batch])).to("cuda")).cpu().numpy())
+        return np.concatenate(out)
+
+
 def sources():
     """(name, heads, public) in the order of tools/head_features.py and tools/develop_fifth.py."""
     yield "older films", hf.film_heads(frames_of(hf.USED_UP)), False
@@ -101,7 +119,8 @@ def sources():
 def make_numbers(what: str) -> None:
     """data/heads/round_<what>.npz; the finished blocks lie beside it until the end."""
     size, how = what.split("_")
-    net, folder, k, known = Graphics(size), HEADS / f"round_{what}", 0, {"bare": [], "film": []}
+    gentle()
+    net, folder, k, known = (Card if "--card" in sys.argv else Graphics)(size), HEADS / f"round_{what}", 0, {"bare": [], "film": []}
     folder.mkdir(exist_ok=True)
 
     def flush(cuts: list) -> None:
@@ -193,7 +212,7 @@ def helps(now: dict, before: dict) -> bool:
 class Round:
     """Everything that is needed to train and judge a variant."""
 
-    def __init__(self):
+    def __init__(self, net=Graphics):
         read = lambda name: dict(np.load(HEADS / f"round_{name}.npz")) if (HEADS / f"round_{name}.npz").exists() else None
         material, frames = Material(), frames_of([*hf.USED_UP, 4])
         self.val = material.val
@@ -204,7 +223,7 @@ class Round:
                  "film": np.concatenate([material.film["film"], np.full(len(material.public["x"]), "", object)])}
         self.parts = {"small": small, "small_changed": read("small_changed"), "base": read("base_plain"), "base_changed": read("base_changed")}
         places = [b for f in ("not_a_head", "not_a_head_5") for b in json.loads((DATA / f"{f}.json").read_text(encoding="utf-8"))["boxes"]]
-        self.numbers = {size: HeadNumbers(Graphics(size)) for size in ("small", "base") if self.parts[size] is not None}
+        self.numbers = {size: HeadNumbers(net(size)) for size in ("small", "base") if self.parts[size] is not None}
         self.no = {size: hf.collect(((imread(FRAMES / f"{b['frame']}.jpg"), b["head"], True, b["film"]) for b in places), h.numbers, public=False) for size, h in self.numbers.items()}
         self.a_head = {}
 

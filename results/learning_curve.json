@@ -1,0 +1,334 @@
+{
+ "what": "development: version 5's recipe trained on fewer places, one single frame per person, limits at equal heads",
+ "seed": 20261230,
+ "draws": {
+  "0": [
+   {
+    "heads_without": 521,
+    "found": 365,
+    "helmet_wearers": 1181,
+    "wearers_called": 35,
+    "calls_that_fit_nobody": 36,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0492,
+    "worst_place": "netherlands",
+    "worst_share": 0.1176,
+    "pairs_in_order": 0.9846528406595619,
+    "film_heads_on_average": 0
+   }
+  ],
+  "2": [
+   {
+    "heads_without": 521,
+    "found": 359,
+    "helmet_wearers": 1181,
+    "wearers_called": 22,
+    "calls_that_fit_nobody": 32,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0364,
+    "worst_place": "netherlands",
+    "worst_share": 0.1176,
+    "pairs_in_order": 0.9812356670149168,
+    "film_heads_on_average": 211
+   },
+   {
+    "heads_without": 521,
+    "found": 357,
+    "helmet_wearers": 1181,
+    "wearers_called": 48,
+    "calls_that_fit_nobody": 36,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0559,
+    "worst_place": "netherlands",
+    "worst_share": 0.1765,
+    "pairs_in_order": 0.9797424670362646,
+    "film_heads_on_average": 438
+   },
+   {
+    "heads_without": 521,
+    "found": 337,
+    "helmet_wearers": 1181,
+    "wearers_called": 56,
+    "calls_that_fit_nobody": 41,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0861,
+    "worst_place": "netherlands",
+    "worst_share": 0.1765,
+    "pairs_in_order": 0.982695903222521,
+    "film_heads_on_average": 390
+   },
+   {
+    "heads_without": 521,
+    "found": 374,
+    "helmet_wearers": 1181,
+    "wearers_called": 25,
+    "calls_that_fit_nobody": 30,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0404,
+    "worst_place": "netherlands",
+    "worst_share": 0.0882,
+    "pairs_in_order": 0.979421099986196,
+    "film_heads_on_average": 333
+   },
+   {
+    "heads_without": 521,
+    "found": 354,
+    "helmet_wearers": 1181,
+    "wearers_called": 53,
+    "calls_that_fit_nobody": 34,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0979,
+    "worst_place": "netherlands",
+    "worst_share": 0.1765,
+    "pairs_in_order": 0.9824688471016008,
+    "film_heads_on_average": 508
+   },
+   {
+    "heads_without": 521,
+    "found": 371,
+    "helmet_wearers": 1181,
+    "wearers_called": 33,
+    "calls_that_fit_nobody": 36,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0609,
+    "worst_place": "netherlands",
+    "worst_share": 0.1176,
+    "pairs_in_order": 0.9806133219636634,
+    "film_heads_on_average": 353
+   }
+  ],
+  "4": [
+   {
+    "heads_without": 521,
+    "found": 346,
+    "helmet_wearers": 1181,
+    "wearers_called": 69,
+    "calls_that_fit_nobody": 46,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0645,
+    "worst_place": "netherlands",
+    "worst_share": 0.1176,
+    "pairs_in_order": 0.9813778626493331,
+    "film_heads_on_average": 879
+   },
+   {
+    "heads_without": 521,
+    "found": 325,
+    "helmet_wearers": 1181,
+    "wearers_called": 89,
+    "calls_that_fit_nobody": 44,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0766,
+    "worst_place": "netherlands",
+    "worst_share": 0.1765,
+    "pairs_in_order": 0.9786923610624999,
+    "film_heads_on_average": 875
+   },
+   {
+    "heads_without": 521,
+    "found": 365,
+    "helmet_wearers": 1181,
+    "wearers_called": 61,
+    "calls_that_fit_nobody": 41,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0622,
+    "worst_place": "netherlands",
+    "worst_share": 0.1471,
+    "pairs_in_order": 0.9783993200366797,
+    "film_heads_on_average": 862
+   },
+   {
+    "heads_without": 521,
+    "found": 346,
+    "helmet_wearers": 1181,
+    "wearers_called": 45,
+    "calls_that_fit_nobody": 39,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0617,
+    "worst_place": "netherlands",
+    "worst_share": 0.2059,
+    "pairs_in_order": 0.9804287679604703,
+    "film_heads_on_average": 871
+   },
+   {
+    "heads_without": 521,
+    "found": 356,
+    "helmet_wearers": 1181,
+    "wearers_called": 47,
+    "calls_that_fit_nobody": 34,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0903,
+    "worst_place": "netherlands",
+    "worst_share": 0.2353,
+    "pairs_in_order": 0.9727887214567635,
+    "film_heads_on_average": 885
+   },
+   {
+    "heads_without": 521,
+    "found": 375,
+    "helmet_wearers": 1181,
+    "wearers_called": 31,
+    "calls_that_fit_nobody": 35,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0647,
+    "worst_place": "netherlands",
+    "worst_share": 0.1471,
+    "pairs_in_order": 0.981242057121137,
+    "film_heads_on_average": 963
+   }
+  ],
+  "6": [
+   {
+    "heads_without": 521,
+    "found": 331,
+    "helmet_wearers": 1181,
+    "wearers_called": 86,
+    "calls_that_fit_nobody": 44,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0859,
+    "worst_place": "shijiazhuang",
+    "worst_share": 0.1429,
+    "pairs_in_order": 0.9803933881378618,
+    "film_heads_on_average": 1078
+   },
+   {
+    "heads_without": 521,
+    "found": 333,
+    "helmet_wearers": 1181,
+    "wearers_called": 75,
+    "calls_that_fit_nobody": 40,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0907,
+    "worst_place": "netherlands",
+    "worst_share": 0.2353,
+    "pairs_in_order": 0.9779243701601589,
+    "film_heads_on_average": 1238
+   },
+   {
+    "heads_without": 521,
+    "found": 344,
+    "helmet_wearers": 1181,
+    "wearers_called": 44,
+    "calls_that_fit_nobody": 38,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0732,
+    "worst_place": "netherlands",
+    "worst_share": 0.1765,
+    "pairs_in_order": 0.9743166613516818,
+    "film_heads_on_average": 1413
+   },
+   {
+    "heads_without": 521,
+    "found": 341,
+    "helmet_wearers": 1181,
+    "wearers_called": 47,
+    "calls_that_fit_nobody": 37,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0651,
+    "worst_place": "netherlands",
+    "worst_share": 0.1176,
+    "pairs_in_order": 0.980994772730648,
+    "film_heads_on_average": 1306
+   },
+   {
+    "heads_without": 521,
+    "found": 349,
+    "helmet_wearers": 1181,
+    "wearers_called": 38,
+    "calls_that_fit_nobody": 34,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0626,
+    "worst_place": "netherlands",
+    "worst_share": 0.1176,
+    "pairs_in_order": 0.9765066598560797,
+    "film_heads_on_average": 1417
+   },
+   {
+    "heads_without": 521,
+    "found": 341,
+    "helmet_wearers": 1181,
+    "wearers_called": 56,
+    "calls_that_fit_nobody": 38,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0805,
+    "worst_place": "netherlands",
+    "worst_share": 0.1471,
+    "pairs_in_order": 0.9738905284469165,
+    "film_heads_on_average": 1257
+   }
+  ],
+  "7": [
+   {
+    "heads_without": 521,
+    "found": 344,
+    "helmet_wearers": 1181,
+    "wearers_called": 47,
+    "calls_that_fit_nobody": 37,
+    "frames": 494,
+    "mean_share_of_wearers_called_per_place": 0.0738,
+    "worst_place": "netherlands",
+    "worst_share": 0.1471,
+    "pairs_in_order": 0.9701316002212069,
+    "film_heads_on_average": 1551
+   }
+  ]
+ },
+ "mean": {
+  "0": {
+   "wearers_called": 35.0,
+   "found": 365.0,
+   "mean_share_of_wearers_called_per_place": 0.0492,
+   "pairs_in_order": 0.9847,
+   "film_heads_on_average": 0.0,
+   "lowest_and_highest_wearers_called": [
+    35,
+    35
+   ]
+  },
+  "2": {
+   "wearers_called": 39.5,
+   "found": 358.6667,
+   "mean_share_of_wearers_called_per_place": 0.0629,
+   "pairs_in_order": 0.981,
+   "film_heads_on_average": 372.1667,
+   "lowest_and_highest_wearers_called": [
+    22,
+    56
+   ]
+  },
+  "4": {
+   "wearers_called": 57.0,
+   "found": 352.1667,
+   "mean_share_of_wearers_called_per_place": 0.07,
+   "pairs_in_order": 0.9788,
+   "film_heads_on_average": 889.1667,
+   "lowest_and_highest_wearers_called": [
+    31,
+    89
+   ]
+  },
+  "6": {
+   "wearers_called": 57.6667,
+   "found": 339.8333,
+   "mean_share_of_wearers_called_per_place": 0.0763,
+   "pairs_in_order": 0.9773,
+   "film_heads_on_average": 1284.8333,
+   "lowest_and_highest_wearers_called": [
+    38,
+    86
+   ]
+  },
+  "7": {
+   "wearers_called": 47.0,
+   "found": 344.0,
+   "mean_share_of_wearers_called_per_place": 0.0738,
+   "pairs_in_order": 0.9701,
+   "film_heads_on_average": 1551.0,
+   "lowest_and_highest_wearers_called": [
+    47,
+    47
+   ]
+  }
+ },
+ "still_falling": true
+}
