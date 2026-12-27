@@ -44,7 +44,7 @@ def test_a_call_fits_by_the_head_even_if_the_body_box_has_another_shape():
     short = ([95, 0, 165, 150], .9, [112, 2, 146, 44], MISSING)
     calls, nobody = e.fit(lab, *found(short))
     assert nobody == [] and calls[0]["flagged"] and calls[0]["found"]
-    assert four.person_calls(lab, found(short)[0], [{"helmet": MISSING}], "helmet")[1] == 1               # the old way: missed, and a call that fits nobody
+    assert e.as_in_the_fourth_test(lab, found(short)[0], [MISSING]) == {"heads_without": 1, "found": 0, "helmet_wearers": 0, "wearers_called": 0, "calls_that_fit_nobody": 1}      # missed, and a call that fits nobody
     aside = ([95, 0, 165, 150], .9, [150, 2, 184, 44], MISSING)               # head 45 px to the side
     calls, nobody = e.fit(lab, *found(aside))
     assert len(nobody) == 1 and not calls[0]["found"]
@@ -188,10 +188,11 @@ def folder(tmp_path, monkeypatch):
                 monkeypatch.setattr(m, name, p)
     monkeypatch.setattr(e, "write_result", lambda name, data: write(paths["RESULTS"] / name, data))
     monkeypatch.setattr(e.Methods, "load", classmethod(lambda cls: networks()))
-    monkeypatch.setattr(e, "LEAST", {"heads_without": 24, "people_without": 12, "films_without": 12, "helmet_wearers": 24, "people_with_helmet": 12, "films_with_helmet": 12})
+    monkeypatch.setattr(e, "FILMS", 4)                                                                      # 4 films with 2 frames each: enough to try everything, and quick
+    monkeypatch.setattr(e, "LEAST", {"heads_without": 8, "people_without": 4, "films_without": 4, "helmet_wearers": 8, "people_with_helmet": 4, "films_with_helmet": 4})
     rows, all_ = [], []
     picture = cv2.imencode(".jpg", np.full((1080, 1920, 3), 255, np.uint8))[1].tobytes()
-    for f in range(12):
+    for f in range(4):
         for i in range(2):
             r = row(f"film{f}", 40 * i)
             (paths["FRAMES"] / f"{r['name']}.jpg").write_bytes(picture)
@@ -208,7 +209,7 @@ def folder(tmp_path, monkeypatch):
     write(paths["LABELS"] / "ai_draft" / "photo_1.json", {"boxes": [{"id": 1, "cls": "person", "box": [100, 50, 500, 900], "person": None}, {"id": 2, "cls": "no_helmet", "box": [200, 60, 420, 360], "person": 1}],
                                                           "done": True, "unusable": False, "seconds": 0})
     monkeypatch.setattr(e, "manifest", lambda k: rows if k == 5 else [{"name": "photo_1", "reserve": False}])
-    write(paths["DATA"] / "frames_manifest_5.json", {"frames": rows, "per_film": {f"film{f}": {"frames_planned": 2, "frames_drawn": 2} for f in range(12)}})
+    write(paths["DATA"] / "frames_manifest_5.json", {"frames": rows, "per_film": {f"film{f}": {"frames_planned": 2, "frames_drawn": 2} for f in range(4)}})
     write(paths["DATA"] / "thresholds_2.json", {})
     write(paths["LABELS"] / "check_sheet_5.json", {str(i + 1): p for i, p in enumerate(people_of_round_4(all_))})
     write(paths["LABELS"] / "author_check_5.json", {"named_wrong": []})
@@ -244,14 +245,15 @@ def test_it_scores_three_versions_once(folder, monkeypatch, capsys):
     assert ok.value.code == 0 and "everything is there" in capsys.readouterr().out
     score(monkeypatch)
     r = json.loads((folder / "results" / e.RESULT).read_text(encoding="utf-8"))
-    assert set(r["entries"]) == set(e.ENTRIES) and r["frames"] == 24 and r["enough_cases"] and not r["additional_frames_were_needed"]
+    assert set(r["entries"]) == set(e.ENTRIES) and r["frames"] == 8 and r["enough_cases"] and not r["additional_frames_were_needed"]
     three, v4, v5 = (r["entries"][f"version_{k}"] for k in (3, 4, 5))
-    assert [x["found"] for x in (three, v4, v5)] == [0, 24, 24] and [x["wearers_called"] for x in (three, v4, v5)] == [0, 24, 24]
-    assert [x["calls_that_fit_nobody"] for x in (three, v4, v5)] == [0, 48, 0]                              # version 4: a second box and somebody too close, per frame
+    assert [x["found"] for x in (three, v4, v5)] == [0, 8, 8] and [x["wearers_called"] for x in (three, v4, v5)] == [0, 8, 8]
+    assert [x["calls_that_fit_nobody"] for x in (three, v4, v5)] == [0, 16, 0]                              # version 4: a second box and somebody too close, per frame
     m = r["marks"]
     assert (m["1_finds_60_percent"], m["2_at_most_5_percent_of_wearers"], m["3_ten_points_more_than_version_3"], m["4_at_most_10_calls_per_100_frames_that_fit_nobody"]) == (True, False, True, True)
-    assert r["marks_from_the_single_frame"]["found"] == m["found"] == 1 and r["calls_that_fit_nobody"]["found_people_by_number_of_judgements"] == {"3": 48, "0": 24}
-    assert r["every_film_once"]["version_5"] == {"found": 1, "wearers_called": 1} and len(r["per_film"]["version_4"]) == 12
+    assert r["marks_from_the_single_frame"]["found"] == m["found"] == 1 and r["calls_that_fit_nobody"]["found_people_by_number_of_judgements"] == {"3": 16, "0": 8}
+    assert r["every_film_once"]["version_5"] == {"found": 1, "wearers_called": 1} and len(r["per_film"]["version_4"]) == 4
+    assert r["counted_as_in_the_fourth_test"]["version_4"] == {"heads_without": 8, "found": 8, "helmet_wearers": 8, "wearers_called": 8, "calls_that_fit_nobody": 16} and "counted" not in str(r["calls_that_fit_nobody"])
     assert len(r["starts"]) == 1 and "why_again" not in r["starts"][0] and r["films_with_fewer_frames_than_planned"] == [] and r["frames_per_film"]["film3"]["scored"] == 2
     p = json.loads((folder / "results" / e.PHOTOS).read_text(encoding="utf-8"))                             # white: "no hard hat" for both; on its own the photo would be too close
     assert p["photos"] == 1 and p["version_5"] == p["version_4"] == {"called": 1, "not_judged": 0}
@@ -312,6 +314,13 @@ def test_a_crash_with_the_photos_leaves_the_main_result_alone(folder, monkeypatc
     assert json.loads((folder / "results" / e.PHOTOS).read_text(encoding="utf-8"))["photos"] == 1 and (folder / "results" / e.RESULT).read_bytes() == main
 
 
+def test_a_photo_without_a_judgement_is_counted_and_does_not_stop_the_check(folder, monkeypatch):
+    m = networks()
+    monkeypatch.setattr(m.checks["version_5"], "scores", lambda img, boxes: [None] * len(boxes))
+    got = e.photo_check(e.LabelStore(folder / "data/labels/ai_draft", e.manifest("3c")).usable(), m)
+    assert got["photos"] == 1 and got["version_5"] == {"called": 0, "not_judged": 1} and got["version_4"] == {"called": 1, "not_judged": 0}
+
+
 def test_the_photos_come_last(folder, monkeypatch):
     with pytest.raises(SystemExit, match="after the main result"):
         score(monkeypatch, "--photos")
@@ -327,7 +336,7 @@ def test_a_film_that_loses_frames_is_named(folder, monkeypatch, capsys):
     score(monkeypatch)
     r = json.loads((folder / "results" / e.RESULT).read_text(encoding="utf-8"))
     assert r["films_with_fewer_frames_than_planned"] == ["film0"] and r["frames_per_film"]["film0"] == {"planned": 2, "drawn": 2, "scored": 1, "unusable": {"child": 1}, "with_a_gap": 0}
-    assert r["marks"]["1_finds_60_percent"] is None and "share" not in str(r["entries"]["version_5"]["with_a_hard_hat"])      # 23 of the 24 cases asked for
+    assert r["marks"]["1_finds_60_percent"] is None and "share" not in str(r["entries"]["version_5"]["with_a_hard_hat"])      # 7 of the 8 cases asked for
 
 
 def test_the_labeller_sees_what_is_left_and_nothing_else(folder, monkeypatch, capsys):
@@ -381,7 +390,8 @@ def renamed(folder, monkeypatch, change):
     (lambda f, m: (f / "results/speed_condition.json").unlink(), "which network version 5 uses is not decided"),
     (lambda f, m: (f / "models/dinov2_base.onnx").write_text("other"), "models/dinov2_base.onnx is missing or not the locked file"),
     (lambda f, m: renamed(f, m, lambda r: r | {"film": "bam"} if r["film"] == "film3" else r), "the film bam was used before"),
-    (lambda f, m: renamed(f, m, lambda r: None if r["film"] == "film3" else r), "only 11 films"),
+    (lambda f, m: renamed(f, m, lambda r: None if r["film"] == "film3" else r), "only 3 films with usable frames"),
+    (lambda f, m: [write(p, json.loads(p.read_text()) | {"boxes": [], "unusable": True, "why": "nobody"}) for p in (f / "data/labels/ai_draft").glob("film3_*.json")], "only 3 films with usable frames"),
     (lambda f, m: renamed(f, m, lambda r: None if r["name"] == "film3_0040" else r), "film3: 1 frames in the list, but 2 drawn")])
 def test_it_refuses_while_something_is_missing_or_against_the_plan(folder, monkeypatch, capsys, damage, message):
     damage(folder, monkeypatch)

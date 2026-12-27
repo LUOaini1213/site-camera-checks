@@ -943,7 +943,7 @@ All five together: about 1 in 4. **These chances are more likely too high than t
 
 ## Test of the fifth version: the plan that counts
 
-Written at 06:16 on 28 December 2026, after an independent check of the plan and before any film was fetched. No picture of a new film has been seen by a program or by me. **This text replaces "Test of the fifth version: plan" and "Changes to the plan of the test".** Both stay above as a record. Where they
+Written at 06:16 on 28 December 2026, after an independent check of the plan and before any film was fetched. No film has been downloaded; an AI assistant chose the films from small still pictures. **This text replaces "Test of the fifth version: plan" and "Changes to the plan of the test".** Both stay above as a record. Where they
 say something else, this text counts. The model files, the limit 0.59, the three looks and the five marks are unchanged.
 
 ### What is tested
@@ -957,7 +957,8 @@ say something else, this text counts. The model files, the limit 0.59, the three
 ### Films
 
 - At least 12 films from 12 different places, none of them London, Malta or a place of the fourth test. Free licence, no login, checksum noted. The full list with every reason is kept.
-- They were chosen by people from still pictures. No model took part in the choice.
+- A film of which no frame can be used does not count as one of the 12.
+- They are chosen from still pictures by an AI assistant. No detector and no classifier is run for the choice.
 - **What a model does before the scoring:** while the frames are drawn, the finder of version 5 looks for heads that are too tall (see below). It says yes or no for one second at a time. Nothing else of its output is shown or stored. No second step and no version is run on the films before the scoring.
 
 ### Frames
@@ -974,7 +975,7 @@ say something else, this text counts. The model files, the limit 0.59, the three
 
 - The rules are in one file, [labelling_rules_5.md](labelling_rules_5.md). It is complete; whoever labels needs nothing else. It differs from the rules of the earlier tests in some points and counts for this test.
 - **A picture without a person of 80 px or more is unusable** in this test, as are titles, blended pictures, children who can be recognised, and a head taller than 15% of the picture. The rules of the earlier tests called a picture without people usable. The labeller decides this from the picture, not from the finder: every person
-  is boxed, also one that a program might miss.
+  is boxed, also one that a program might miss. It follows that the test says nothing about false calls on an empty site.
 - An unusable frame is replaced by the next reserve of its film, as long as there is one.
 - **A label counts only when it is marked as finished.** Without the mark the program treats the frame as not labelled and does not score. An unusable frame needs its reason. A finished label without any person of 80 px is refused.
 - **Films that lose frames are named.** For every film the check and the result show how many frames were planned, how many are usable, and why the others are not. A film is not left out for having few.
@@ -1002,7 +1003,7 @@ For version 5 with three looks. The numbers are those of the fourth test.
 share in which every person counts once decides.
 
 **This test is easier than the fourth in places, and every report of its result says so.** Three looks help mark 2. Marks 1 and 4 become easier through the way of counting, not through a better program: a call now fits a person by the head as well, and frames with a tall head, where most double boxes were, are gone. How much this makes up
-is written below under "The fourth test counted in the new way". The single frame stands beside every mark, and version 4 stands beside version 5 in every table, counted in the same way.
+is written below under "The fourth test counted in the new way". The single frame stands beside every mark, and version 4 stands beside version 5 in every table, counted in the same way. All versions are counted once more as in the fourth test (by the body box alone, single frame).
 
 **Also given:** every film on its own; the mean over the films; mark 4 without the exceptions for small people and "ignore" areas; the place of every call that fits nobody; and the photos of cloth head coverings, repeated as a check. For version 5 each photo is first put into the middle of a grey picture of 1920 x 1080, so that
 "too close" is measured against the size of a real camera picture. The fourth test did that for the finder only. Heads that cannot be judged are counted.
@@ -1057,7 +1058,7 @@ Written at 06:34 on 28 December 2026. The earlier sections stay as they were wri
 
 ### How many cases to expect
 
-Written at 06:34 on 28 December 2026, after the rule for short films. From the counts in still pictures, made by eye before any download, scaled to the number of frames each film gives. No frame has been seen.
+Written at 06:34 on 28 December 2026, after the rule for short films. From the counts that an AI assistant made by eye on small still pictures before any download, scaled to the number of frames each film gives. No frame has been seen.
 
 | Film | Length | Frames | Reserves | Wearers (people) | Without a hard hat (people) |
 |---|---|---|---|---|---|
@@ -1083,3 +1084,15 @@ Written at 06:34 on 28 December 2026, after the rule for short films. From the c
 - **Wearers have a margin of two thirds, but the number of different people is thin:** 100 of 75. If the labeller can judge only three quarters of the people seen in the stills, the minimum is just met. The bridge in Santos, 18 people in short shots, matters most.
 - **Eleven of the fifteen films have no reserves,** so every unusable frame there is lost.
 - **So two or three more films would be sensible:** one or two with at least 10 different people in hard hats each, and one with several bare heads.
+
+### Rehearsal of the whole chain
+
+Done between 06:35 and 07:00 on 28 December 2026 in a separate copy of the repository, with 13 made-up films cut from used ones and labels made up by a program. **Its numbers mean nothing and are not stored here.** The list of films had clips of 22 to 131 seconds, one as Ogg video, one with two gaps of about 0.4 seconds, one in 3840 x 2160
+and two in AV1.
+
+- **It ran to its end:** drawing, labels through the same commands as real ones, the author's sheet with one head named wrong, `--check`, scoring, photos, marks. Both ways the minimum counts can turn out were run: verdicts, and counts only.
+- **Gaps:** in the clip with gaps all stored pictures were compared with the film at their own time, and none was in a wrong place. In a second clip with three gaps the old functions put 67 of 97 pictures into the wrong place, the new ones none.
+- **Crashes on purpose:** ended while judging frames, the program refused to start again without a reason and then went on. Ended during the photos, the main result stayed unchanged, and the photos could be repeated.
+- **Photos:** 58 of 58 could be judged by version 5. Without the grey surround 50 of them were too close.
+- **One mistake was found:** a film of which no frame could be used still counted as one of the 12. It no longer does.
+- **What it showed about short films:** in clips with people near the camera the rule about tall heads takes many seconds away. Two clips gave 11 of 20 and 8 of 13 frames. So the numbers of frames in the table above are the most a film can give.

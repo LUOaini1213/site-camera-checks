@@ -30,7 +30,7 @@ from sitecam.headcheck import HeadCheck, head_size, whole_height
 from sitecam.label_store import LabelStore
 from sitecam.paths import DATA, FRAMES, LABELS, MODELS, RESULTS
 from sitecam.run import load_thresholds
-from sitecam.scoring import ignore_areas, people_of
+from sitecam.scoring import ignore_areas, people_of, person_calls
 from sitecam.tracker import PersonTracker
 from tools import eval_fourth as four
 from tools.common import imread, manifest, sha, write_result
@@ -44,6 +44,7 @@ ENTRIES = (*(v + s for v in VERSIONS for s in ("", SINGLE)), "never_alert", "alw
 MAIN, SIMPLE = "version_5", ("never_alert", "always_alert")
 RESULT, STARTED, PHOTOS = "fifth_version.json", "fifth_version_started.json", "fifth_version_photos.json"
 SEED, MOST_WEARERS, FILMS, GAP_S = 20261231, 100, 12, 3
+OLD_WAY = ("heads_without", "found", "helmet_wearers", "wearers_called", "calls_that_fit_nobody")
 REASONS = ("title", "blend", "child", "tall_head", "nobody")            # why a picture is unusable, docs/labelling_rules_5.md
 LEAST = {"heads_without": 60, "people_without": 30, "films_without": 6, "helmet_wearers": 300, "people_with_helmet": 75, "films_with_helmet": 8}
 WRONG, NOBODY = .05, 10
@@ -221,19 +222,31 @@ def pictures_around(row: dict) -> dict[int, np.ndarray]:
     return {int(k): imread(FRAMES / "looks" / f"{row['name']}_{int(k):+d}.jpg") for k in row.get("looks", {})}
 
 
+def as_in_the_fourth_test(label: dict, people, states) -> dict[str, int]:
+    """One frame counted in the old way: a call fits a person by the body box alone, from the single frame, and every wearer counts."""
+    calls, extra = person_calls(label, people, [{"helmet": s} for s in states], "helmet")
+    bare = [c["flagged"] for c in calls if c["missing"]]
+    worn = [c["flagged"] for c in calls if not c["missing"]]
+    return dict(zip(OLD_WAY, (len(bare), sum(bare), len(worn), sum(worn), extra)))
+
+
 def run(frames, methods) -> tuple[list[dict], dict[str, list], dict]:
     keep, calls, strict, places, looks = counted_wearers(frames), defaultdict(list), defaultdict(int), {}, defaultdict(int)
+    old_way = {v: Counter({k: 0 for k in OLD_WAY}) for v in VERSIONS}
     for row, label in frames:
         for name, (people, boxes, states, judged_times) in methods(imread(FRAMES / f"{row['name']}.jpg"), pictures_around(row)).items():
             said, nobody = fit(label, people, boxes, states)
             calls[name].append(([c for c in said if c["missing"] or (row["name"], c["id"]) in keep], len(nobody)))
             strict[name] += len(fit(without_exceptions(label), people, boxes, states)[1])
+            if name.endswith(SINGLE):
+                old_way[name.removesuffix(SINGLE)].update(as_in_the_fourth_test(label, people, states))
             if name == MAIN:
                 for n in judged_times:
                     looks[str(n)] += 1
                 if nobody:
                     places[row["name"]] = nobody
-    return [r for r, _ in frames], dict(calls), {"without_exceptions": dict(strict), "places": places, "found_people_by_number_of_judgements": dict(sorted(looks.items(), reverse=True))}
+    return [r for r, _ in frames], dict(calls), {"without_exceptions": dict(strict), "places": places, "found_people_by_number_of_judgements": dict(sorted(looks.items(), reverse=True)),
+                                              "counted_as_in_the_fourth_test": {v: dict(c) for v, c in old_way.items()}}
 
 
 def marks(rows, calls: dict[str, list], ok: bool) -> dict:
@@ -356,8 +369,7 @@ def still_missing() -> tuple[list, bool, dict, list[str]]:
         return [], False, {}, ["data/frames_manifest_5.json: the frames are not drawn"]
     rows, notes = manifest(5), drawn()
     films = {r["film"] for r in rows}
-    out = [f"only {len(films)} films; the plan asks for {FILMS}"] if len(films) < FILMS else []
-    out += [f"the film {f} was used before" for f in sorted(films & set(USED))]
+    out = [f"the film {f} was used before" for f in sorted(films & set(USED))]
     for f in sorted(films):
         got = sorted(r["second"] for r in rows if r["film"] == f and not r["reserve"])
         n = notes.get(f, {"frames_drawn": 0, "frames_planned": 0})
@@ -366,6 +378,8 @@ def still_missing() -> tuple[list, bool, dict, list[str]]:
         if any(b - a < GAP_S for a, b in zip(got, got[1:])):
             out.append(f"{f}: frames less than {GAP_S} seconds apart")
     frames, more, todo = frames_to_score(rows, finished)
+    if not todo and len(used := {r["film"] for r, _ in frames}) < FILMS:               # a film of which nothing can be used is no film of the test
+        out.append(f"only {len(used)} films with usable frames; the plan asks for {FILMS}")
     out += todo + label_problems(rows) + pictures_problems(frames)
     if not (RESULTS / "speed_condition.json").exists():
         return frames, more, {}, [*out, "results/speed_condition.json: which network version 5 uses is not decided (python -m tools.looks_round speed)"]
@@ -440,6 +454,7 @@ def main() -> None:
     c, m = cases(frames), Methods.load()
     ok = enough(c)
     rows, calls, nobody = run(frames, m)
+    old_way = nobody.pop("counted_as_in_the_fourth_test")
     assert set(calls) == set(ENTRIES)
     shown = lambda s: s if ok else {k: s[k] for k in ("called", "of", "people")}              # too few cases: counts, no percentages
     table = lambda e: {k: v for k, v in tally(rows, calls[e]).items() if k != "missed_because" or e not in SIMPLE}
@@ -452,9 +467,12 @@ def main() -> None:
            "marks_from_the_single_frame": marks(rows, single_frame(calls), ok) | {"calls_per_100_frames_without_exceptions": 100 * nobody["without_exceptions"][MAIN + SINGLE] / len(rows)},
            "calls_that_fit_nobody": nobody, "every_film_once": {e: by_film_once(rows, calls[e]) for e in ENTRIES} if ok else None,
            "entries": {e: table(e) | {"without_a_hard_hat": shown(shares(rows, calls[e], True)), "with_a_hard_hat": shown(shares(rows, calls[e], False))} for e in ENTRIES},
+           "counted_as_in_the_fourth_test": {"what": "the same frames, the single frame, by the body box alone; only for comparing with the fourth test"} | old_way,
            "per_film": {e: per_film(rows, calls[e]) for e in ENTRIES if e not in SIMPLE}}
     write_result(RESULT, rounded(out))
     print(json.dumps({"three looks": rounded(out["marks"]) | {"5_speed": speed_mark()}, "single frame": rounded(out["marks_from_the_single_frame"])}, indent=1))
+    for e in (v + s for v in VERSIONS[:3] for s in ("", SINGLE)):
+        print(f"{e}: " + ", ".join(f"{k} {out['entries'][e][k]}" for k in OLD_WAY))
     print_lost(films)
     score_photos(m)
 
