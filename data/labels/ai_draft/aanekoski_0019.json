@@ -142,9 +142,9 @@
    "id": 13,
    "cls": "person",
    "box": [
-    839.0,
+    849.0,
     524.0,
-    930.0,
+    898.0,
     674.0
    ],
    "person": null,
@@ -276,11 +276,23 @@
     499.0
    ],
    "person": 23
+  },
+  {
+   "id": 25,
+   "cls": "person",
+   "box": [
+    839.0,
+    528.0,
+    922.0,
+    674.0
+   ],
+   "person": null,
+   "who": 113
   }
  ],
  "done": true,
  "unusable": false,
  "seconds": 0.0,
  "frame": "aanekoski_0019",
- "saved_utc": "2026-12-28T06:44:32Z"
+ "saved_utc": "2026-12-28T06:51:39Z"
 }

@@ -53,7 +53,7 @@
    "box": [
     622.0,
     8.0,
-    698.0,
+    690.0,
     148.0
    ],
    "person": null,
@@ -87,5 +87,5 @@
  "unusable": false,
  "seconds": 0.0,
  "frame": "miqua_0050",
- "saved_utc": "2026-12-28T06:33:43Z"
+ "saved_utc": "2026-12-28T06:59:26Z"
 }

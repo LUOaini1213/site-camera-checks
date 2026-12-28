@@ -17,9 +17,9 @@
    "cls": "person",
    "box": [
     1140.0,
-    82.0,
-    1570.0,
-    372.0
+    0.0,
+    1520.0,
+    365.0
    ],
    "person": null,
    "who": 102
@@ -41,5 +41,5 @@
  "unusable": false,
  "seconds": 0.0,
  "frame": "indonesia_0007",
- "saved_utc": "2026-12-28T06:14:45Z"
+ "saved_utc": "2026-12-28T07:01:50Z"
 }

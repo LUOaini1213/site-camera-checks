@@ -167,7 +167,7 @@
    "box": [
     1009.0,
     870.0,
-    1065.0,
+    1076.0,
     982.0
    ],
    "person": null,
@@ -208,11 +208,23 @@
    ],
    "person": null,
    "who": 418
+  },
+  {
+   "id": 19,
+   "cls": "person",
+   "box": [
+    840.0,
+    742.0,
+    875.0,
+    830.0
+   ],
+   "person": null,
+   "who": 409
   }
  ],
  "done": true,
  "unusable": false,
  "seconds": 0.0,
  "frame": "nyshed_0011",
- "saved_utc": "2026-12-28T06:25:58Z"
+ "saved_utc": "2026-12-28T07:01:53Z"
 }

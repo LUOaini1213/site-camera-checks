@@ -30,7 +30,7 @@
    "box": [
     0.0,
     752.0,
-    500.0,
+    522.0,
     1080.0
    ],
    "person": null,
@@ -77,5 +77,5 @@
  "unusable": false,
  "seconds": 0.0,
  "frame": "chernobyl_0075",
- "saved_utc": "2026-12-28T06:24:15Z"
+ "saved_utc": "2026-12-28T06:51:09Z"
 }

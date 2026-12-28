@@ -1,9 +1,21 @@
 {
- "boxes": [],
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    267.0,
+    592.0,
+    309.0,
+    677.0
+   ],
+   "person": null,
+   "who": 113
+  }
+ ],
  "done": true,
- "unusable": true,
+ "unusable": false,
  "seconds": 0.0,
- "why": "nobody",
  "frame": "republique_0020",
- "saved_utc": "2026-12-28T06:18:51Z"
+ "saved_utc": "2026-12-28T06:48:10Z"
 }

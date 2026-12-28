@@ -14,17 +14,6 @@
   },
   {
    "id": 2,
-   "cls": "helmet",
-   "box": [
-    664.0,
-    908.0,
-    682.0,
-    934.0
-   ],
-   "person": 1
-  },
-  {
-   "id": 3,
    "cls": "person",
    "box": [
     1798.0,
@@ -40,5 +29,5 @@
  "unusable": false,
  "seconds": 0.0,
  "frame": "santos_0011",
- "saved_utc": "2026-12-28T06:22:19Z"
+ "saved_utc": "2026-12-28T07:01:52Z"
 }

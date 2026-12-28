@@ -129,11 +129,23 @@
    ],
    "person": null,
    "who": 409
+  },
+  {
+   "id": 12,
+   "cls": "person",
+   "box": [
+    134.0,
+    416.0,
+    183.0,
+    494.0
+   ],
+   "person": null,
+   "who": 410
   }
  ],
  "done": true,
  "unusable": false,
  "seconds": 0.0,
  "frame": "ljubljana_0043",
- "saved_utc": "2026-12-28T06:34:40Z"
+ "saved_utc": "2026-12-28T07:01:07Z"
 }

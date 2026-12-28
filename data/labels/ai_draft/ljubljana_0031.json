@@ -84,6 +84,17 @@
   },
   {
    "id": 8,
+   "cls": "no_helmet",
+   "box": [
+    1108.0,
+    420.0,
+    1130.0,
+    442.0
+   ],
+   "person": 7
+  },
+  {
+   "id": 9,
    "cls": "person",
    "box": [
     1124.0,
@@ -95,7 +106,7 @@
    "who": 408
   },
   {
-   "id": 9,
+   "id": 10,
    "cls": "person",
    "box": [
     1281.0,
@@ -111,5 +122,5 @@
  "unusable": false,
  "seconds": 0.0,
  "frame": "ljubljana_0031",
- "saved_utc": "2026-12-28T06:34:38Z"
+ "saved_utc": "2026-12-28T07:01:08Z"
 }

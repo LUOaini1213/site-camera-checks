@@ -76,8 +76,8 @@
    "cls": "person",
    "box": [
     464.0,
-    481.0,
-    496.0,
+    488.0,
+    497.0,
     577.0
    ],
    "person": null,
@@ -85,19 +85,20 @@
   },
   {
    "id": 8,
-   "cls": "no_helmet",
+   "cls": "person",
    "box": [
-    473.0,
-    481.0,
-    494.0,
-    503.0
+    446.0,
+    498.0,
+    476.0,
+    577.0
    ],
-   "person": 7
+   "person": null,
+   "who": 308
   }
  ],
  "done": true,
  "unusable": false,
  "seconds": 0.0,
  "frame": "miqua_0022",
- "saved_utc": "2026-12-28T06:38:31Z"
+ "saved_utc": "2026-12-28T06:59:23Z"
 }

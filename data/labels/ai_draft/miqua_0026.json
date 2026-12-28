@@ -82,11 +82,23 @@
    ],
    "person": null,
    "who": 310
+  },
+  {
+   "id": 8,
+   "cls": "person",
+   "box": [
+    184.0,
+    385.0,
+    218.0,
+    456.0
+   ],
+   "person": null,
+   "who": 319
   }
  ],
  "done": true,
  "unusable": false,
  "seconds": 0.0,
  "frame": "miqua_0026",
- "saved_utc": "2026-12-28T06:38:32Z"
+ "saved_utc": "2026-12-28T06:59:24Z"
 }

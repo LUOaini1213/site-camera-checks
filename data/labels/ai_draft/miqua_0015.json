@@ -38,17 +38,6 @@
   },
   {
    "id": 4,
-   "cls": "helmet",
-   "box": [
-    295.0,
-    870.0,
-    306.0,
-    879.0
-   ],
-   "person": 3
-  },
-  {
-   "id": 5,
    "cls": "ignore",
    "box": [
     1446.0,
@@ -63,5 +52,5 @@
  "unusable": false,
  "seconds": 0.0,
  "frame": "miqua_0015",
- "saved_utc": "2026-12-28T06:28:06Z"
+ "saved_utc": "2026-12-28T06:59:22Z"
 }

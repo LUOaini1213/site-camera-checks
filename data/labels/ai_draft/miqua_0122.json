@@ -28,8 +28,8 @@
    "cls": "person",
    "box": [
     480.0,
-    336.0,
-    902.0,
+    298.0,
+    873.0,
     790.0
    ],
    "person": null,
@@ -74,5 +74,5 @@
  "unusable": false,
  "seconds": 0.0,
  "frame": "miqua_0122",
- "saved_utc": "2026-12-28T06:38:29Z"
+ "saved_utc": "2026-12-28T06:59:28Z"
 }

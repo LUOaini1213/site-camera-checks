@@ -88,8 +88,8 @@
    "box": [
     1025.0,
     513.0,
-    1131.0,
-    940.0
+    1190.0,
+    977.0
    ],
    "person": null,
    "who": 115
@@ -110,5 +110,5 @@
  "unusable": false,
  "seconds": 0.0,
  "frame": "aanekoski_0070",
- "saved_utc": "2026-12-28T06:18:01Z"
+ "saved_utc": "2026-12-28T06:51:40Z"
 }

@@ -106,11 +106,22 @@
    ],
    "person": null,
    "who": 402
+  },
+  {
+   "id": 10,
+   "cls": "no_helmet",
+   "box": [
+    1491.0,
+    357.0,
+    1529.0,
+    409.0
+   ],
+   "person": 9
   }
  ],
  "done": true,
  "unusable": false,
  "seconds": 0.0,
  "frame": "ljubljana_0058",
- "saved_utc": "2026-12-28T06:34:43Z"
+ "saved_utc": "2026-12-28T07:01:10Z"
 }

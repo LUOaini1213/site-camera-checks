@@ -185,11 +185,23 @@
    ],
    "person": null,
    "who": 106
+  },
+  {
+   "id": 17,
+   "cls": "person",
+   "box": [
+    268.0,
+    592.0,
+    307.0,
+    675.0
+   ],
+   "person": null,
+   "who": 113
   }
  ],
  "done": true,
  "unusable": false,
  "seconds": 0.0,
  "frame": "republique_0023",
- "saved_utc": "2026-12-28T06:18:51Z"
+ "saved_utc": "2026-12-28T06:48:09Z"
 }
