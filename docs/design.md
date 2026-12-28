@@ -1096,3 +1096,6 @@ and two in AV1.
 - **Photos:** 58 of 58 could be judged by version 5. Without the grey surround 50 of them were too close.
 - **One mistake was found:** a film of which no frame could be used still counted as one of the 12. It no longer does.
 - **What it showed about short films:** in clips with people near the camera the rule about tall heads takes many seconds away. Two clips gave 11 of 20 and 8 of 13 frames. So the numbers of frames in the table above are the most a film can give.
+
+**Speed measured (28 December 2026, 07:48 to 08:08).** Ten minutes each on a quiet laptop (processor 1 to 2% busy before the start), Iris Xe, Malta 1 as a stream: version 5 reads 8.9 pictures per second on average, version 4 reads 16.6 (`results/program_speed_5.json`,
+`results/program_speed.json`). Mark 5 is met by both, and the network of version 5 stays. Version 5 is uneven: single minutes lie between 4.1 and 15.2 pictures per second, two of the ten below 5. The larger second step runs once per person and second, so crowded minutes are slower.

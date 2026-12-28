@@ -1,0 +1,35 @@
+{
+ "film": "malta1",
+ "runtime": "openvino-GPU.0",
+ "version": "4",
+ "system": "Windows-10-10.0.26300-SP0",
+ "processor": "11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz",
+ "device": "Intel(R) Iris(R) Xe Graphics (iGPU)",
+ "openvino": "2025.4.1-20426-82bbf0292c5-releases/2025/4",
+ "busy_before_percent": 1.6,
+ "models_sha256": {
+  "ppe2.onnx": "6fed77ca4b0aa5a60a9df3d3180b52cef9c9adf083c2daefac033b2644c82a52",
+  "yolo11n_pose.onnx": "36eab0dae28bdad33d617c44490dd3613aaf63a9cb4be86bb46f59e8ba1abf80",
+  "headcheck_4.json": "99fdd2a4f4226db5146628386d31a7bcc82e0af605d488a91d871bf43fa1f151",
+  "dinov2_small.onnx": "813273679259a8d63932fe3e86357fd66f45d816eb711ca21947d698b36af0ec"
+ },
+ "minutes": 10.0,
+ "pictures": 9970,
+ "pictures_per_second": 16.6167,
+ "by_minute": [
+  16.22,
+  15.35,
+  16.62,
+  17.17,
+  15.93,
+  18.1,
+  15.81,
+  17.99,
+  15.87,
+  17.12
+ ],
+ "stream_drops": 0,
+ "events_stored": 346,
+ "processor_cores_used_by_the_program": 1.26,
+ "memory_gb": 1.1
+}
