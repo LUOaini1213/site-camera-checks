@@ -154,7 +154,7 @@ Also measured:
 * **Stream drops.** The stream was broken in 3 ways, once each. The program recovered every time, at the latest 3.6 seconds after the stream was back (mark: 15 seconds).
 * **Fewer repeats.** On three films of the first site the first version gave 4,710 "no helmet" alarms frame by frame, 154 with a 10-second timer and 58 with tracking and 3 seconds in a row (mark: at most a tenth of the first number). This counts alerts, not how many are right.
 * **Speed of the second step.** 52 ms per head on the processor and 19 ms on the built-in graphics of one laptop. The speed of the detector itself is **not measured yet**.
-* **Tests.** 201 of 201 mistakes planted in the code on purpose were caught.
+* **Tests.** 213 of 213 mistakes planted in the code on purpose were caught.
 <!-- /auto -->
 
 Every number on these pages is written by a program from the files in `results/`; a test fails if they differ. Causes of errors were judged by eye by AI assistants.

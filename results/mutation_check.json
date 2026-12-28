@@ -1,6 +1,6 @@
 {
- "planted": 201,
- "caught": 201,
+ "planted": 213,
+ "caught": 213,
  "mistakes": [
   {
    "file": "sitecam/rules.py",
@@ -990,6 +990,66 @@
   {
    "file": "tools/three_looks.py",
    "mistake": "two people share the looks of one track",
+   "caught": true
+  },
+  {
+   "file": "sitecam/run.py",
+   "mistake": "the program starts as an older version",
+   "caught": true
+  },
+  {
+   "file": "tools/get_models.py",
+   "mistake": "files of the user are overwritten",
+   "caught": true
+  },
+  {
+   "file": "tools/get_models.py",
+   "mistake": "a damaged file is copied",
+   "caught": true
+  },
+  {
+   "file": "tools/get_models.py",
+   "mistake": "version 5 gets the network of version 4",
+   "caught": true
+  },
+  {
+   "file": "tools/get_models.py",
+   "mistake": "a download is not checked",
+   "caught": true
+  },
+  {
+   "file": "tools/example_picture.py",
+   "mistake": "the example picture shows a face",
+   "caught": true
+  },
+  {
+   "file": "tools/update_readme.py",
+   "mistake": "causes are shown for another number of errors (fifth test)",
+   "caught": true
+  },
+  {
+   "file": "tools/update_readme.py",
+   "mistake": "a missed mark is told as met",
+   "caught": true
+  },
+  {
+   "file": "tools/update_readme.py",
+   "mistake": "the upper end of the range is not told",
+   "caught": true
+  },
+  {
+   "file": "tools/update_readme.py",
+   "mistake": "a mark that hangs on one film is told as safe",
+   "caught": true
+  },
+  {
+   "file": "tools/update_readme.py",
+   "mistake": "leaving a film out changes nothing",
+   "caught": true
+  },
+  {
+   "file": "tools/update_readme.py",
+   "mistake": "every mark of the fifth test reads met",
    "caught": true
   },
   {
