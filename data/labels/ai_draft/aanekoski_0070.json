@@ -1,0 +1,114 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    618.0,
+    473.0,
+    757.0,
+    650.0
+   ],
+   "person": null,
+   "who": 101
+  },
+  {
+   "id": 2,
+   "cls": "person",
+   "box": [
+    832.0,
+    338.0,
+    998.0,
+    1050.0
+   ],
+   "person": null,
+   "who": 102
+  },
+  {
+   "id": 3,
+   "cls": "no_helmet",
+   "box": [
+    888.0,
+    467.0,
+    944.0,
+    540.0
+   ],
+   "person": 2
+  },
+  {
+   "id": 4,
+   "cls": "person",
+   "box": [
+    615.0,
+    549.0,
+    773.0,
+    977.0
+   ],
+   "person": null,
+   "who": 103
+  },
+  {
+   "id": 5,
+   "cls": "no_helmet",
+   "box": [
+    657.0,
+    549.0,
+    729.0,
+    612.0
+   ],
+   "person": 4
+  },
+  {
+   "id": 6,
+   "cls": "person",
+   "box": [
+    802.0,
+    653.0,
+    825.0,
+    732.0
+   ],
+   "person": null,
+   "who": 104
+  },
+  {
+   "id": 7,
+   "cls": "person",
+   "box": [
+    744.0,
+    568.0,
+    986.0,
+    936.0
+   ],
+   "person": null,
+   "who": 114
+  },
+  {
+   "id": 8,
+   "cls": "person",
+   "box": [
+    1025.0,
+    513.0,
+    1131.0,
+    940.0
+   ],
+   "person": null,
+   "who": 115
+  },
+  {
+   "id": 9,
+   "cls": "no_helmet",
+   "box": [
+    1058.0,
+    513.0,
+    1112.0,
+    580.0
+   ],
+   "person": 8
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "aanekoski_0070",
+ "saved_utc": "2026-12-28T06:18:01Z"
+}

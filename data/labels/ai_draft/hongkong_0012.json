@@ -1,0 +1,90 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    782.0,
+    357.0,
+    901.0,
+    616.0
+   ],
+   "person": null,
+   "who": 201
+  },
+  {
+   "id": 2,
+   "cls": "helmet",
+   "box": [
+    803.0,
+    357.0,
+    838.0,
+    394.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    968.0,
+    470.0,
+    1117.0,
+    656.0
+   ],
+   "person": null,
+   "who": 202
+  },
+  {
+   "id": 4,
+   "cls": "helmet",
+   "box": [
+    974.0,
+    470.0,
+    1014.0,
+    511.0
+   ],
+   "person": 3
+  },
+  {
+   "id": 5,
+   "cls": "person",
+   "box": [
+    481.0,
+    789.0,
+    552.0,
+    957.0
+   ],
+   "person": null,
+   "who": 203
+  },
+  {
+   "id": 6,
+   "cls": "person",
+   "box": [
+    4.0,
+    195.0,
+    168.0,
+    330.0
+   ],
+   "person": null,
+   "who": 204
+  },
+  {
+   "id": 7,
+   "cls": "helmet",
+   "box": [
+    5.0,
+    217.0,
+    39.0,
+    252.0
+   ],
+   "person": 6
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "hongkong_0012",
+ "saved_utc": "2026-12-28T06:34:01Z"
+}

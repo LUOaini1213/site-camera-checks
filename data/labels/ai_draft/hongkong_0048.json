@@ -1,0 +1,44 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    0.0,
+    487.0,
+    304.0,
+    978.0
+   ],
+   "person": null,
+   "who": 201
+  },
+  {
+   "id": 2,
+   "cls": "person",
+   "box": [
+    885.0,
+    357.0,
+    1282.0,
+    1008.0
+   ],
+   "person": null,
+   "who": 202
+  },
+  {
+   "id": 3,
+   "cls": "helmet",
+   "box": [
+    986.0,
+    357.0,
+    1077.0,
+    470.0
+   ],
+   "person": 2
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "hongkong_0048",
+ "saved_utc": "2026-12-28T06:44:33Z"
+}

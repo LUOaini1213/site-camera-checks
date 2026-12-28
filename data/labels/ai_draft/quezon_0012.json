@@ -1,0 +1,55 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    733.0,
+    388.0,
+    936.0,
+    1000.0
+   ],
+   "person": null,
+   "who": 301
+  },
+  {
+   "id": 2,
+   "cls": "helmet",
+   "box": [
+    815.0,
+    388.0,
+    896.0,
+    447.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    762.0,
+    369.0,
+    1026.0,
+    1080.0
+   ],
+   "person": null,
+   "who": 302
+  },
+  {
+   "id": 4,
+   "cls": "helmet",
+   "box": [
+    884.0,
+    369.0,
+    977.0,
+    432.0
+   ],
+   "person": 3
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "quezon_0012",
+ "saved_utc": "2026-12-28T06:44:33Z"
+}
