@@ -1,0 +1,16 @@
+{
+ "what": "photos of cloth head coverings, each in the middle of a grey picture of 1920 x 1080; a check, not one of the marks",
+ "runtime": "openvino-GPU.0",
+ "commit": "379cc890cdacc2cac40f4edf231f157a0b7b13da",
+ "photos": 58,
+ "version_4": {
+  "called": 57,
+  "not_judged": 0
+ },
+ "version_5": {
+  "called": 58,
+  "not_judged": 0
+ },
+ "heads_the_finder_of_version_5_places": 52,
+ "of_these_called_by_version_5": 52
+}
