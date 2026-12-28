@@ -1,5 +1,6 @@
 import json
 import re
+from pathlib import Path
 
 import pytest
 
@@ -173,12 +174,14 @@ def test_a_mark_that_hangs_on_one_film_is_found():
     assert "ljubljana" not in update_readme.hangs_on(r)["4"] and "aanekoski" in update_readme.hangs_on(r)["4"]
 
 
-def test_a_third_of_the_people_count_in_no_mark():
-    """The number comes from the labels themselves."""
+def test_a_third_of_the_people_count_in_no_mark(monkeypatch):
+    """The number comes from the labels themselves. They are read beside this file, because the check with planted mistakes copies only the programs."""
     from sitecam.associate import UNKNOWN
     from sitecam.scoring import people_of
+    from tools import eval_fourth
     from tools.common import manifest
     from tools.eval_fifth import finished, frames_to_score
+    monkeypatch.setattr(eval_fourth, "LABELS", Path(__file__).resolve().parents[1] / "data" / "labels")
     r = json.loads((RESULTS / "fifth_version.json").read_text(encoding="utf-8"))
     people = [p for _, label in frames_to_score(manifest(5), finished)[0] for p in people_of(label) if p["scored"]]
     stored = json.loads((ROOT / "docs" / "fifth_test_errors.json").read_text(encoding="utf-8"))["people_whose_head_nobody_could_judge"]

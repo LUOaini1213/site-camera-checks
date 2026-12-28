@@ -632,7 +632,7 @@ def fifth_notes() -> str:
         f"{lost['in_plain_view']} stood in plain view, and {lost['found_but_box_under_80_px']} were found with a box just under the 80 px that count.",
         f"* **{sum(judged.values())} heads taken for hard hats.** {judged['cap']} caps, {judged['hair']} with short or smooth hair, {judged['bent']} times one worker who bends down.",
         f"* **{sum(wrong.values())} wrong calls on helmets.** {wrong['edge']} at the edge of the picture, {wrong['small']} very small or blurred, {wrong['bent']} on bent heads, {wrong['dark']} in the shade, {wrong['ear_muffs']} half covered by ear muffs, and {wrong['other_place']} times the program looked at another place.",
-        f"* **{sum(nobody.values())} calls that fit no labelled head.** All show real people without a hard hat, none a thing: {nobody['bent_worker_without_a_visible_head']} times the same bent worker whose head cannot be seen."])
+        f"* **{sum(nobody.values())} calls that fit no labelled head.** All show real people, none a thing, and by an independent recount none of them wears a hard hat. {nobody['bent_worker_without_a_visible_head']} times it is the same worker, bent down so far that the labels say \"cannot tell\"."])
 
 
 def fifth_limits() -> str:
@@ -827,7 +827,7 @@ def repair_line() -> list[str]:
         return []
     return [f"* **Calls that fit no labelled person may miss their mark.** With one film left out at a time there are {a['calls_that_fit_nobody']} on {a['frames']} used frames, {m['calls_that_fit_nobody']} of them on "
             f"{m['frames']} frames from Malta. Looked at one by one, {c['real_people']} of the {c['all']} are real people whom the labels box differently or leave out, {c['things']} are things and {c['second_boxes']} second boxes. "
-            + (f"Three repairs were tried, and none met the rule set before ([docs/results.md](docs/results.md))." if r["adopted"] == "as_it_is" else f"One repair was adopted: {REPAIR[r['adopted']]}.")]
+            + (f"Three repairs were tried, and none met the rule set before ([results.md](results.md))." if r["adopted"] == "as_it_is" else f"One repair was adopted: {REPAIR[r['adopted']]}.")]
 
 
 REPAIR = {"as_it_is": "As it is", "not_a_head": "\"Not a head\" as a third answer", "seen_by_the_pose_network_alone": "Higher score for people only the pose network sees",

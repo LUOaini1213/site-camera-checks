@@ -55,7 +55,7 @@ The gain over the fourth version is in the wrong calls, not in the heads found.
 * **64 people not found.** 21 are mostly hidden by other people and 21 partly by a digger shovel, a barrier or scaffold poles. 8 are small, 8 were taken together with a neighbour, 4 stood in plain view, and 2 were found with a box just under the 80 px that count.
 * **16 heads taken for hard hats.** 7 caps, 5 with short or smooth hair, 4 times one worker who bends down.
 * **16 wrong calls on helmets.** 4 at the edge of the picture, 4 very small or blurred, 3 on bent heads, 2 in the shade, 1 half covered by ear muffs, and 2 times the program looked at another place.
-* **9 calls that fit no labelled head.** All show real people without a hard hat, none a thing: 6 times the same bent worker whose head cannot be seen.
+* **9 calls that fit no labelled head.** All show real people, none a thing, and by an independent recount none of them wears a hard hat. 6 times it is the same worker, bent down so far that the labels say "cannot tell".
 <!-- /auto -->
 
 <details><summary>Every film on its own</summary>

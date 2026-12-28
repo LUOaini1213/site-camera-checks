@@ -1152,7 +1152,7 @@ added to the 15 of the table above before anything was downloaded, as proposed t
 | the program looked at another place (a camera held above the head; the chest) | 2 |
 | ear muffs cover half of the helmet | 1 |
 
-The 9 calls that fit nobody all show real people: six times the same worker who bends down so far that no head can be seen, twice one box around two people, once somebody half hidden by a barrel. No thing was called. None of these people wears a hard hat; the labels say "cannot tell" for them or have them in another box.
+The 9 calls that fit nobody all show real people: six times the same worker who bends down so far that no head can be seen, twice one box around two people, once somebody half hidden by a barrel. No thing was called. By the recount below none of these people wears a hard hat; the labels say "cannot tell" for them or have them in another box.
 
 **Counted again by somebody else.** On the same day another AI assistant, which had not taken part, ran the locked files on the processor with 32-bit numbers and counted with a program of its own: 288 of 370 heads found, 15 of 443 helmets called, 10 calls that fit nobody, a lead of 12.2 points. All marks hold. The small
 differences are borderline heads. It also looked at the labels: of 40 random helmets one should be "cannot tell", and in 30 random frames no clear person of 80 px was without a box. Of the people marked "cannot tell" it would have judged some. With its labels about 74% would be found and 3.7% called. It counts 58 calls about people marked "cannot tell", where the way of counting in the test gives 54. Two things it could not
