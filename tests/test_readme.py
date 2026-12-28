@@ -124,7 +124,7 @@ def test_the_fourth_test_is_told_with_its_misses(monkeypatch):
     r = json.loads((RESULTS / "fourth_version.json").read_text(encoding="utf-8"))
     text = update_readme.fourth_intro(r)
     assert "64 of 78" in text and "46 of 522" in text and "two are missed" in text
-    assert "**missed: wrong calls on helmet wearers and calls that fit nobody**" in update_readme.fourth_state()
+    assert text == update_readme.fourth_result() and "three of five met" in update_readme.versions() and "all five met" in update_readme.versions()
     better = json.loads(json.dumps(r))
     better["marks"] |= {k: True for k in r["marks"] if k[0] in "1234"}
     for speed, words in ((True, "five are met and none are missed"), (False, "four are met and one are missed"), (None, "four are met and none are missed, and one, the speed")):
@@ -139,6 +139,49 @@ def test_what_was_judged_by_eye_about_the_fourth_version_must_fit_the_counts():
         other = json.loads(json.dumps(r))
         other["entries"]["version_4"][key] += 1
         assert update_readme.review_of_fourth_test(other) is None
+
+
+def test_the_fifth_test_is_told_with_its_weak_points(monkeypatch):
+    r = json.loads((RESULTS / "fifth_version.json").read_text(encoding="utf-8"))
+    text, notes = update_readme.fifth_intro(r), update_readme.fifth_notes()
+    for words in ("290 of 370", "16 of 443", "64 of the 80 missed", "15 of 31", "9 of 22", "goes up to 6.4%", "All five marks", "not a safety system"):
+        assert words in text, words
+    for words in ("155 of 214", "69% of the heads", "3.9% of the helmet wearers", "585 of the 938", "would have had 10 calls", "all 91 people", "AI assistants"):
+        assert words in notes, words
+    m = json.loads(json.dumps(r))
+    m["marks"] |= {"2_at_most_5_percent_of_wearers": False, "wearers_called_range95": [.01, .049]}
+    text = update_readme.fifth_intro(m)
+    assert "four are met" in text and "All five" not in text and "95% range" not in text
+    monkeypatch.setattr(update_readme, "speed_ok", lambda *a: None)
+    assert "Of the five marks set in advance four are met." in update_readme.fifth_intro(r)
+
+
+def test_marks_of_the_fifth_test_show_a_miss_as_a_miss(tmp_path, monkeypatch):
+    r = json.loads((RESULTS / "fifth_version.json").read_text(encoding="utf-8"))
+    speed = (RESULTS / "program_speed_5.json").read_text(encoding="utf-8")
+    monkeypatch.setattr(update_readme, "RESULTS", tmp_path)
+    (tmp_path / "program_speed_5.json").write_text(speed, encoding="utf-8")
+
+    def rows(**change):
+        (tmp_path / "fifth_version.json").write_text(json.dumps(r | {"marks": r["marks"] | change}), encoding="utf-8")
+        return [[c.strip() for c in line.split("|")[2:6]] for line in update_readme.fifth_marks().split("\n")[2:]]
+    assert [x[3] for x in rows()] == ["met"] * 5 and rows()[1][:3] == ["16 of 443, 3.6%", "1.3 to 6.4%", "16 of 443, 3.6%"]
+    now = rows(**{"1_finds_60_percent": False, "3_ten_points_more_than_version_3": None})
+    assert [x[3] for x in now] == ["**missed**", "met", "no verdict", "met", "met"]
+
+
+def test_causes_of_the_fifth_test_must_fit_the_counts():
+    r = json.loads((RESULTS / "fifth_version.json").read_text(encoding="utf-8"))
+    assert update_readme.errors_of_fifth_test(r) and update_readme.errors_of_fifth_test(None) is None
+    for change in (lambda v: v.update(wearers_called=17), lambda v: v.update(calls_that_fit_nobody=8), lambda v: v["missed_because"].update(person_not_found=65), lambda v: v["missed_because"].update(judged_a_hard_hat=15)):
+        other = json.loads(json.dumps(r))
+        change(other["entries"]["version_5"])
+        assert update_readme.errors_of_fifth_test(other) is None
+    cases = json.loads((ROOT / "docs" / "fifth_test_errors.json").read_text(encoding="utf-8"))["cases"]
+    assert {b["frame"]: sum(x["frame"] == b["frame"] for x in cases["calls_that_fit_nobody"]) for b in cases["calls_that_fit_nobody"]} == {f: len(b) for f, b in r["calls_that_fit_nobody"]["places"].items()}
+    films = lambda *kinds: {f: sum(x["frame"].startswith(f + "_") for k in kinds for x in cases[k]) for f in r["per_film"]["version_5"]}
+    assert films("people_not_found", "heads_judged_to_be_a_hard_hat") == {f: t["heads_without"] - t["found"] for f, t in r["per_film"]["version_5"].items()}
+    assert films("wrong_calls_on_helmet_wearers") == {f: t["wearers_called"] for f, t in r["per_film"]["version_5"].items()}
 
 
 def test_the_fifth_version_is_marked_as_development():

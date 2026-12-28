@@ -1,0 +1,16 @@
+{
+ "ppe2.onnx": {
+  "what": "the detector: YOLO11n, trained on Construction-PPE and 100 frames of three London films (second version)",
+  "sha256": "c21d86ab1f398243858f954becf25504995b554de65d37272c55abc4d4a57b31",
+  "network_sha256": "afb45eae524beae1e289c0063952d8162ff974e8a7b8f8ee0c7d7c3fbc39a2eb",
+  "sha256_of_the_tested_file": "6fed77ca4b0aa5a60a9df3d3180b52cef9c9adf083c2daefac033b2644c82a52"
+ },
+ "headcheck_5.json": {
+  "what": "the second step of version 5: weights and limits of two logistic regressions on the numbers of DINOv2-base",
+  "sha256": "3c45562e21e43774807f1d588a0af47f39e2b4e3310959bc234f5eaa2ebb3f08"
+ },
+ "headcheck_4.json": {
+  "what": "the second step of version 4: weights and limit of one logistic regression on the numbers of DINOv2-small",
+  "sha256": "99fdd2a4f4226db5146628386d31a7bcc82e0af605d488a91d871bf43fa1f151"
+ }
+}

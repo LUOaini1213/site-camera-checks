@@ -221,6 +221,17 @@ MUTATIONS = [
     ("tools/eval_fifth.py", "if not r.get(\"middle_picture_differs_by\", 1e9) <= SAME_PICTURE]", "if False]", "frames whose middle picture is another one are scored", "eval_fifth"),
     ("tools/eval_fifth.py", "len(worn), sum(worn), extra)", "len(worn), sum(worn), 0)", "the old way of counting hides the calls that fit nobody", "eval_fifth"),
     ("tools/three_looks.py", "if i not in out and names[j] not in out.values():", "if i not in out:", "two people share the looks of one track", "three_looks"),
+    # the public version
+    ("sitecam/run.py", 'default=MODELS / "headcheck_5.json"', 'default=MODELS / "headcheck_4.json"', "the program starts as an older version", "get_models"),
+    ("tools/get_models.py", "        if (MODELS / name).exists():\n            continue\n", "", "files of the user are overwritten", "get_models"),
+    ("tools/get_models.py", "    if (got := sha(source)) != want:", "    if False:", "a damaged file is copied", "get_models"),
+    ("tools/get_models.py", "export_features.make(SIZE[version], download=True)", "export_features.make(\"small\", download=True)", "version 5 gets the network of version 4", "get_models"),
+    ("tools/get_models.py", 'w["bytes"], w["sha256"])', 'w["bytes"], None)', "a download is not checked", "get_models"),
+    ("tools/example_picture.py", "blur_areas(img, [grow(h) for h in heads if h is not None])", "img", "the example picture shows a face", "get_models"),
+    ("tools/update_readme.py", "== want and all(set(c)", "and all(set(c)", "causes are shown for another number of errors (fifth test)", "readme"),
+    ("tools/update_readme.py", '"All five marks that were set in advance are met." if met == "all" else', '"All five marks that were set in advance are met." if True else', "a missed mark is told as met", "readme"),
+    ("tools/update_readme.py", 'if high > .05 else "") +\n        " The test looks', 'if False else "") +\n        " The test looks', "the upper end of the range is not told", "readme"),
+    ("tools/update_readme.py", 'met = lambda x: "no verdict" if x is None else "met" if x else "**missed**"\n    span', 'met = lambda x: "met"\n    span', "every mark of the fifth test reads met", "readme"),
     ("tools/update_readme.py", "only = m[mark] and not plain[mark]", "only = False", "a mark met only by the milder reading is not named", "readme"),
     ("tools/update_readme.py", 'if c["all"] != a["calls_that_fit_nobody"] or c["malta"]', 'if c["malta"]', "what was seen by eye is shown for other counts of calls", "readme"),
     ("tools/update_readme.py", 'v["pictures_per_second"] >= 5 if speed else None', 'v["pictures_per_second"] >= 5 if v else None', "a short run is shown as a met speed mark", "readme"),
@@ -234,7 +245,7 @@ def tests_pass(file: str | None, text: str, pattern: str) -> bool:
     """Copy the package, put `text` into `file` (None: change nothing) and run the matching tests on the copy."""
     with tempfile.TemporaryDirectory(prefix="sitecam_mut_") as tmp:
         t = Path(tmp)
-        for folder in ("sitecam", "tools", "web", "docs", "results"):
+        for folder in ("sitecam", "tools", "web", "docs", "results", "weights"):
             shutil.copytree(ROOT / folder, t / folder, ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copy(ROOT / "README.md", t)
         (t / "data").mkdir()

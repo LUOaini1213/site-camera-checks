@@ -20,19 +20,19 @@ from sitecam.paths import MODELS
 from tools.common import sha, write_result
 
 # name, revision, SHA-256 of model.safetensors as Hugging Face lists it
-NETWORKS = {"small": ("facebook/dinov2-small", "ed25f3a31f01632728cabb09d1542f84ab7b0056", None),
+NETWORKS = {"small": ("facebook/dinov2-small", "ed25f3a31f01632728cabb09d1542f84ab7b0056", "ae1e99fcefd534ed978cdeb8326f08030c96e28b7a81ffcbc98a857c84d14be1"),
             "base": ("facebook/dinov2-base", "f9e44c814b77203eaa57a6bdbbd535f21ede1415", "d73036b56966966d07975d696bde331762f37297e2f095de8cea0040c3aa0841")}
 
 
-def network(size: str = "small"):
-    """PyTorch module: pictures (n, 3, 224, 224) -> (n, 768), or (n, 1536) for the larger network."""
+def network(size: str = "small", download: bool | None = None):
+    """PyTorch module: pictures (n, 3, 224, 224) -> (n, 768), or (n, 1536) for the larger network. Stops if the file is not the published one."""
     name, revision, want = NETWORKS[size]
-    if "--download" not in sys.argv:
+    if not ("--download" in sys.argv if download is None else download):
         os.environ["HF_HUB_OFFLINE"] = "1"
     import torch
     from huggingface_hub import hf_hub_download
     from transformers import AutoModel
-    if want and (got := sha(hf_hub_download(name, "model.safetensors", revision=revision))) != want:
+    if (got := sha(hf_hub_download(name, "model.safetensors", revision=revision))) != want:
         raise SystemExit(f"{name}: SHA-256 is {got}, expected {want}")
 
     class Net(torch.nn.Module):
@@ -46,11 +46,11 @@ def network(size: str = "small"):
     return Net().eval()
 
 
-def main() -> None:
+def make(size: str, download: bool | None = None) -> dict:
+    """Writes the ONNX file, compares it with PyTorch and returns what is known about it."""
     import torch
     torch.set_num_threads(2)
-    size = "base" if "--base" in sys.argv else "small"
-    net, out = network(size), MODELS / f"dinov2_{size}.onnx"
+    net, out = network(size, download), MODELS / f"dinov2_{size}.onnx"
     x = torch.from_numpy(np.random.default_rng(0).normal(size=(1, 3, CUT_PX, CUT_PX)).astype(np.float32))
     MODELS.mkdir(exist_ok=True)
     with torch.no_grad():
@@ -67,9 +67,13 @@ def main() -> None:
         print(runtime, "largest difference from PyTorch:", f"{worst[runtime]:.1e}", flush=True)
     if not worst or max(worst.values()) > 1e-4:
         raise SystemExit("the exported file does not give the same numbers as PyTorch")
-    write_result("features_export.json" if size == "small" else "features_export_base.json", {"network": NETWORKS[size][0], "revision": NETWORKS[size][1], "licence": "Apache-2.0", "file_sha256": sha(out),
-                                          "megabytes": round(out.stat().st_size / 1e6, 1), "numbers_per_head": int(want.shape[1]),
-                                          "largest_difference_from_pytorch": worst})
+    return {"network": NETWORKS[size][0], "revision": NETWORKS[size][1], "licence": "Apache-2.0", "file_sha256": sha(out), "megabytes": round(out.stat().st_size / 1e6, 1),
+            "numbers_per_head": int(want.shape[1]), "largest_difference_from_pytorch": worst}
+
+
+def main() -> None:
+    size = "base" if "--base" in sys.argv else "small"
+    write_result("features_export.json" if size == "small" else "features_export_base.json", make(size))
 
 
 if __name__ == "__main__":

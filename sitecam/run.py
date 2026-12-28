@@ -1,7 +1,7 @@
 """Watch one stream and serve the event page.
 
-    python -m sitecam.run --source rtsp://127.0.0.1:8554/site --runtime openvino-GPU.0      # the fourth version
-    python -m sitecam.run --source ... --headcheck models/headcheck_5.json                  # the fifth version: development, not tested on new films
+    python -m sitecam.run --source rtsp://127.0.0.1:8554/site --runtime openvino-GPU.0      # the fifth version
+    python -m sitecam.run --source ... --headcheck models/headcheck_4.json                  # the fourth version
     python -m sitecam.run --source ... --finder old --headcheck models/headcheck.json       # the third version
     python -m sitecam.run --source ... --finder old --headcheck none                        # the second version: the detector decides alone
     python -m sitecam.run                    # no camera: only look through the events already recorded
@@ -46,7 +46,7 @@ def arguments() -> argparse.ArgumentParser:
     ap.add_argument("--finder", choices=["wide", "old"], default="wide", help="wide: a second network adds people and heads; old: the detector alone finds them")
     ap.add_argument("--pose", type=Path, default=MODELS / "yolo11n_pose.onnx", help="the second network of the wide finder")
     ap.add_argument("--runtime", default="onnxruntime-cpu", help="or openvino-GPU.0")
-    ap.add_argument("--headcheck", type=Path, default=MODELS / "headcheck_4.json", help="file of the second step; none: the detector decides alone, only with --finder old")
+    ap.add_argument("--headcheck", type=Path, default=MODELS / "headcheck_5.json", help="file of the second step, headcheck_4.json for the fourth version; none: the detector decides alone, only with --finder old")
     ap.add_argument("--features", type=Path, help="picture network of the second step; normally the one that its file names")
     ap.add_argument("--fps", type=float, default=PROCESS_FPS, help="pictures per second taken from the stream; other values are for measuring the speed")
     ap.add_argument("--store", type=Path, default=VAR / "events")
@@ -78,7 +78,7 @@ def build(a, store: EventStore | None) -> Pipeline:
     if second and Path(a.headcheck).exists():
         needed.append(a.features or network_of(a.headcheck))
     if missing := [Path(p).name for p in needed if not Path(p).exists()]:
-        raise SystemExit(f"not found: {', '.join(missing)}. docs/reproduce.md says how to make these files.")
+        raise SystemExit(f"not found: {', '.join(missing)}. `python -m tools.get_models` fetches them for the fifth version; docs/reproduce.md says how the others are made.")
     check = HeadCheck.load(a.headcheck, a.features, a.runtime) if second else None
     return Pipeline(Detector(a.model, a.runtime), PersonTracker(high=POSE_PERSON if wide else limits[PERSON]), limits,
                     source=a.source.rsplit("/", 1)[-1], run=a.run, store=store, headcheck=check,

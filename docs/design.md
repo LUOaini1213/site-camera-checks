@@ -1099,3 +1099,63 @@ and two in AV1.
 
 **Speed measured (28 December 2026, 07:48 to 08:08).** Ten minutes each on a quiet laptop (processor 1 to 2% busy before the start), Iris Xe, Malta 1 as a stream: version 5 reads 8.9 pictures per second on average, version 4 reads 16.6 (`results/program_speed_5.json`,
 `results/program_speed.json`). Mark 5 is met by both, and the network of version 5 stays. Version 5 is uneven: single minutes lie between 4.1 and 15.2 pictures per second, two of the ten below 5. The larger second step runs once per person and second, so crowded minutes are slower.
+
+### Result of the fifth test
+
+Scored once, at 15:06 on 28 December 2026, with the command and the files fixed before (`results/fifth_version.json`, one start, no crash). 18 films, 270 frames drawn, **225 frames scored** with 370 heads without a hard hat (91 people, 10 films) and 443 helmet wearers (134 people, 14 films). Three films were
+added to the 15 of the table above before anything was downloaded, as proposed there: a station in Manila, the concreting at a museum in Cologne and a school repair in Indonesia.
+
+| Mark | Three looks | 95% range | Single frame | |
+|---|---|---|---|---|
+| 1, at least 60% of the heads found | 290 of 370, 78% | 61 to 86% | 290 of 370, 78% | met |
+| 2, at most 5% of the wearers called | 16 of 443, 3.6% | 1.3 to 6.4% | 16 of 443, 3.6% | met |
+| 3, at least 10 points more than version 3 | 12.7 points | 5.8 to 30.9 | 20.5 points | met |
+| 4, at most 10 calls per 100 frames that fit nobody | 4.0 | | 2.2 | met |
+| 5, at least 5 pictures per second | 8.9 over ten minutes | single minutes 4.1 to 15.2 | | met |
+
+- **How sure is it?** The marks ask for the values, and only mark 3 asks for a range. The range of mark 2 reaches above 5%, the range of mark 1 ends just above 60%. Other films could give another verdict.
+- **Every person counted once:** 69% of the heads found, 3.9% of the wearers called. **Every film counted once:** 75% and 3.6%.
+- **One film gives 156 of the 370 heads.** Without it 155 of 214 are found (72%), and version 3 finds 114.
+- **Three looks changed little.** They took away 5 wrong calls and brought 5 others, 3 heads were found more and 3 fewer, and there are 9 instead of 5 calls that fit nobody. The gain seen in development did not come back.
+- **Version 4 on the same frames,** counted in the same way: 301 heads found (81%), 55 wearers called (12.4%), 8 calls per 100 frames that fit nobody. Version 5 finds 11 heads fewer and makes less than a third of the wrong calls.
+- **Frames.** Eight of the 18 films gave fewer frames than planned because of heads near the camera, one because of fades. Of the 938 seconds at which the finder looked, 585 were passed over because it placed a head taller than 15% of the picture. In the archive film only 4 of 20 frames could be used. So the test says little about people close to the camera.
+- **The photos of cloth head coverings:** 58 of 58 are called when the place of the head is given. The finder places 52 of these heads by itself, and all 52 are called.
+
+**The errors one by one.** An AI assistant looked at each of them on enlarged cut-outs after the scoring; the list is in [fifth_test_errors.json](fifth_test_errors.json).
+
+| 64 people without a hard hat who were not found | |
+|---|---|
+| mostly hidden by other people | 21 |
+| partly hidden by a digger shovel, a barrier, scaffold poles, a car or a window | 21 |
+| small, 82 to 104 px, in the background | 8 |
+| taken together with a neighbour: one box for two people, or the head of the neighbour | 8 |
+| in plain view, but dark, blurred or on a scooter | 4 |
+| found and called, but with a box just under 80 px, which does not count | 2 |
+
+| 16 heads that were found and judged to be a hard hat (9 people) | |
+|---|---|
+| white knit cap, yellow or camouflage cap (3 people) | 7 |
+| short or smooth hair | 5 |
+| one worker who bends down | 4 |
+
+| 16 helmet wearers wrongly called (15 people, 7 films) | |
+|---|---|
+| the edge of the picture cuts the helmet off or touches it | 4 |
+| helmet 16 to 37 px wide, blurred or behind a fence | 4 |
+| head bent forward, helmet well visible | 3 |
+| in the shade or against the light | 2 |
+| the program looked at another place (a camera held above the head; the chest) | 2 |
+| ear muffs cover half of the helmet | 1 |
+
+The 9 calls that fit nobody all show real people: six times the same worker who bends down so far that no head can be seen, twice one box around two people, once somebody half hidden by a barrel. No thing was called.
+
+### What a sixth version would try
+
+An outlook, nothing of it has been tried. The 18 films are used up now and could serve as development material.
+
+1. **Heads without bodies.** 42 of the 80 missed heads belong to people of whom others or things hide a part. A head that is seen without a body is not used today. It could count as a person of its own.
+2. **Two heads in one box.** Where two heads lie in one person box, two people could be made of it (8 misses, 2 calls that fit nobody).
+3. **Small people.** Look at the picture once more in parts and at a larger scale. That costs speed: version 5 has only 4 to 15 pictures per second.
+4. **No judgement at the edge.** A helmet that touches the edge of the picture could wait for the next look (4 of the 16 wrong calls).
+5. **More different caps** among the training pictures, as single photos from many places.
+6. **A test of alerts instead of frames.** A camera that does not move, hours instead of minutes, and a count of right and wrong alerts per hour. No film with a free licence that would do was found so far.

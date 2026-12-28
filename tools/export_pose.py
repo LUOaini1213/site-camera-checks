@@ -42,7 +42,8 @@ def without_date(path: Path) -> None:
     path.write_bytes(m.SerializeToString(deterministic=True))
 
 
-def main() -> None:
+def make() -> float:
+    """Writes the ONNX file and returns the largest difference from PyTorch."""
     weights = official(RAW / "weights" / "yolo11n-pose.pt")
     quiet_ultralytics()
     import torch
@@ -61,6 +62,11 @@ def main() -> None:
     worst = float(np.abs(load_network(OUT, "onnxruntime-cpu", 2)(x) - want).max())
     if worst > CLOSE:
         raise SystemExit(f"the exported file does not give the same numbers as PyTorch: {worst}")
+    return worst
+
+
+def main() -> None:
+    worst, weights = make(), RAW / "weights" / "yolo11n-pose.pt"
     old = RESULTS / "pose_export.json"
     same = json.loads(old.read_text(encoding="utf-8"))["file_sha256"] == sha(OUT) if old.exists() else None
     print("largest difference from PyTorch:", f"{worst:.1e}", "| same bytes as the stored export:", same)
