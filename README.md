@@ -5,7 +5,7 @@ vest. Each case comes with a time and a face-blurred picture, and a person confi
 people without a helmet.**
 
 <!-- auto:intro -->
-The fourth version was tested once, on 120 frames from six films from six new places. It found 64 of 78 heads without a hard hat (82%); the third version found 25 on the same frames. But it wrongly called 46 of 522 helmet wearers (9%), where 5% was the mark, and made 31 calls per 100 frames that fit no labelled person, where 10 was the mark. Of five marks set in advance two are met and two are missed, and one, the speed over ten minutes, is not measured yet.
+The fourth version was tested once, on 120 frames from six films from six new places. It found 64 of 78 heads without a hard hat (82%); the third version found 25 on the same frames. But it wrongly called 46 of 522 helmet wearers (9%), where 5% was the mark, and made 31 calls per 100 frames that fit no labelled person, where 10 was the mark. Of five marks set in advance three are met and two are missed.
 <!-- /auto -->
 
 The test videos are edited films, not fixed site cameras. In the London films most people wear a helmet, in the Malta films most
@@ -44,11 +44,11 @@ flowchart LR
 | First version: trained on public pictures | found 12 of 30 heads without a helmet, with 29 false calls: both marks **missed** |
 | Second version: plus 100 labelled frames of the site | 0 false calls, but found 1 of 11: too few cases for a verdict, close to never alerting |
 | Third version: a second look at every head | tested once: four of six pass marks met; **the two on the Malta films missed** |
-| Fourth version: a second network looks for people and heads | tested once: **missed: wrong calls on helmet wearers and calls that fit nobody**; the other marks met, speed not measured yet |
+| Fourth version: a second network looks for people and heads | tested once: **missed: wrong calls on helmet wearers and calls that fit nobody**; the other marks met |
 | Fifth version: fewer false calls | built and fixed, development figures only. **Its test on new films is planned, not done** |
 | Vote over 3 seconds on video | built, **not tested**. A still object that is taken for a person can pass it |
-| Speed of the whole program | **not measured yet** |
-| Speed of the fifth version | **not measured yet** |
+| Speed of the whole program | 16.6 pictures per second over 10 minutes |
+| Speed of the fifth version | 8.9 pictures per second over 10 minutes |
 <!-- /auto -->
 
 The questions, the pass marks and the way the test pictures were drawn were written down first, before training and before scoring:
@@ -66,7 +66,7 @@ trained again with the heads of the Malta films and of film 35. The test was a n
 | at most 5% of the helmet wearers wrongly called | 46 of 522; 9%, 95% range 5 to 28% | **missed** |
 | at least 10 points more found than the third version, 95% range above zero | 50 points, 95% range 33 to 77 (heads placed by the plan word by word: 50 points) | met |
 | at most 10 calls per 100 frames that fit no labelled person | 30.8; 31.7 if small people and areas marked "ignore" were no exceptions | **missed** |
-| at least 5 pictures per second for the whole program over 10 minutes | **not measured yet** | no verdict |
+| at least 5 pictures per second for the whole program over 10 minutes | 16.6 pictures per second over 10 minutes | met |
 <!-- /auto -->
 
 All methods on the same frames:

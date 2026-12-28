@@ -120,14 +120,16 @@ def test_what_was_judged_by_eye_about_calls_that_fit_nobody_must_fit_the_counts(
     assert update_readme.repair_line() == []
 
 
-def test_the_fourth_test_is_told_with_its_misses():
+def test_the_fourth_test_is_told_with_its_misses(monkeypatch):
     r = json.loads((RESULTS / "fourth_version.json").read_text(encoding="utf-8"))
     text = update_readme.fourth_intro(r)
     assert "64 of 78" in text and "46 of 522" in text and "two are missed" in text
     assert "**missed: wrong calls on helmet wearers and calls that fit nobody**" in update_readme.fourth_state()
     better = json.loads(json.dumps(r))
     better["marks"] |= {k: True for k in r["marks"] if k[0] in "1234"}
-    assert "four are met and none are missed" in update_readme.fourth_intro(better)
+    for speed, words in ((True, "five are met and none are missed"), (False, "four are met and one are missed"), (None, "four are met and none are missed, and one, the speed")):
+        monkeypatch.setattr(update_readme, "speed_ok", lambda speed=speed: speed)
+        assert words in update_readme.fourth_intro(better).replace("one is missed", "one are missed")
 
 
 def test_what_was_judged_by_eye_about_the_fourth_version_must_fit_the_counts():
