@@ -1,0 +1,102 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    224.0,
+    553.0,
+    360.0,
+    911.0
+   ],
+   "person": null,
+   "who": 401
+  },
+  {
+   "id": 2,
+   "cls": "no_helmet",
+   "box": [
+    273.0,
+    553.0,
+    318.0,
+    606.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    1351.0,
+    336.0,
+    1470.0,
+    646.0
+   ],
+   "person": null,
+   "who": 402
+  },
+  {
+   "id": 4,
+   "cls": "no_helmet",
+   "box": [
+    1422.0,
+    336.0,
+    1466.0,
+    398.0
+   ],
+   "person": 3
+  },
+  {
+   "id": 5,
+   "cls": "person",
+   "box": [
+    1334.0,
+    369.0,
+    1384.0,
+    470.0
+   ],
+   "person": null,
+   "who": 403
+  },
+  {
+   "id": 6,
+   "cls": "no_helmet",
+   "box": [
+    1351.0,
+    369.0,
+    1377.0,
+    400.0
+   ],
+   "person": 5
+  },
+  {
+   "id": 7,
+   "cls": "person",
+   "box": [
+    1402.0,
+    369.0,
+    1434.0,
+    455.0
+   ],
+   "person": null,
+   "who": 404
+  },
+  {
+   "id": 8,
+   "cls": "person",
+   "box": [
+    329.0,
+    367.0,
+    356.0,
+    482.0
+   ],
+   "person": null,
+   "who": 409
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "ljubljana_0004",
+ "saved_utc": "2026-12-28T06:40:03Z"
+}

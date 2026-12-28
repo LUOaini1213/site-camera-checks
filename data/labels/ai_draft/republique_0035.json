@@ -1,0 +1,67 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    1460.0,
+    606.0,
+    1580.0,
+    692.0
+   ],
+   "person": null,
+   "who": 106
+  },
+  {
+   "id": 2,
+   "cls": "person",
+   "box": [
+    1666.0,
+    540.0,
+    1716.0,
+    711.0
+   ],
+   "person": null,
+   "who": 118
+  },
+  {
+   "id": 3,
+   "cls": "no_helmet",
+   "box": [
+    1692.0,
+    540.0,
+    1712.0,
+    565.0
+   ],
+   "person": 2
+  },
+  {
+   "id": 4,
+   "cls": "person",
+   "box": [
+    1716.0,
+    480.0,
+    1822.0,
+    814.0
+   ],
+   "person": null,
+   "who": 102
+  },
+  {
+   "id": 5,
+   "cls": "no_helmet",
+   "box": [
+    1751.0,
+    480.0,
+    1792.0,
+    522.0
+   ],
+   "person": 4
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "republique_0035",
+ "saved_utc": "2026-12-28T06:18:53Z"
+}

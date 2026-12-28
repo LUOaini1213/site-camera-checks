@@ -1,0 +1,116 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    48.0,
+    678.0,
+    182.0,
+    892.0
+   ],
+   "person": null,
+   "who": 401
+  },
+  {
+   "id": 2,
+   "cls": "person",
+   "box": [
+    958.0,
+    440.0,
+    1013.0,
+    602.0
+   ],
+   "person": null,
+   "who": 405
+  },
+  {
+   "id": 3,
+   "cls": "no_helmet",
+   "box": [
+    990.0,
+    440.0,
+    1011.0,
+    467.0
+   ],
+   "person": 2
+  },
+  {
+   "id": 4,
+   "cls": "person",
+   "box": [
+    1000.0,
+    463.0,
+    1043.0,
+    600.0
+   ],
+   "person": null,
+   "who": 403
+  },
+  {
+   "id": 5,
+   "cls": "person",
+   "box": [
+    1012.0,
+    438.0,
+    1085.0,
+    592.0
+   ],
+   "person": null,
+   "who": 406
+  },
+  {
+   "id": 6,
+   "cls": "person",
+   "box": [
+    1082.0,
+    447.0,
+    1135.0,
+    583.0
+   ],
+   "person": null,
+   "who": 404
+  },
+  {
+   "id": 7,
+   "cls": "person",
+   "box": [
+    1085.0,
+    447.0,
+    1148.0,
+    572.0
+   ],
+   "person": null,
+   "who": 408
+  },
+  {
+   "id": 8,
+   "cls": "person",
+   "box": [
+    1141.0,
+    455.0,
+    1182.0,
+    573.0
+   ],
+   "person": null,
+   "who": 407
+  },
+  {
+   "id": 9,
+   "cls": "person",
+   "box": [
+    1432.0,
+    357.0,
+    1540.0,
+    630.0
+   ],
+   "person": null,
+   "who": 402
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "ljubljana_0058",
+ "saved_utc": "2026-12-28T06:34:43Z"
+}

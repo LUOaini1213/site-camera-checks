@@ -1,0 +1,32 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    1112.0,
+    337.0,
+    1173.0,
+    463.0
+   ],
+   "person": null,
+   "who": 203
+  },
+  {
+   "id": 2,
+   "cls": "no_helmet",
+   "box": [
+    1121.0,
+    337.0,
+    1142.0,
+    361.0
+   ],
+   "person": 1
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "kolkata_0045",
+ "saved_utc": "2026-12-28T06:20:12Z"
+}

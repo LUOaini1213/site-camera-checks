@@ -1,0 +1,44 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    153.0,
+    0.0,
+    342.0,
+    232.0
+   ],
+   "person": null,
+   "who": 201
+  },
+  {
+   "id": 2,
+   "cls": "helmet",
+   "box": [
+    304.0,
+    0.0,
+    342.0,
+    58.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    1898.0,
+    325.0,
+    1920.0,
+    568.0
+   ],
+   "person": null,
+   "who": 203
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "tram_0096",
+ "saved_utc": "2026-12-28T06:20:16Z"
+}

@@ -1,0 +1,21 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    916.0,
+    0.0,
+    1920.0,
+    740.0
+   ],
+   "person": null,
+   "who": 104
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "indonesia_0025",
+ "saved_utc": "2026-12-28T06:14:45Z"
+}

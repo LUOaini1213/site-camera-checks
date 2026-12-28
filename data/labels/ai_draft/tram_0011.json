@@ -1,0 +1,67 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    900.0,
+    166.0,
+    1118.0,
+    483.0
+   ],
+   "person": null,
+   "who": 201
+  },
+  {
+   "id": 2,
+   "cls": "helmet",
+   "box": [
+    900.0,
+    166.0,
+    944.0,
+    229.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    1132.0,
+    256.0,
+    1414.0,
+    1026.0
+   ],
+   "person": null,
+   "who": 202
+  },
+  {
+   "id": 4,
+   "cls": "helmet",
+   "box": [
+    1218.0,
+    256.0,
+    1330.0,
+    350.0
+   ],
+   "person": 3
+  },
+  {
+   "id": 5,
+   "cls": "person",
+   "box": [
+    12.0,
+    70.0,
+    104.0,
+    195.0
+   ],
+   "person": null,
+   "who": 204
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "tram_0011",
+ "saved_utc": "2026-12-28T06:20:11Z"
+}

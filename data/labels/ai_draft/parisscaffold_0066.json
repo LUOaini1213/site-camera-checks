@@ -1,0 +1,55 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    327.0,
+    520.0,
+    462.0,
+    897.0
+   ],
+   "person": null,
+   "who": 201
+  },
+  {
+   "id": 2,
+   "cls": "no_helmet",
+   "box": [
+    380.0,
+    520.0,
+    424.0,
+    585.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    1430.0,
+    332.0,
+    1572.0,
+    722.0
+   ],
+   "person": null,
+   "who": 202
+  },
+  {
+   "id": 4,
+   "cls": "helmet",
+   "box": [
+    1479.0,
+    332.0,
+    1531.0,
+    386.0
+   ],
+   "person": 3
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "parisscaffold_0066",
+ "saved_utc": "2026-12-28T06:19:15Z"
+}

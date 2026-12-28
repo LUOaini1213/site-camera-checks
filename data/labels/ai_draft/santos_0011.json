@@ -1,0 +1,44 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    664.0,
+    908.0,
+    684.0,
+    1019.0
+   ],
+   "person": null,
+   "who": 305
+  },
+  {
+   "id": 2,
+   "cls": "helmet",
+   "box": [
+    664.0,
+    908.0,
+    682.0,
+    934.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    1798.0,
+    911.0,
+    1842.0,
+    985.0
+   ],
+   "person": null,
+   "who": 306
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "santos_0011",
+ "saved_utc": "2026-12-28T06:22:19Z"
+}

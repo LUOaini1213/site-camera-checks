@@ -1,0 +1,57 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    565.0,
+    0.0,
+    1021.0,
+    655.0
+   ],
+   "person": null,
+   "who": 501
+  },
+  {
+   "id": 2,
+   "cls": "person",
+   "box": [
+    452.0,
+    0.0,
+    570.0,
+    294.0
+   ],
+   "person": null,
+   "who": 502
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    1329.0,
+    0.0,
+    1538.0,
+    312.0
+   ],
+   "person": null,
+   "who": 503
+  },
+  {
+   "id": 4,
+   "cls": "person",
+   "box": [
+    1616.0,
+    0.0,
+    1920.0,
+    874.0
+   ],
+   "person": null,
+   "who": 504
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "nynight_0013",
+ "saved_utc": "2026-12-28T06:36:29Z"
+}

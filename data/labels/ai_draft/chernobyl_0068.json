@@ -1,0 +1,67 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    252.0,
+    622.0,
+    556.0,
+    1012.0
+   ],
+   "person": null,
+   "who": 304
+  },
+  {
+   "id": 2,
+   "cls": "helmet",
+   "box": [
+    325.0,
+    622.0,
+    398.0,
+    660.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    309.0,
+    600.0,
+    443.0,
+    700.0
+   ],
+   "person": null,
+   "who": 306
+  },
+  {
+   "id": 4,
+   "cls": "helmet",
+   "box": [
+    309.0,
+    600.0,
+    354.0,
+    631.0
+   ],
+   "person": 3
+  },
+  {
+   "id": 5,
+   "cls": "person",
+   "box": [
+    302.0,
+    976.0,
+    893.0,
+    1080.0
+   ],
+   "person": null,
+   "who": 307
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "chernobyl_0068",
+ "saved_utc": "2026-12-28T06:24:15Z"
+}

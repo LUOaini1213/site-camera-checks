@@ -1,0 +1,33 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    1402.0,
+    760.0,
+    1443.0,
+    856.0
+   ],
+   "person": null,
+   "who": 301
+  },
+  {
+   "id": 2,
+   "cls": "person",
+   "box": [
+    1593.0,
+    749.0,
+    1633.0,
+    843.0
+   ],
+   "person": null,
+   "who": 303
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "santos_0002",
+ "saved_utc": "2026-12-28T06:22:19Z"
+}

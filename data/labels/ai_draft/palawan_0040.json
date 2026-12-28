@@ -1,0 +1,21 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    0.0,
+    0.0,
+    928.0,
+    1080.0
+   ],
+   "person": null,
+   "who": 201
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "palawan_0040",
+ "saved_utc": "2026-12-28T06:17:32Z"
+}

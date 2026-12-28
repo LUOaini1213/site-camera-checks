@@ -1,0 +1,90 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    590.0,
+    89.0,
+    752.0,
+    562.0
+   ],
+   "person": null,
+   "who": 316
+  },
+  {
+   "id": 2,
+   "cls": "helmet",
+   "box": [
+    659.0,
+    89.0,
+    716.0,
+    133.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    797.0,
+    98.0,
+    912.0,
+    439.0
+   ],
+   "person": null,
+   "who": 317
+  },
+  {
+   "id": 4,
+   "cls": "helmet",
+   "box": [
+    848.0,
+    98.0,
+    897.0,
+    149.0
+   ],
+   "person": 3
+  },
+  {
+   "id": 5,
+   "cls": "person",
+   "box": [
+    354.0,
+    0.0,
+    480.0,
+    239.0
+   ],
+   "person": null,
+   "who": 302
+  },
+  {
+   "id": 6,
+   "cls": "person",
+   "box": [
+    703.0,
+    30.0,
+    770.0,
+    146.0
+   ],
+   "person": null,
+   "who": 306
+  },
+  {
+   "id": 7,
+   "cls": "helmet",
+   "box": [
+    706.0,
+    30.0,
+    731.0,
+    46.0
+   ],
+   "person": 6
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "miqua_0043",
+ "saved_utc": "2026-12-28T06:33:43Z"
+}

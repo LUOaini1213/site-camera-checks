@@ -1,0 +1,44 @@
+{
+ "boxes": [
+  {
+   "id": 1,
+   "cls": "person",
+   "box": [
+    1765.0,
+    66.0,
+    1895.0,
+    800.0
+   ],
+   "person": null,
+   "who": 405
+  },
+  {
+   "id": 2,
+   "cls": "no_helmet",
+   "box": [
+    1805.0,
+    66.0,
+    1895.0,
+    160.0
+   ],
+   "person": 1
+  },
+  {
+   "id": 3,
+   "cls": "person",
+   "box": [
+    1886.0,
+    95.0,
+    1920.0,
+    622.0
+   ],
+   "person": null,
+   "who": 403
+  }
+ ],
+ "done": true,
+ "unusable": false,
+ "seconds": 0.0,
+ "frame": "ljubljana_0022",
+ "saved_utc": "2026-12-28T06:34:37Z"
+}
