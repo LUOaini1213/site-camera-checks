@@ -1109,13 +1109,18 @@ added to the 15 of the table above before anything was downloaded, as proposed t
 |---|---|---|---|---|
 | 1, at least 60% of the heads found | 290 of 370, 78% | 61 to 86% | 290 of 370, 78% | met |
 | 2, at most 5% of the wearers called | 16 of 443, 3.6% | 1.3 to 6.4% | 16 of 443, 3.6% | met |
-| 3, at least 10 points more than version 3 | 12.7 points | 5.8 to 30.9 | 20.5 points | met |
+| 3, at least 10 points more than version 3 | 12.7 points | 5.8 to 30.9 | 20.5 points | met, but only with the film from Ljubljana |
 | 4, at most 10 calls per 100 frames that fit nobody | 4.0 | | 2.2 | met |
 | 5, at least 5 pictures per second | 8.9 over ten minutes | single minutes 4.1 to 15.2 | | met |
 
 - **How sure is it?** The marks ask for the values, and only mark 3 asks for a range. The range of mark 2 reaches above 5%, the range of mark 1 ends just above 60%. Other films could give another verdict.
+- **Mark 3 hangs on one film.** Without Ljubljana version 5 leads by 9.3 points, and the mark would be missed. Without any other single film all marks hold.
+- **Mark 2 counts helmets that the program never saw as correct.** It found 340 of the 443. 16 of 340 is 4.7%.
 - **Every person counted once:** 69% of the heads found, 3.9% of the wearers called. **Every film counted once:** 75% and 3.6%.
-- **One film gives 156 of the 370 heads.** Without it 155 of 214 are found (72%), and version 3 finds 114.
+- **One film gives 156 of the 370 heads,** and it does not show a building site but volunteers who put up a tent. Without it 155 of 214 are found (72.4%), and version 3 finds 114.
+- **Few films show both kinds of heads.** In the six that do, 104 of 153 bare heads are found (68%). In the four with at least ten of each kind it is 47 of 80 (59%).
+- **A third of the people count in no mark.** For 409 of the 1,222 people of 80 px or more the labels say "cannot tell". The program called 54 of them.
+- **18 films are not 18 places:** two each come from New York, Paris, Cologne and the subway works in Manila.
 - **Three looks changed little.** They took away 5 wrong calls and brought 5 others, 3 heads were found more and 3 fewer, and there are 9 instead of 5 calls that fit nobody. The gain seen in development did not come back.
 - **Version 4 on the same frames,** counted in the same way: 301 heads found (81%), 55 wearers called (12.4%), 8 calls per 100 frames that fit nobody. Version 5 finds 11 heads fewer and makes less than a third of the wrong calls.
 - **Frames.** Eight of the 18 films gave fewer frames than planned because of heads near the camera, one because of fades. Of the 938 seconds at which the finder looked, 585 were passed over because it placed a head taller than 15% of the picture. In the archive film only 4 of 20 frames could be used. So the test says little about people close to the camera.
@@ -1147,7 +1152,11 @@ added to the 15 of the table above before anything was downloaded, as proposed t
 | the program looked at another place (a camera held above the head; the chest) | 2 |
 | ear muffs cover half of the helmet | 1 |
 
-The 9 calls that fit nobody all show real people: six times the same worker who bends down so far that no head can be seen, twice one box around two people, once somebody half hidden by a barrel. No thing was called.
+The 9 calls that fit nobody all show real people: six times the same worker who bends down so far that no head can be seen, twice one box around two people, once somebody half hidden by a barrel. No thing was called. None of these people wears a hard hat; the labels say "cannot tell" for them or have them in another box.
+
+**Counted again by somebody else.** On the same day another AI assistant, which had not taken part, ran the locked files on the processor with 32-bit numbers and counted with a program of its own: 288 of 370 heads found, 15 of 443 helmets called, 10 calls that fit nobody, a lead of 12.2 points. All marks hold. The small
+differences are borderline heads. It also looked at the labels: of 40 random helmets one should be "cannot tell", and in 30 random frames no clear person of 80 px was without a box. Of the people marked "cannot tell" it would have judged some. With its labels about 74% would be found and 3.7% called. It counts 58 calls about people marked "cannot tell", where the way of counting in the test gives 54. Two things it could not
+prove: the order of plan and scoring rests on the dates of the commits, because the branch was not public then; and the author looked at the bare heads only, not at the helmets or the "cannot tell".
 
 ### What a sixth version would try
 

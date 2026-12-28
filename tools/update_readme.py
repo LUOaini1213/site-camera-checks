@@ -545,18 +545,37 @@ def errors_of_fifth_test(r: dict | None) -> dict[str, Counter] | None:
     return out if {k: sum(c.values()) for k, c in out.items()} == want and all(set(c) <= set(d["causes"][k]) for k, c in out.items()) else None
 
 
+def without_film(r: dict, film: str | None = None, only=None) -> dict[str, float]:
+    """The result of the fifth test without one film, or for some films only."""
+    keep = [f for f in r["per_film"]["version_5"] if f != film and (only is None or f in only)]
+    add = lambda e, k: sum(r["per_film"][e][f][k] for f in keep)
+    bare, worn, found, called = (add("version_5", k) for k in ("heads_without", "helmet_wearers", "found", "wearers_called"))
+    return {"found": found, "of": bare, "share": found / bare, "lead": (found - add("version_3", "found")) / bare, "wearers_called": called / worn,
+            "nobody": 100 * add("version_5", "calls_that_fit_nobody") / sum(r["frames_per_film"][f]["scored"] for f in keep)}
+
+
+def hangs_on(r: dict) -> dict[str, list[str]]:
+    """Mark -> films without which it would be missed, for the marks that are met. Only the values are looked at, not the ranges."""
+    reached = {"1": lambda x: x["share"] >= .6, "2": lambda x: x["wearers_called"] <= .05, "3": lambda x: x["lead"] >= .1, "4": lambda x: x["nobody"] <= 10}
+    met = {k: next(v for m, v in r["marks"].items() if m[:2] == f"{k}_") for k in reached}
+    return {k: [f for f in r["per_film"]["version_5"] if not good(without_film(r, f))] for k, good in reached.items() if met[k]}
+
+
 def fifth_intro(r: dict) -> str:
     v, m, films = r["entries"]["version_5"], r["marks"], r["per_film"]["version_5"]
-    a, b = films["nyshed"], films["nynight"]
-    missed, met = v["heads_without"] - v["found"], met_of_five(m, speed_ok("program_speed_5.json"))
-    high = m["wearers_called_range95"][1]
+    a, b, alone = films["nyshed"], films["nynight"], hangs_on(r)
+    missed, met, c = v["heads_without"] - v["found"], met_of_five(m, speed_ok("program_speed_5.json")), r["cases"]
+    high, seen = m["wearers_called_range95"][1], r["entries"]["always_alert"]["wearers_called"]           # "always alert" calls everybody the program finds
+    close = f" The third is met only just: without the film from {FILMS_5[alone['3'][0]].split(', ')[-1]} the lead over the third version is {100 * without_film(r, alone['3'][0])['lead']:.1f} points, not the 10 asked for." if alone.get("3") else ""
     return "\n".join([
-        f"**It finds about {round(10 * m['found'])} of 10 heads without a hard hat and wrongly calls about one in {v['helmet_wearers'] / v['wearers_called']:.0f} people who wear one.** The fifth version was tested once, on {r['frames']} frames from {len(films)} films that it had never seen. "
-        f"It found {v['found']} of {v['heads_without']} heads without a hard hat ({pct(m['found'])}) and wrongly called {v['wearers_called']} of {v['helmet_wearers']} helmet wearers ({TENTH(m['wearers_called'])}). " +
-        ("All five marks that were set in advance are met." if met == "all" else f"Of the five marks set in advance {met} are met."), "",
-        f"**Where it fails.** {v['missed_because']['person_not_found']} of the {missed} missed heads belong to people the program did not find at all, most of them half hidden by others or by things. On a street in New York it found {a['found']} of {a['heads_without']}, in a crowd at night {b['found']} of "
-        f"{b['heads_without']}." + (f" In other places more than 5% of the helmet wearers may be called: the 95% range goes up to {TENTH(high)}." if high > .05 else "") +
-        " The test looks at single moments in edited films. How many alerts are right on a fixed camera over days has not been measured. It is an aid for somebody who checks, not a safety system."])
+        f"**In a single test on {len(films)} unseen public films, with pass marks fixed beforehand, it found {pct(m['found'])} of {v['heads_without']} heads without a hard hat and wrongly flagged {TENTH(m['wearers_called'])} of {v['helmet_wearers']} helmet sightings.** "
+        "A sighting is one head in one picture; " f"they show {c['people_without']} people without and {c['people_with_helmet']} with a hard hat. " +
+        ("All five marks are met." if met == "all" else f"Of the five marks {met} are met.") + close, "",
+        "What matters most before anybody uses it:", "",
+        f"1. **It misses people in a crowd.** {v['missed_because']['person_not_found']} of the {missed} missed heads belong to people it did not find at all, most of them half hidden. On a street in New York it found {a['found']} of {a['heads_without']}, among a crowd at night {b['found']} of {b['heads_without']}.",
+        f"2. **On another site more than 5% of the helmets may be called wrongly.** The 95% range goes from {TENTH(m['wearers_called_range95'][0])} to {TENTH(high)}. And helmets it never saw count as correct: of the {seen} it found it called {TENTH(v['wearers_called'] / seen)}." if high > .05 else
+        f"2. **Helmets it never saw count as correct.** Of the {seen} it found it called {TENTH(v['wearers_called'] / seen)}.",
+        "3. **Alerts on a real camera are not tested.** The test looks at single moments in edited films, and close views were left out. Nobody has counted alerts per day on a fixed camera or on an empty site. A person has to check every alert."])
 
 
 def fifth_marks() -> str:
@@ -568,11 +587,13 @@ def fifth_marks() -> str:
     met = lambda x: "no verdict" if x is None else "met" if x else "**missed**"
     span = lambda k, f=lambda x: f"{100 * x:.0f}": f"{f(m[k][0])} to {f(m[k][1])}"
     ten = lambda x: f"{100 * x:.1f}"
+    alone = hangs_on(r).get("3") if m["3_ten_points_more_than_version_3"] else None
+    just = f"; without {FILMS_5[alone[0]].split(', ')[-1]} {ten(without_film(r, alone[0])['lead'])}, missed" if alone else ""
     share = lambda e, a, b: f"{e[a]} of {e[b]}, {TENTH(e[a] / e[b])}"
     return table(["Mark, set in advance", "Result with three looks", "95% range", "From one single frame", ""], [
         ["at least 60% of the heads without a hard hat found", share(v, "found", "heads_without"), span("found_range95") + "%", share(one, "found", "heads_without"), met(m["1_finds_60_percent"])],
-        ["at most 5% of the helmet wearers wrongly called", share(v, "wearers_called", "helmet_wearers"), span("wearers_called_range95", ten) + "%", share(one, "wearers_called", "helmet_wearers"), met(m["2_at_most_5_percent_of_wearers"])],
-        ["at least 10 points more found than the third version, range above zero", f"{ten(m['lead'])} points", span("lead_range95"), f"{ten(n['lead'])} points", met(m["3_ten_points_more_than_version_3"])],
+        ["at most 5% of the helmet sightings wrongly called", share(v, "wearers_called", "helmet_wearers"), span("wearers_called_range95", ten) + "%", share(one, "wearers_called", "helmet_wearers"), met(m["2_at_most_5_percent_of_wearers"])],
+        ["at least 10 points more found than the third version, range above zero", f"{ten(m['lead'])} points", span("lead_range95"), f"{ten(n['lead'])} points", met(m["3_ten_points_more_than_version_3"]) + just],
         ["at most 10 calls per 100 frames that fit no labelled person", f"{m['calls_per_100_frames_that_fit_nobody']:.1f}", "", f"{n['calls_per_100_frames_that_fit_nobody']:.1f}", met(m["4_at_most_10_calls_per_100_frames_that_fit_nobody"])],
         ["at least 5 pictures per second for the whole program, ten minutes on a laptop", f"{s['pictures_per_second']:.1f}" if s else "not measured", f"single minutes {min(s['by_minute']):.1f} to {max(s['by_minute']):.1f}" if s else "", "",
          met(speed_ok("program_speed_5.json"))]])
@@ -585,8 +606,8 @@ def fifth_compare() -> str:
     old = r["counted_as_in_the_fourth_test"]
     per = lambda n: f"{n} ({100 * n / r['frames']:.0f} per 100 frames)"
     way = lambda o: f"{o['found']} / {o['wearers_called']} / {o['calls_that_fit_nobody']}" if o else ""
-    return table(["On the same frames", "Heads without a hard hat found", "Helmet wearers wrongly called", "Calls that fit no labelled person", "Counted as in the fourth test: found / wrongly called / fit nobody"],
-                 [[n, of(e["found"], e["heads_without"]), of(e["wearers_called"], e["helmet_wearers"]), per(e["calls_that_fit_nobody"]), way(old.get(k))] for k, n in FIFTH.items() for e in [r["entries"][k]]])
+    return table(["On the same frames", "Heads without a hard hat found", "Helmet sightings wrongly called", "Calls that fit no labelled person", "Counted as in the fourth test: found / wrongly called / fit nobody"],
+                 [[n, of(e["found"], e["heads_without"]), f"{e['wearers_called']} of {e['helmet_wearers']} ({TENTH(e['wearers_called'] / e['helmet_wearers'])})", per(e["calls_that_fit_nobody"]), way(old.get(k))] for k, n in FIFTH.items() for e in [r["entries"][k]]])
 
 
 def fifth_films() -> str:
@@ -596,35 +617,49 @@ def fifth_films() -> str:
     films, frames, old = r["per_film"]["version_5"], r["frames_per_film"], r["per_film"]["version_4"]
     cell = lambda n, k, people: f"{n} of {k} ({people} {'person' if people == 1 else 'people'})" if k else ""
     order = sorted(films, key=lambda f: (-films[f]["heads_without"], -films[f]["helmet_wearers"]))
-    return table(["Film", "Frames scored, of planned", "Heads without a hard hat found", "Helmet wearers wrongly called", "Calls that fit nobody", "Fourth version: found / wrongly called"],
+    return table(["Film", "Frames scored, of planned", "Heads without a hard hat found", "Helmet sightings wrongly called", "Calls that fit nobody", "Fourth version: found / wrongly called"],
                  [[FILMS_5[f], f"{frames[f]['scored']} of {frames[f]['planned']}", cell(films[f]["found"], films[f]["heads_without"], films[f]["people_without"]),
                    cell(films[f]["wearers_called"], films[f]["helmet_wearers"], films[f]["people_with_helmet"]), films[f]["calls_that_fit_nobody"], f"{old[f]['found']} / {old[f]['wearers_called']}"] for f in order])
 
 
 def fifth_notes() -> str:
-    r = load("fifth_version.json")
-    e = errors_of_fifth_test(r)
+    e = errors_of_fifth_test(load("fifth_version.json"))
     if not e:
         return "* **Pending.**"
-    v, m, films, again = r["entries"]["version_5"], r["marks"], r["per_film"]["version_5"], load("fourth_recounted.json")["counts"]
-    lost, judged, wrong = e["people_not_found"], e["heads_judged_to_be_a_hard_hat"], e["wrong_calls_on_helmet_wearers"]
-    top = max(films, key=lambda f: films[f]["heads_without"])
-    rest = [t for f, t in films.items() if f != top]
-    found, of_ = sum(t["found"] for t in rest), sum(t["heads_without"] for t in rest)
+    lost, judged, wrong, nobody = e["people_not_found"], e["heads_judged_to_be_a_hard_hat"], e["wrong_calls_on_helmet_wearers"], e["calls_that_fit_nobody"]
+    return "\n".join([
+        f"* **{sum(lost.values())} people not found.** {lost['hidden_by_people']} are mostly hidden by other people and {lost['hidden_by_things']} partly by a digger shovel, a barrier or scaffold poles. {lost['small_in_the_background']} are small, {lost['taken_together_with_a_neighbour']} were taken together with a neighbour, "
+        f"{lost['in_plain_view']} stood in plain view, and {lost['found_but_box_under_80_px']} were found with a box just under the 80 px that count.",
+        f"* **{sum(judged.values())} heads taken for hard hats.** {judged['cap']} caps, {judged['hair']} with short or smooth hair, {judged['bent']} times one worker who bends down.",
+        f"* **{sum(wrong.values())} wrong calls on helmets.** {wrong['edge']} at the edge of the picture, {wrong['small']} very small or blurred, {wrong['bent']} on bent heads, {wrong['dark']} in the shade, {wrong['ear_muffs']} half covered by ear muffs, and {wrong['other_place']} times the program looked at another place.",
+        f"* **{sum(nobody.values())} calls that fit no labelled head.** All show real people without a hard hat, none a thing: {nobody['bent_worker_without_a_visible_head']} times the same bent worker whose head cannot be seen."])
+
+
+def fifth_limits() -> str:
+    """What the marks do not say, short."""
+    r, s = load("fifth_version.json"), load("program_speed_5.json")
+    if not (r and s and errors_of_fifth_test(r)):
+        return "- **Pending.**"
+    v, films, again, one = r["entries"]["version_5"], r["per_film"]["version_5"], load("fourth_recounted.json")["counts"], r["entries"]["version_5_single_frame"]
+    four = r["entries"]["version_4"]
+    both, ten = ([f for f, t in films.items() if t["heads_without"] >= k and t["helmet_wearers"] >= k] for k in (1, 10))
+    tent, b, t = without_film(r, "aanekoski"), without_film(r, only=both), without_film(r, only=ten)
     drawn = json.loads((DATA / "frames_manifest_5.json").read_text(encoding="utf-8"))["per_film"].values()
     looked, tall = sum(n["seconds the finder looked at"] for n in drawn), sum(n["a head taller than 15% of the picture (finder)"] for n in drawn)
-    a, high = r["labelling"]["author"], m["wearers_called_range95"][1]
+    blind = json.loads((ROOT / "docs" / "fifth_test_errors.json").read_text(encoding="utf-8"))["people_whose_head_nobody_could_judge"]
+    everybody, a, slow = blind["people"] + v["heads_without"] + v["helmet_wearers"], r["labelling"]["author"], sum(x < 5 for x in s["by_minute"])
+    words = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
     return "\n".join([
-        f"* **People it does not find.** Of {sum(lost.values())} such misses {lost['hidden_by_people']} are mostly hidden by other people and {lost['hidden_by_things']} partly by a digger shovel, a barrier or scaffold poles. {lost['small_in_the_background']} are small, {lost['taken_together_with_a_neighbour']} were taken "
-        f"together with a neighbour, and {lost['in_plain_view']} stood in plain view.",
-        f"* **Heads it takes for hard hats.** {sum(judged.values())}: {judged['cap']} caps, {judged['hair']} with short or smooth hair, {judged['bent']} times one worker who bends down.",
-        f"* **Wrong calls on helmet wearers.** {sum(wrong.values())}: {wrong['edge']} helmets at the edge of the picture, {wrong['small']} very small or blurred, {wrong['bent']} on bent heads, {wrong['dark']} in the shade, {wrong['ear_muffs']} half covered by ear muffs, and {wrong['other_place']} times the program looked at another place." +
-        (f" The range goes up to {TENTH(high)}, so other films could give more than the 5% allowed." if high > .05 else ""),
-        f"* **Uneven films.** One film, a tent put up by volunteers, gives {films[top]['heads_without']} of the {v['heads_without']} heads. Without it {found} of {of_} are found ({pct(found / of_)}). If every person counts once, it is {pct(v['without_a_hard_hat']['every_person_once'])} of the heads and "
-        f"{TENTH(v['with_a_hard_hat']['every_person_once'])} of the helmet wearers.",
-        f"* **Close views are left out.** Frames were passed over when a head was taller than 15% of the picture, {tall} of the {looked} seconds that were looked at. The program does not judge such heads, but says so.",
-        f"* **The counting is easier than in the fourth test.** Counted in the new way, the fourth version would have had {again['three_looks']['calls_that_fit_nobody_per_100_frames']:.0f} calls per 100 frames that fit nobody there, not {again['as_tested']['calls_that_fit_nobody_per_100_frames']:.0f}. That is why the versions stand side by side above.",
-        f"* **Labels.** AI assistants that had seen no output of a model drew the boxes and judged the heads. A second AI pass checked every picture. The author looked at a sheet of all {a['people_looked_at']} people without a hard hat and named {'none' if not a['named_wrong'] else a['named_wrong']} wrong. Nobody but the assistants checked the helmet wearers."])
+        f"- **The films are uneven.** {films['aanekoski']['heads_without']} of the {v['heads_without']} heads come from volunteers who put up a tent, not from a building site; without them {pct(tent['share'])} are found. In the {words[len(both)]} films that show heads of both kinds it is {b['found']} of {b['of']} ({pct(b['share'])}), "
+        f"in the {words[len(ten)]} with at least ten of each {t['found']} of {t['of']} ({pct(t['share'])}).",
+        f"- **{len(films)} films are not {len(films)} places.** Two each come from New York, Paris, Cologne and the subway works in Manila. If every person counts once, {pct(v['without_a_hard_hat']['every_person_once'])} of the heads are found and {TENTH(v['with_a_hard_hat']['every_person_once'])} of the helmets called.",
+        f"- **A third of the people count in no mark:** for {blind['people']} of {everybody:,} the labels say \"cannot tell\". The program called {blind['called']} of them.",
+        f"- **Close views were left out.** When the frames were drawn, {tall} of the {looked} seconds that were looked at were refused because of a head taller than 15% of the picture. The program does not judge such heads, but says so.",
+        f"- **The fifth version does not find more than the fourth** ({v['found']} against {four['found']} heads). Its gain is in the wrong calls ({v['wearers_called']} against {four['wearers_called']}). Three looks did not help here: the single frame gives {one['found']} and {one['wearers_called']} as well, with {one['calls_that_fit_nobody']} "
+        f"instead of {v['calls_that_fit_nobody']} calls that fit nobody.",
+        f"- **This test was easier than the fourth.** Counted in the new way, the fourth version would have had {again['three_looks']['calls_that_fit_nobody_per_100_frames']:.0f} calls per 100 frames that fit nobody there, not {again['as_tested']['calls_that_fit_nobody_per_100_frames']:.0f}.",
+        f"- **The speed is an average.** {words[slow].capitalize()} of the {words[len(s['by_minute'])]} minutes were below 5 pictures per second.",
+        f"- **AI assistants made the labels** without seeing any output of the program, and a second AI pass checked every picture. The author looked at a sheet of all {a['people_looked_at']} people without a hard hat and named {'none' if not a['named_wrong'] else a['named_wrong']} wrong. No person checked the helmets or the \"cannot tell\"."])
 
 
 # ---- fifth version, development
@@ -921,19 +956,20 @@ def zh() -> str:
         return "**Pending.**"
     v, m, old, was = r["entries"]["version_5"], r["marks"], r["entries"]["version_4"], four["entries"]["version_4"]
     films, lost = r["per_film"]["version_5"], e["people_not_found"]
-    met = met_of_five(m, speed_ok("program_speed_5.json")) == "all"
+    met, seen = met_of_five(m, speed_ok("program_speed_5.json")) == "all", r["entries"]["always_alert"]["wearers_called"]
     return "\n".join([
         "1. 这个程序看工地摄像头的视频流，发现有人没戴安全帽或没穿反光衣，就记一条，附时间和打了码的截图，由人来确认。",
-        f"2. 第五版在 {len(films)} 段没见过的影片、{r['frames']} 张画面上测了一次：{v['heads_without']} 个没戴安全帽的头找到 {v['found']} 个（{pct(m['found'])}），{v['helmet_wearers']} 个戴了帽的人错报 {v['wearers_called']} 个"
-        f"（{TENTH(m['wearers_called'])}），每 100 张画面有 {m['calls_per_100_frames_that_fit_nobody']:.0f} 次报警对不上任何人；笔记本电脑上每秒处理 {s['pictures_per_second']:.1f} 张。" + ("事先定的五条线都到了。" if met else "事先定的五条线没有全到。"),
+        f"2. 第五版在 {len(films)} 段没见过的影片、{r['frames']} 张画面上测了一次：{v['heads_without']} 个没戴安全帽的头找到 {v['found']} 个（{pct(m['found'])}），戴了帽的 {v['helmet_wearers']} 人次里错报 {v['wearers_called']} 次"
+        f"（{TENTH(m['wearers_called'])}），每 100 张画面有 {m['calls_per_100_frames_that_fit_nobody']:.0f} 次报警对不上任何人；笔记本电脑上每秒处理 {s['pictures_per_second']:.1f} 张。" + ("事先定的五条线都到了" if met else "事先定的五条线没有全到") +
+        (f"，但第三条（比第三版多找到 10 个百分点）只是刚到：去掉卢布尔雅那那段影片就只多 {100 * without_film(r, 'ljubljana')['lead']:.1f} 个百分点。" if hangs_on(r).get("3") == ["ljubljana"] else "。"),
         f"3. 漏掉的 {v['heads_without'] - v['found']} 个头里，有 {sum(lost.values())} 个是程序根本没找到那个人，多半是被别人或东西挡住了。纽约一条街上只找到 {films['nyshed']['found']}/{films['nyshed']['heads_without']}，夜里人群中只找到 {films['nynight']['found']}/{films['nynight']['heads_without']}。"
-        f"错报率的 95% 区间上端是 {TENTH(m['wearers_called_range95'][1])}，换一批影片有可能超过 5%。离镜头太近的画面没有放进测试。",
+        f"错报率的 95% 区间上端是 {TENTH(m['wearers_called_range95'][1])}，换一个工地有可能超过 5%；程序没看到的戴帽人也算作没报错，只算它看到的 {seen} 个，错报率是 {TENTH(v['wearers_called'] / seen)}。离镜头太近的画面没有放进测试，另有三分之一的人看不清头部，没有计分。",
         f"4. 第四版上次测试错报了 {was['wearers_called']}/{was['helmet_wearers']} 个戴帽的人，五条线有两条没到。在这次同样的画面上，它多找到 {old['found'] - v['found']} 个头，但错报 {old['wearers_called']} 个，第五版是 {v['wearers_called']} 个。",
         f"5. 标注由 AI 起草、另一遍 AI 复查，作者看过全部 {r['labelling']['author']['people_looked_at']} 个没戴安全帽的人。测的是影片里的瞬间，固定摄像头连着看几天会报对多少，还没有测过。它只能帮人检查，不能当安全系统用。",
         "6. 代码主要用 Claude Code 写成。影片来自 Wikimedia Commons，作者和许可见 ATTRIBUTION.md。训练图片和影片都不在仓库里，自己训练的两个小模型在 weights/，另外两个公开的模型由 tools/get_models.py 从官方地址下载。"])
 
 
-BLOCKS = {f.__name__: f for f in (intro, versions, fourth_result, third_result, fifth_marks, fifth_compare, fifth_notes, fifth_films, third_marks, third_methods, third_notes, early, other, photos, left_out, zh, to_fetch, videos,
+BLOCKS = {f.__name__: f for f in (intro, versions, fourth_result, third_result, fifth_marks, fifth_compare, fifth_notes, fifth_limits, fifth_films, third_marks, third_methods, third_notes, early, other, photos, left_out, zh, to_fetch, videos,
                                   validation, site_frames, second_test, third_development, fourth, fourth_marks, fourth_methods, fourth_notes, fourth_films, fourth_development, fifth, fifth_development, fifth_round, three_looks, learning_curve, headcheck_speed, alerts, drops, speed, training, tests)}
 
 

@@ -4,15 +4,21 @@ The [README](../README.md) gives the short form. Every table here is written by 
 `results/`, and a test fails if they differ. The rules behind the tables are in [design.md](design.md).
 
 - [Public validation pictures](#public-validation-pictures)
-- [First test](#first-test-100-frames-first-version)
-- [Second test](#second-test-does-it-help-to-label-some-pictures-of-your-own-site-first)
+- [First test: 100 frames, first version](#first-test-100-frames-first-version)
+- [Second test: does it help to label some pictures of your own site first?](#second-test-does-it-help-to-label-some-pictures-of-your-own-site-first)
 - [Third version: development](#third-version-development)
+- [Fourth version: test, film by film](#fourth-version-test-film-by-film)
+- [Fourth version: development before the test](#fourth-version-development-before-the-test)
+- [Fifth version: development](#fifth-version-development)
+- [Fifth version: three looks at a person](#fifth-version-three-looks-at-a-person)
+- [Fifth version: do more places help?](#fifth-version-do-more-places-help)
+- [Fifth version: the round before](#fifth-version-the-round-before)
 - [Speed](#speed)
 - [Alerts on the full films](#alerts-on-the-full-films)
-- [Stream drops](#three-forced-stream-drops)
+- [Three forced stream drops](#three-forced-stream-drops)
 - [Training and tests](#training-and-tests)
 
-The three tests of the third version are in the README.
+The test of the fifth version is in the [README](../README.md), the marks of the third and the fourth in [versions.md](versions.md).
 
 ## Public validation pictures
 

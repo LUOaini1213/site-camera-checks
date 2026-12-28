@@ -1,7 +1,7 @@
 """Plant known mistakes in the code one at a time and check that the tests notice each one.
 
     python -m tools.mutation_check             # writes results/mutation_check.json
-    python -m tools.mutation_check --no-save
+    python -m tools.mutation_check --no-save --threads 4
     python -m tools.mutation_check --only finder fourth      # the mistakes that these test files should notice; saves nothing
 
 Each mistake replaces one exact piece of text, which must occur exactly once. The damaged copy lives in a
@@ -229,8 +229,10 @@ MUTATIONS = [
     ("tools/get_models.py", 'w["bytes"], w["sha256"])', 'w["bytes"], None)', "a download is not checked", "get_models"),
     ("tools/example_picture.py", "blur_areas(img, [grow(h) for h in heads if h is not None])", "img", "the example picture shows a face", "get_models"),
     ("tools/update_readme.py", "== want and all(set(c)", "and all(set(c)", "causes are shown for another number of errors (fifth test)", "readme"),
-    ("tools/update_readme.py", '"All five marks that were set in advance are met." if met == "all" else', '"All five marks that were set in advance are met." if True else', "a missed mark is told as met", "readme"),
-    ("tools/update_readme.py", 'if high > .05 else "") +\n        " The test looks', 'if False else "") +\n        " The test looks', "the upper end of the range is not told", "readme"),
+    ("tools/update_readme.py", '"All five marks are met." if met == "all" else', '"All five marks are met." if True else', "a missed mark is told as met", "readme"),
+    ("tools/update_readme.py", "if high > .05 else\n", "if False else\n", "the upper end of the range is not told", "readme"),
+    ("tools/update_readme.py", '"3": lambda x: x["lead"] >= .1', '"3": lambda x: True', "a mark that hangs on one film is told as safe", "readme"),
+    ("tools/update_readme.py", 'keep = [f for f in r["per_film"]["version_5"] if f != film and', 'keep = [f for f in r["per_film"]["version_5"] if', "leaving a film out changes nothing", "readme"),
     ("tools/update_readme.py", 'met = lambda x: "no verdict" if x is None else "met" if x else "**missed**"\n    span', 'met = lambda x: "met"\n    span', "every mark of the fifth test reads met", "readme"),
     ("tools/update_readme.py", "only = m[mark] and not plain[mark]", "only = False", "a mark met only by the milder reading is not named", "readme"),
     ("tools/update_readme.py", 'if c["all"] != a["calls_that_fit_nobody"] or c["malta"]', 'if c["malta"]', "what was seen by eye is shown for other counts of calls", "readme"),
@@ -273,9 +275,9 @@ def main() -> None:
     gentle()
     if not tests_pass(None, "", "test_*.py"):
         raise SystemExit("the tests already fail on an undamaged copy; fix that first")
-    only = sys.argv[sys.argv.index("--only") + 1:] if "--only" in sys.argv else None
+    only = [a for a in sys.argv[sys.argv.index("--only") + 1:] if not a.startswith("--")] if "--only" in sys.argv else None
     chosen = [m for m in MUTATIONS if not only or m[4] in only]
-    with ThreadPoolExecutor(2) as pool:
+    with ThreadPoolExecutor(int(sys.argv[sys.argv.index("--threads") + 1]) if "--threads" in sys.argv else 2) as pool:
         got = list(pool.map(caught, chosen))
     rows = [{"file": m[0], "mistake": m[3], "caught": ok} for m, ok in zip(chosen, got)]
     for r in rows:

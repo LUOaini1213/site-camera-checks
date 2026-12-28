@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 
@@ -143,17 +144,46 @@ def test_what_was_judged_by_eye_about_the_fourth_version_must_fit_the_counts():
 
 def test_the_fifth_test_is_told_with_its_weak_points(monkeypatch):
     r = json.loads((RESULTS / "fifth_version.json").read_text(encoding="utf-8"))
-    text, notes = update_readme.fifth_intro(r), update_readme.fifth_notes()
-    for words in ("290 of 370", "16 of 443", "64 of the 80 missed", "15 of 31", "9 of 22", "goes up to 6.4%", "All five marks", "not a safety system"):
+    text, limits = update_readme.fifth_intro(r), update_readme.fifth_limits()
+    for words in ("18 unseen public films", "78% of 370", "3.6% of 443 helmet sightings", "All five marks are met. The third is met only just: without the film from Ljubljana", "9.3 points", "64 of the 80 missed", "15 of 31", "9 of 22",
+                  "1.3% to 6.4%", "of the 340 it found it called 4.7%", "are not tested"):
         assert words in text, words
-    for words in ("155 of 214", "69% of the heads", "3.9% of the helmet wearers", "585 of the 938", "would have had 10 calls", "all 91 people", "AI assistants"):
-        assert words in notes, words
+    for words in ("72% are found", "104 of 153 (68%)", "47 of 80 (59%)", "not 18 places", "69% of the heads", "409 of 1,222", "called 54", "585 of the 938", "290 against 301", "16 against 55", "with 5 instead of 9", "10 calls per 100 frames", "Two of the ten minutes",
+                  "all 91 people", "AI assistants"):
+        assert words in limits, words
+    assert not re.search(r"one in \d+ people|accura", text + limits)                                          # sightings are not people
     m = json.loads(json.dumps(r))
-    m["marks"] |= {"2_at_most_5_percent_of_wearers": False, "wearers_called_range95": [.01, .049]}
+    m["marks"] |= {"2_at_most_5_percent_of_wearers": False, "3_ten_points_more_than_version_3": False, "wearers_called_range95": [.01, .049]}
     text = update_readme.fifth_intro(m)
-    assert "four are met" in text and "All five" not in text and "95% range" not in text
+    assert "Of the five marks three are met." in text and "All five" not in text and "Ljubljana" not in text and "95% range" not in text and "never saw count as correct" in text
     monkeypatch.setattr(update_readme, "speed_ok", lambda *a: None)
-    assert "Of the five marks set in advance four are met." in update_readme.fifth_intro(r)
+    assert "Of the five marks four are met." in update_readme.fifth_intro(r)
+
+
+def test_a_mark_that_hangs_on_one_film_is_found():
+    r = json.loads((RESULTS / "fifth_version.json").read_text(encoding="utf-8"))
+    assert update_readme.hangs_on(r) == {"1": [], "2": [], "3": ["ljubljana"], "4": []}
+    whole, m = update_readme.without_film(r), r["marks"]
+    assert [round(whole[k], 4) for k in ("share", "wearers_called", "lead")] == [m["found"], m["wearers_called"], m["lead"]] and whole["nobody"] == m["calls_per_100_frames_that_fit_nobody"]
+    r["per_film"]["version_5"]["nynight"]["calls_that_fit_nobody"] += 14                                    # 23 of 225 frames: missed, so nothing hangs on a film any more
+    r["marks"]["4_at_most_10_calls_per_100_frames_that_fit_nobody"] = False
+    assert set(update_readme.hangs_on(r)) == {"1", "2", "3"}
+    r["marks"]["4_at_most_10_calls_per_100_frames_that_fit_nobody"] = True
+    r["per_film"]["version_5"]["nynight"]["calls_that_fit_nobody"] -= 1                                     # 22 are met, but not without every film
+    assert "ljubljana" not in update_readme.hangs_on(r)["4"] and "aanekoski" in update_readme.hangs_on(r)["4"]
+
+
+def test_a_third_of_the_people_count_in_no_mark():
+    """The number comes from the labels themselves."""
+    from sitecam.associate import UNKNOWN
+    from sitecam.scoring import people_of
+    from tools.common import manifest
+    from tools.eval_fifth import finished, frames_to_score
+    r = json.loads((RESULTS / "fifth_version.json").read_text(encoding="utf-8"))
+    people = [p for _, label in frames_to_score(manifest(5), finished)[0] for p in people_of(label) if p["scored"]]
+    stored = json.loads((ROOT / "docs" / "fifth_test_errors.json").read_text(encoding="utf-8"))["people_whose_head_nobody_could_judge"]
+    v = r["entries"]["version_5"]
+    assert sum(p["helmet"] == UNKNOWN for p in people) == stored["people"] == len(people) - v["heads_without"] - v["helmet_wearers"] and stored["called"] <= stored["found"] <= stored["people"]
 
 
 def test_marks_of_the_fifth_test_show_a_miss_as_a_miss(tmp_path, monkeypatch):
@@ -165,7 +195,7 @@ def test_marks_of_the_fifth_test_show_a_miss_as_a_miss(tmp_path, monkeypatch):
     def rows(**change):
         (tmp_path / "fifth_version.json").write_text(json.dumps(r | {"marks": r["marks"] | change}), encoding="utf-8")
         return [[c.strip() for c in line.split("|")[2:6]] for line in update_readme.fifth_marks().split("\n")[2:]]
-    assert [x[3] for x in rows()] == ["met"] * 5 and rows()[1][:3] == ["16 of 443, 3.6%", "1.3 to 6.4%", "16 of 443, 3.6%"]
+    assert [x[3] for x in rows()] == ["met", "met", "met; without Ljubljana 9.3, missed", "met", "met"] and rows()[1][:3] == ["16 of 443, 3.6%", "1.3 to 6.4%", "16 of 443, 3.6%"]
     now = rows(**{"1_finds_60_percent": False, "3_ten_points_more_than_version_3": None})
     assert [x[3] for x in now] == ["**missed**", "met", "no verdict", "met", "met"]
 

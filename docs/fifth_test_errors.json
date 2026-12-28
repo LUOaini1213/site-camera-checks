@@ -1,5 +1,6 @@
 {
  "what": "The errors of the fifth version in its test, one by one. Judged by eye by an AI assistant on enlarged cut-outs, after the scoring. The numbers of people are the ids in data/labels/ai_draft/.",
+ "people_whose_head_nobody_could_judge": {"what": "80 px or taller, the label says cannot tell; they count in no mark. Found and called are counted by the rule of the test", "people": 409, "found": 137, "called": 54},
  "causes": {
   "wrong_calls_on_helmet_wearers": {
    "small": "the helmet is 16 to 37 px wide, blurred or behind a fence",
